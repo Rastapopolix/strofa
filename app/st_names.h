@@ -99,17 +99,41 @@
 #pragma push_macro("GEN_GRIDS_NODE")
 #undef GEN_GRIDS_NODE
 #define GEN_GRIDS_NODE st_GEN_GRIDS_NODE
+#pragma push_macro("HOWS")
+#undef HOWS
+#define HOWS st_HOWS
 #pragma push_macro("INK_W")
 #undef INK_W
 #define INK_W st_INK_W
 #pragma push_macro("IN_LINE")
 #undef IN_LINE
+#pragma push_macro("I_BEATS")
+#undef I_BEATS
+#define I_BEATS st_I_BEATS
+#pragma push_macro("I_BREAK")
+#undef I_BREAK
+#define I_BREAK st_I_BREAK
+#pragma push_macro("I_BUILD")
+#undef I_BUILD
+#define I_BUILD st_I_BUILD
+#pragma push_macro("I_DROP")
+#undef I_DROP
+#define I_DROP st_I_DROP
+#pragma push_macro("I_GROOVE")
+#undef I_GROOVE
+#define I_GROOVE st_I_GROOVE
 #pragma push_macro("I_INTRO")
 #undef I_INTRO
 #define I_INTRO st_I_INTRO
+#pragma push_macro("I_OUT")
+#undef I_OUT
+#define I_OUT st_I_OUT
 #pragma push_macro("I_OUTRO")
 #undef I_OUTRO
 #define I_OUTRO st_I_OUTRO
+#pragma push_macro("I_RIDE")
+#undef I_RIDE
+#define I_RIDE st_I_RIDE
 #pragma push_macro("I_WHOLE")
 #undef I_WHOLE
 #define I_WHOLE st_I_WHOLE
@@ -125,6 +149,9 @@
 #pragma push_macro("K_OWN")
 #undef K_OWN
 #define K_OWN st_K_OWN
+#pragma push_macro("LAYER")
+#undef LAYER
+#define LAYER st_LAYER
 #pragma push_macro("LEAD")
 #undef LEAD
 #define LEAD st_LEAD
@@ -278,6 +305,9 @@
 #pragma push_macro("V_LEVEL")
 #undef V_LEVEL
 #define V_LEVEL st_V_LEVEL
+#pragma push_macro("V_LOOP")
+#undef V_LOOP
+#define V_LOOP st_V_LOOP
 #pragma push_macro("V_MINE")
 #undef V_MINE
 #define V_MINE st_V_MINE
@@ -335,6 +365,9 @@
 #pragma push_macro("ah")
 #undef ah
 #define ah st_ah
+#pragma push_macro("any_mine")
+#undef any_mine
+#define any_mine st_any_mine
 #pragma push_macro("ap")
 #undef ap
 #define ap st_ap
@@ -369,6 +402,9 @@
 #pragma push_macro("btn")
 #undef btn
 #define btn st_btn
+#pragma push_macro("build_drums")
+#undef build_drums
+#define build_drums st_build_drums
 #pragma push_macro("bw")
 #undef bw
 #define bw st_bw
@@ -611,6 +647,9 @@
 #pragma push_macro("loaded")
 #undef loaded
 #define loaded st_loaded
+#pragma push_macro("loop_chords")
+#undef loop_chords
+#define loop_chords st_loop_chords
 #pragma push_macro("make")
 #undef make
 #define make st_make
@@ -626,6 +665,9 @@
 #pragma push_macro("mod7")
 #undef mod7
 #define mod7 st_mod7
+#pragma push_macro("moving")
+#undef moving
+#define moving st_moving
 #pragma push_macro("next")
 #undef next
 #define next st_next
@@ -713,6 +755,24 @@
 #pragma push_macro("ring")
 #undef ring
 #define ring st_ring
+#pragma push_macro("rise_")
+#undef rise_
+#define rise_ st_rise_
+#pragma push_macro("rise_b")
+#undef rise_b
+#define rise_b st_rise_b
+#pragma push_macro("rise_f")
+#undef rise_f
+#define rise_f st_rise_f
+#pragma push_macro("rise_lo")
+#undef rise_lo
+#define rise_lo st_rise_lo
+#pragma push_macro("rise_to")
+#undef rise_to
+#define rise_to st_rise_to
+#pragma push_macro("riser_out")
+#undef riser_out
+#define riser_out st_riser_out
 #pragma push_macro("rnd")
 #undef rnd
 #define rnd st_rnd
@@ -809,6 +869,9 @@
 #pragma push_macro("steps_")
 #undef steps_
 #define steps_ st_steps_
+#pragma push_macro("sweep_")
+#undef sweep_
+#define sweep_ st_sweep_
 #pragma push_macro("tab")
 #undef tab
 #define tab st_tab
@@ -863,6 +926,9 @@
 #pragma push_macro("undos_left")
 #undef undos_left
 #define undos_left st_undos_left
+#pragma push_macro("unit_kind")
+#undef unit_kind
+#define unit_kind st_unit_kind
 #pragma push_macro("unlink_")
 #undef unlink_
 #define unlink_ st_unlink_

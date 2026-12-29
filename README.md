@@ -29,6 +29,15 @@ breakdown), or play them. Chain them, or let a song shape do it.
 - *Lift* is higher and busier, *contrast* is the second half first, turned over, with longer notes, *breakdown* is the notes on the half bars, held.
 - *Counter:* a broken chord, an echo or a long note, in the lead's gaps; in a song it waits until a section comes round again.
 
+**Songs and tracks.** A song shape (SHORT, FULL, SLOW) is verses and lifts whose chords come home. A track shape is for electronic music:
+
+- *One loop of chords* (one, two or four bars) under every section, chosen to lead back into its own beginning. The tune asks again and doesn't end. The pads pump
+  harder with the kick. SAVE + LFO, or CHORDS on the page, turns it on by itself.
+- *Eight bars at a time, in layers:* BEATS (drums, for mixing in), GROOVE (bass), RIDE (pads, the filter opening), BREAK (no drums), BUILD (a snare roll and a riser, then
+  a beat's silence), DROP (everything), OUT (back to the drums). `LAYER` and `moving()` in `src/play.c`.
+- *LAYERS* adds one part at a time (80 bars), *CLUB* has two breaks and builds (112), *DROPS* gets to the drop soonest (80). Drums nobody has touched become techno, house, or drum
+  and bass. The tempo stays yours.
+
 ## On the FM-1
 
 `app/app.c` puts `src/` on Tessera's platform (pinned at 53e1035); `src/panel.c` is the buttons and knobs. Identity `FM-1_787`, USB bcdDevice `0x0B01`. GitHub builds the
@@ -37,7 +46,7 @@ package and keeps the newest on the branch `test-build`. Tessera's installer tak
 | REC | ADD | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way | SEL | mine, or a suggestion |
-| FX | a new section or song, by the white keys | LFO | other chords | OCT- | octave (SAVE held: undo) |
+| FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
 | EDIT | the drum map's knobs | GLO | key, scale, swing | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.

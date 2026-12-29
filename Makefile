@@ -5,3 +5,4 @@ web/index.html: build/strofa.wasm web/page.html web/mk.py web/tm.woff
 	python3 web/mk.py
 test: build/strofa.wasm
 	node tests/test.mjs
+	node tests/track.mjs

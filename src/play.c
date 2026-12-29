@@ -34,9 +34,9 @@ EXPORT(song) song_t *song(void) { return &g; }
 EXPORT(song_size) int song_size(void) { return (int)sizeof g; }
 EXPORT(loaded) int loaded(void)                              /* a song was put back from outside: whole, or not at all */
 {
-    int ok = g.ver == 1 && g.key < 12 && g.scale < SCALES && g.cur < SECS && g.part < PARTS && g.bpm >= 40 && g.bpm <= 220 && g.nchain >= 1 && g.nchain <= CHAIN && g.s[0].used && g.swing < 50;
+    int ok = g.ver == 1 && g.key < 12 && g.scale < SCALES && g.cur < SECS && g.part < PARTS && g.bpm >= 40 && g.bpm <= 220 && g.nchain >= 1 && g.nchain <= CHAIN && g.s[0].used && g.swing < 50 && (!g.loop || g.loop == 1 || g.loop == 2 || g.loop == 4);
     for (int i = 0; i < SECS && ok; i++) { sec_t *s = &g.s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
-    for (int i = 0; i < g.nchain && ok; i++) ok = g.chain[i] < SECS && g.s[g.chain[i]].used && g.how[i] <= I_OUTRO;
+    for (int i = 0; i < g.nchain && ok; i++) ok = g.chain[i] < SECS && g.s[g.chain[i]].used && g.how[i] < HOWS;
     if (!ok || !g.s[g.cur].used) { memset(&g, 0, sizeof g); fresh(); undos = 0; return 0; }
     tempo_(); bake(); return 1;
 }
@@ -84,20 +84,29 @@ EXPORT(other) void other(void) { part_t *p = &g.s[g.cur].p[g.part]; mark(); p->s
 EXPORT(rechord) void rechord(void) { mark(); g.s[g.cur].cseed++; bake(); }
 EXPORT(shape) int shape(int k)                               /* the whole song at once. What isn't there yet is made; what is there stays */
 {
-    static const char *const S[3] = {"AABA", "aABABCBz", "aACBABBz"}; mark(); if (!g.s[1].used) blank(1, K_LIFT); if (k && !g.s[2].used) blank(2, K_BREAK);
+    /* the songs: a letter a section, a and z the first and last time round. The tracks: a section and what is heard of it (t beats, g groove, r ride, k break, b build, d drop, o out) */
+    static const char *const S[3] = {"AABA", "aABABCBz", "aACBABBz"}, *const T[3] = {"AtAgArAdCkArAdBdArAo", "AtAgArCkAbAdBdAgCkAbAdBdArAo", "AkAbAdBdArCkAbAdBdAo"}, HL[] = "tgrkbdo"; static const u8 BK[3] = {3, 6, 5};
+    mark();
+    if (k >= 3) {                                            /* a track: eight bars at a time, one loop of chords under all of it */
+        k = lim(k - 3, 0, 2); if (!g.loop) g.loop = 4; if (!g.s[1].used) blank(1, K_LIFT); if (!g.s[2].used) blank(2, K_BREAK); int n = 0;
+        for (int i = 0; i < 3; i++) { sec_t *s = &g.s[i]; s->bars = BARS; if (!s->bank && s->x == 128 && s->y == 128) s->bank = BK[k]; }      /* (drums nobody has touched: techno, house, drum and bass) */
+        for (const char *c = T[k]; *c; c += 2) { g.chain[n] = (u8)(*c - 'A'); int h = 0; while (HL[h] != c[1]) h++; g.how[n++] = (u8)(I_BEATS + h); }
+        g.nchain = (u8)n; if (item >= n) item = 0; bake(); return n;
+    }
+    g.loop = 0; if (!g.s[1].used) blank(1, K_LIFT); if (k && !g.s[2].used) blank(2, K_BREAK);
     int n = 0; for (const char *c = S[lim(k, 0, 2)]; *c; c++) { g.chain[n] = (u8)(*c == 'a' || *c == 'z' ? 0 : *c - 'A'); g.how[n++] = *c == 'a' ? I_INTRO : *c == 'z' ? I_OUTRO : I_WHOLE; }
     g.nchain = (u8)n; bake(); return n;
 }
 EXPORT(link) int link(int si) { if (g.nchain == CHAIN || !g.s[si].used) return 0; mark(); g.chain[g.nchain] = (u8)si; g.how[g.nchain++] = I_WHOLE; return 1; }
 EXPORT(unlink) int unlink_(int i) { if (g.nchain < 2 || i >= g.nchain) return 0; mark(); for (; i + 1 < g.nchain; i++) { g.chain[i] = g.chain[i + 1]; g.how[i] = g.how[i + 1]; } g.nchain--; if (item >= g.nchain) item = 0; return 1; }
-enum { V_KEY, V_SCALE, V_CUR, V_PART, V_BPM, V_SWING, V_SOUND, V_LEVEL, V_ON, V_MINE, V_STRAY, V_BANK, V_X, V_Y, V_DENS, V_BARS, V_KIND, V_USED, V_NCHAIN, V_CHAIN, V_HOW, V_CHORD, V_DIM, V_HAS, V_OWNKEY, V_ITEM, V_AT, V_RUN, V_SONG, V_SEC };
+enum { V_KEY, V_SCALE, V_CUR, V_PART, V_BPM, V_SWING, V_SOUND, V_LEVEL, V_ON, V_MINE, V_STRAY, V_BANK, V_X, V_Y, V_DENS, V_BARS, V_KIND, V_USED, V_NCHAIN, V_CHAIN, V_HOW, V_CHORD, V_DIM, V_HAS, V_OWNKEY, V_ITEM, V_AT, V_RUN, V_SONG, V_SEC, V_LOOP };
 EXPORT(get) int get(int id, int a)
 {
     const sec_t *s = &g.s[g.cur]; const part_t *p = &s->p[g.part];
     switch (id) {
     case V_KEY: return g.key; case V_SCALE: return g.scale; case V_CUR: return g.cur; case V_PART: return g.part; case V_BPM: return g.bpm; case V_SWING: return g.swing; case V_SOUND: return g.sound[g.part]; case V_LEVEL: return g.level[g.part];
     case V_ON: return s->p[a].on; case V_MINE: return s->p[a].mine; case V_HAS: return s->p[a].ph.n; case V_STRAY: return p->stray; case V_BANK: return s->bank; case V_X: return s->x; case V_Y: return s->y; case V_DENS: return s->dens; case V_BARS: return g.s[a].bars; case V_KIND: return g.s[a].kind; case V_USED: return g.s[a].used;
-    case V_NCHAIN: return g.nchain; case V_CHAIN: return g.chain[a]; case V_HOW: return g.how[a]; case V_CHORD: return started(g.cur) ? chord[g.cur][a] : -1; case V_DIM: return dim(a); case V_OWNKEY: return g.own_key; case V_ITEM: return item; case V_AT: return at_; case V_RUN: return run; case V_SONG: return song_; case V_SEC: return sec_now();
+    case V_NCHAIN: return g.nchain; case V_CHAIN: return g.chain[a]; case V_HOW: return g.how[a]; case V_CHORD: return started(g.cur) ? chord[g.cur][a] : -1; case V_DIM: return dim(a); case V_OWNKEY: return g.own_key; case V_ITEM: return item; case V_AT: return at_; case V_RUN: return run; case V_SONG: return song_; case V_SEC: return sec_now(); case V_LOOP: return g.loop;
     default: return 0; }
 }
 EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page calls mark_() once, before a run of these) */
@@ -107,6 +116,8 @@ EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page 
     case V_KEY: g.key = (u8)lim(x, 0, 11); g.own_key = 1; break; case V_SCALE: g.scale = (u8)lim(x, 0, SCALES - 1); g.own_key = 1; break; case V_OWNKEY: g.own_key = (u8)(x != 0); break;
     case V_CUR: if (x >= 0 && x < SECS && g.s[x].used) { g.cur = (u8)x; if (!song_) begun = steps_ - (u32)(at_ % 16); } return;
     case V_PART: g.part = (u8)lim(x, 0, PARTS - 1); caps = 0; return; case V_BPM: g.bpm = (u8)lim(x, 40, 220); tempo_(); return; case V_SWING: g.swing = (u8)lim(x, 0, 40); return; case V_SOUND: g.sound[g.part] = (u8)(x & 3); return; case V_LEVEL: g.level[g.part] = (u8)lim(x, 0, 100); return;
+    case V_CHAIN: if (a >= 0 && a < g.nchain && x >= 0 && x < SECS && g.s[x].used) g.chain[a] = (u8)x; return; case V_HOW: if (a >= 0 && a < g.nchain) g.how[a] = (u8)lim(x, 0, HOWS - 1); return;
+    case V_LOOP: g.loop = (u8)(x >= 4 ? 4 : lim(x, 0, 2)); break;
     case V_ON: s->p[a].on = (u8)(x != 0); return; case V_MINE: if (s->p[a].ph.n) s->p[a].mine = (u8)(x != 0); break;
     case V_STRAY: p->stray = (u8)lim(x, 0, 100); break; case V_BANK: s->bank = (u8)lim(x, 0, GEN_AB_N - 1); break; case V_X: s->x = (u8)lim(x, 0, 255); break; case V_Y: s->y = (u8)lim(x, 0, 255); break; case V_DENS: s->dens = (u8)lim(x, 0, 100); break; default: return; }
     bake();
@@ -115,19 +126,34 @@ EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page 
 /* ---- the clock ---- */
 EXPORT(go) void go(int on, int whole, int from) { ST_LOCK(); for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = on; song_ = whole; if (on) { item = lim(from, 0, g.nchain - 1); steps_ = begun = 0; left_ = 0.f; at_ = 0; ended = 0; caps = 0; cap_run = 1; } ST_FREE(); }
 EXPORT(ended_) int ended_(void) { int e = ended; ended = 0; return e; }
+/* What is heard of a section in a track, its first half and its second: a bit a part, the drums the lowest */
+static const u8 LAYER[HOWS - I_BEATS][2] = {{1, 1 | 16}, {1 | 2, 1 | 2 | 16}, {1 | 2 | 4 | 16, 1 | 2 | 4 | 16}, {4, 4 | 8}, {4 | 8, 4 | 8 | 16}, {31, 31}, {1 | 2 | 16, 1}};
 static int heard(int p, int at)                              /* the chain's own arranging: who waits */
 {
     const sec_t *s = &g.s[sec_now()]; if (!s->p[p].on) return 0; if (!song_) return 1; const int half = at >= s->bars * 8;
+    if (g.how[item] >= I_BEATS) { if (g.how[item] == I_BUILD && p != LEAD && at >= s->bars * 16 - 4) return 0; return LAYER[g.how[item] - I_BEATS][half] >> p & 1; }      /* (the breath before the drop) */
     if (g.how[item] == I_INTRO) return p == PADS || (p == COUNTER) || ((p == DRUMS || p == BASS) && half);
     if (g.how[item] == I_OUTRO) return p == PADS || p == BASS || (p == LEAD && !half) || (p == DRUMS && !half);
     if (p == COUNTER) { int more = 0, was = 0; for (int i = 0; i < g.nchain; i++) if (g.chain[i] == g.chain[item] && g.how[i] == I_WHOLE) { if (i < item) was = 1; if (i > item) more = 1; } if (more && !was) return 0; }      /* the first time round without it, so the second has something new */
     return 1;
 }
-static void last_chord(void) { int c = 0, lo = root_note(c, 36); note(BASS, lo, 100, 2.4f, 0); for (int i = 0; i < 3; i++) { int n = note_of(28 + c + 2 * i); while (n > 74) n -= 12; note(PADS, n, 84, 2.6f, 0); } note(DRUMS, 36, 105, 0.f, 0); note(LEAD, note_of(35 + c), 84, 1.6f, 0); }
+static void build_drums(int at, int len)                     /* a build's: the kick on the beat, and a snare that comes twice as often, and again */
+{
+    const int q = at * 4 / len, every = q < 2 ? 4 : q == 2 ? 2 : 1; if (at >= len - 4) return;
+    if (q < 3 && at % 4 == 0) note(DRUMS, 36, 100, 0.f, 0); if (at % every == 0) note(DRUMS, 38, 44 + at * 60 / len + (at % 4 ? 0 : 12), 0.f, 0);
+}
+static void moving(void)                                     /* where in the item we are, on the filters and the riser */
+{
+    sweep_ = rise_to = 0.f; if (!run || !song_ || g.how[item] < I_BEATS) return; const sec_t *s = &g.s[sec_now()]; float x = ((float)at_ + 1.f - left_ / spb) / (float)(s->bars * 16); x = x < 0.f ? 0.f : x > 1.f ? 1.f : x;
+    switch (g.how[item]) { case I_RIDE: sweep_ = -9.f * (1.f - x); break; case I_BREAK: sweep_ = -20.f * (1.f - x); break; case I_BUILD: sweep_ = -12.f + 26.f * x; if (s->p[DRUMS].on) { rise_to = .02f + .16f * x * x; rise_f = .04f + .5f * x * x; } break; default: break; }
+}
+static void last_chord(void) { if (g.how[g.nchain - 1] >= I_BEATS) return; int c = 0, lo = root_note(c, 36); note(BASS, lo, 100, 2.4f, 0); for (int i = 0; i < 3; i++) { int n = note_of(28 + c + 2 * i); while (n > 74) n -= 12; note(PADS, n, 84, 2.6f, 0); } note(DRUMS, 36, 105, 0.f, 0); note(LEAD, note_of(35 + c), 84, 1.6f, 0); }
 static void tick(void)
 {
     int si = sec_now(), len = g.s[si].bars * 16; at_ = (int)(steps_ - begun);
     if (at_ >= len) { begun = steps_; at_ = 0; if (song_) { if (++item >= g.nchain) { item = 0; run = 0; ended = 1; last_chord(); return; } si = sec_now(); } }
+    if (song_ && g.how[item] == I_BUILD && g.s[si].p[DRUMS].on) build_drums(at_, g.s[si].bars * 16);
+    if (song_ && g.how[item] == I_DROP && !at_ && g.s[si].p[DRUMS].on) note(DRUMS, 49, 112, 0.f, 0);
     for (int p = 0; p < PARTS; p++) if (heard(p, at_)) { const ev_t *e = bk[si][p]; for (int i = 0; i < bn[si][p]; i++) if (e[i].at == at_) note(p, e[i].n, e[i].vel & 127, (float)e[i].len * spb / rate * (p == PADS ? .98f : .9f), 0); }
     steps_++;
 }
@@ -138,7 +164,7 @@ EXPORT(mix) ST_HOT float *mix(int n)
     for (int i = 0; i < n;) {
         if (run && left_ <= 0.f) { tick(); left_ += spb * (steps_ & 1 ? 1.f + (float)g.swing * .01f : 1.f - (float)g.swing * .01f); }
         int m = n - i; if (m > 32) m = 32; if (run && (float)m > left_) { m = (int)left_; if (m < 1) m = 1; }
-        duck += (1.f - duck) * (float)m / (rate * .11f); drums_out(i, m, (float)g.level[DRUMS] * .01f); voices_out(i, m); i += m; if (run) left_ -= (float)m; else free_ += (float)m / spb;
+        duck += (1.f - duck) * (float)m / (rate * .11f); drums_out(i, m, (float)g.level[DRUMS] * .01f); moving(); riser_out(i, m, (float)g.level[DRUMS] * .01f); voices_out(i, m); i += m; if (run) left_ -= (float)m; else free_ += (float)m / spb;
     }
     room_out(n); for (int i = 0; i < n; i++) out[n + i] = out[BLOCK + i]; return out;
 }

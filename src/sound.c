@@ -20,6 +20,7 @@ static const snd_t SND[PARTS][SOUNDS] = {
 typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, open, df, ix, dix, vib; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES];
 typedef struct { u8 on, n; u32 a, ia; float amp, da, bend, db, base, noise, dn, lo, was, tone, cut; } drum_t;
+static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
 static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
 
 IN_LINE float saw(u32 p, u32 inc)                            /* its corner rounded (polyBLEP): only next to it is there anything to work out */
@@ -71,12 +72,19 @@ static ST_HOT void drums_out(int i0, int m, float lev)
         if (o->amp < 1.0e-4f && o->noise < 1.0e-4f) o->on = 0;
     }
 }
+static ST_HOT void riser_out(int i0, int m, float lev)
+{
+    const float d = (rise_to - rise_) * (rise_to > rise_ ? .02f : .12f), w = rise_f; if (rise_to <= 0.f && rise_ < 1.0e-4f) { rise_ = rise_lo = rise_b = 0.f; return; }
+    const float a0 = rise_ * lev, st = d * lev / (float)m; float a = a0;
+    for (int j = i0; j < i0 + m; j++) { rise_lo += w * rise_b; const float h = hiss() - rise_lo - .7f * rise_b; rise_b += w * h; const float s = rise_b * a; a += st; out[j] += s; out[BLOCK + j] += s; out[3 * BLOCK + j] += s * .5f; }
+    rise_ += d;
+}
 static ST_HOT void voices_out(int i0, int m)
 {
     static const float PAN[PARTS] = {.5f, .5f, .5f, .47f, .68f}; const u32 dv_ = inc_of(5.2f);
     for (int k = 0; k < VOICES; k++) if (v[k].on) {
-        voice_t *o = &v[k]; const snd_t *s = o->s; const float lev = (float)g.level[o->part] * .01f, pd = o->part == PADS ? 1.f - (1.f - duck) * .6f : o->part == BASS ? 1.f - (1.f - duck) * .45f : 1.f, pan = o->part == PADS ? (o->n & 1 ? .3f : .7f) : PAN[o->part];
-        float w = 2.f * sine[lim((int)(hz(s->cut + s->open * o->open + (float)(o->n - 60) * .45f) / rate * .5f * (float)TAB), 1, 150)]; if (w > .85f) w = .85f;
+        voice_t *o = &v[k]; const snd_t *s = o->s; const float lev = (float)g.level[o->part] * .01f, pd = o->part == PADS ? 1.f - (1.f - duck) * (g.loop ? .95f : .6f) : o->part == BASS ? 1.f - (1.f - duck) * .45f : 1.f, pan = o->part == PADS ? (o->n & 1 ? .3f : .7f) : PAN[o->part];
+        float w = 2.f * sine[lim((int)(hz(s->cut + (o->live || o->part == BASS ? 0.f : sweep_) + s->open * o->open + (float)(o->n - 60) * .45f) / rate * .5f * (float)TAB), 1, 150)]; if (w > .85f) w = .85f;
         const float L = (1.f - pan) * 1.4f * lev, R = pan * 1.4f * lev, vibr = o->vib > .35f * rate && (o->part == LEAD || o->part == COUNTER) ? 1.f + sn((u32)((u32)o->age * dv_ + (u32)(o->vib) * dv_)) * .0028f : 1.f; const u32 ia = (u32)((float)o->ia * vibr), ib = (u32)((float)o->ib * vibr); const int plain = s->wave == SINES;
         for (int j = i0; j < i0 + m; j++) {
             float x;
