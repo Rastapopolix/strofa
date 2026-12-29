@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Strofa browser test</title>
+<meta name="claude:search" content="A playable test of Strofa, an idea for a synth firmware that grows a song from phrases you play. Play a tune, bass line, chords or beat on the on-screen keys and add it; the other parts fit themselves to it. Grow a section to eight bars, make a contrast, lift or breakdown from it, and chain sections into a song. Black screen, pixel type, five coloured lanes. Like a small groovebox or band-in-a-box.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Tessera Mono";font-display:block;src:url(data:font/woff;base64,@@FONT@@) format("woff")}
+:root{color-scheme:dark;--w:#f0f0f0;--mid:#a9a9a9;--line:#3c3c3c;--c1:#ffd020;--c2:#88c0ff;--c3:#c096ff;--c4:#60ff80;--c5:#ff58b0;--c:var(--c4)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#000;color:var(--w);font:16px/1.35 "Tessera Mono",ui-monospace,Consolas,monospace;overflow-x:clip}
+button,select,input[type=number]{font:inherit;color:inherit;background:#000;border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 10px;text-transform:uppercase;touch-action:manipulation}
+button,select{cursor:pointer}button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{background:var(--w);border-color:var(--w);color:#000}
+:is(button,select,input):focus-visible{outline:2px solid var(--w);outline-offset:2px}
+h1,h2{font-weight:400;margin:0;text-transform:uppercase;font-size:24px;line-height:1.1}h1{font-size:32px}
+p{margin:0;font:16px/1.5 system-ui,sans-serif;max-width:66ch}.mid{color:var(--mid)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}label{display:grid;gap:4px;text-transform:uppercase}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--c);background:none;touch-action:pan-y}
+main{max-width:1160px;margin:auto;padding:12px 14px 40px;display:grid;gap:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center}
+#say{min-height:3em}@media(max-width:859px){header h1{font-size:24px;flex:1 0 60%}header .row{display:contents}#undo{order:1}#play,#song{order:2;flex:1 1 40%}#say{font-size:15px;line-height:1.4;min-height:2.8em}main{gap:12px}#top{gap:8px}#hand{gap:8px}#scr{width:min(100%,36vh)!important}#keys{height:128px}}
+#top{display:grid;gap:16px}#scr{display:block;width:100%;max-width:480px;margin:auto;aspect-ratio:1;image-rendering:pixelated}
+#hand{display:grid;gap:12px;align-content:start}
+#parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#parts button{padding:6px 2px;color:var(--c);letter-spacing:-.5px}#parts button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}#parts .off{opacity:.45;text-decoration:line-through}
+#keys{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#keys i{position:absolute;top:0;bottom:0;border:1px solid #000;background:#d8d8d8}#keys i.b{height:60%;bottom:auto;background:#000;border:2px solid #777;z-index:1}#keys i.on{background:var(--c)}#keys i.root::after{content:"";position:absolute;left:50%;bottom:9px;width:8px;height:8px;margin-left:-4px;background:#000}
+#keys.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#keys.pads i{position:static;background:#000;border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-style:normal;text-transform:uppercase}#keys.pads i.on{background:var(--c);color:#000}
+#add{background:var(--c);border-color:var(--c);color:#000;flex:1 1 130px;font-size:24px;min-height:56px}
+@media(max-width:859px){#keys{height:130px}}@media(min-width:860px){#top{grid-template-columns:minmax(0,480px) minmax(0,1fr);align-items:start}#keys{height:190px}}
+</style>
+<header><h1>Strofa</h1><div class="row"><button id="play">Play section</button><button id="song">Play song</button><button id="undo">Undo</button></div></header>
+<div id="top">
+<canvas id="scr" width="120" height="120" role="img" aria-label="The section: a lane for each part, its chords above, the song below"></canvas>
+<section id="hand" aria-label="Play">
+<p id="say" role="status">Starting...</p>
+<div id="parts" role="group" aria-label="Part"></div>
+<div id="keys" aria-label="Keys"></div>
+<div class="row"><button id="add">Add</button><button id="dn" aria-label="Octave down">Oct -</button><button id="upo" aria-label="Octave up">Oct +</button><label class="row">Keep last<select id="keep"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label></div>
+<label>No time to play? Use a sample<select id="samp"><option value="">Choose one</option></select></label>
+</section>
+</div>
+<style>
+.pan{display:grid;gap:10px;border-top:2px solid var(--line);padding-top:14px;align-content:start}
+.two{display:grid;gap:18px}.kn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px}
+#ph{color:var(--c)}#chain button{min-width:44px;padding:6px}#chain .part_{border-style:dotted}#chain .now{background:var(--w);color:#000;border-color:var(--w)}
+@media(min-width:860px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="two">
+<section class="pan"><h2 id="ph">Lead</h2><p id="pw" class="mid"></p>
+<div class="row"><button id="on">On</button><button id="mine">Use mine</button><button id="other">Another way</button></div>
+<div class="kn"><label><span id="strl">Stray</span><input type="range" id="stray" min="0" max="100"></label><label>Level<input type="range" id="level" min="0" max="100"></label><label>Sound<select id="sound"></select></label></div>
+<div class="kn" id="drum"><label>Bank<select id="bank"></select></label><label>Density<input type="range" id="dens" min="0" max="100"></label><label>Map X<input type="range" id="mx" min="0" max="255"></label><label>Map Y<input type="range" id="my" min="0" max="255"></label></div>
+</section>
+<section class="pan"><h2 id="sh">Section A</h2><div class="row" id="secs"></div>
+<div class="row"><button id="grow">Grow</button><button id="shrink">Shorter</button><button id="chords">Other chords</button><button id="drop">Remove</button></div>
+<p class="mid">Make a new section from A:</p><div class="row" id="kinds"></div>
+</section>
+<section class="pan"><h2>Song</h2><div class="row" id="chain"></div><p class="mid" id="chw"></p>
+<div class="row" id="shapes"></div></section>
+<section class="pan"><h2>Key and time</h2><div class="kn"><label>Key<select id="key"></select></label><label>Scale<select id="scale"></select></label><label>Tempo<input type="number" id="bpm" min="40" max="220" inputmode="numeric"></label><label>Swing<input type="range" id="swing" min="0" max="35"></label></div>
+<div class="row"><button id="auto">Find the key for me</button><button id="fresh">New song</button></div></section>
+</div>
+<p class="mid">Bright notes are exactly what you played. Faint ones were made up from them. On a computer: A to ; are the white keys, W E T Y U O P the black, Z and X change octave, Enter adds, Space plays. The sound, the screen and the ideas all come from one C engine; it hasn't been tried on an FM-1.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),B64='@@WASM@@',KEY='strofa-test-1';
+const V=Object.fromEntries('KEY SCALE CUR PART BPM SWING SOUND LEVEL ON MINE STRAY BANK X Y DENS BARS KIND USED NCHAIN CHAIN HOW CHORD DIM HAS OWNKEY ITEM AT RUN SONG SEC'.split(' ').map((k,i)=>[k,i]));
+const PN=['Drums','Bass','Pads','Lead','Count'],PL=['Drums','Bass','Pads','Lead','Counter'],KN=['First','Contrast','Lift','Breakdown'];
+const BANK=['All','Dub','Reggae','Techno','Hip-hop','DnB','House','Ambient','Breaks','Electro','Garage','Halftime','Downtempo','Afro'],PAD=[['Kick',36],['Snare',38],['Hat',40],['Open hat',41],['Rim',47],['Clap',45],['Tom',43],['Crash',46]];
+const SAMP=[['Lead: slow and minor',3,2,[[0,3,69],[3,3,72],[6,2,76],[8,4,74],[12,4,72],[16,4,71],[20,8,69]]],['Lead: a riff',3,2,[[0,2,62],[2,2,65],[4,4,67],[8,2,65],[10,2,62],[12,4,60],[16,6,62],[22,2,69],[24,4,67],[28,4,65]]],['Lead: bright and simple',3,2,[[0,4,64],[4,2,67],[6,6,72],[12,4,71],[16,3,69],[19,3,67],[22,2,64],[24,6,67]]],['Lead: four bars, folk',3,4,[[0,4,62],[4,2,65],[6,2,67],[8,6,69],[14,2,70],[16,4,69],[20,2,67],[22,6,64],[32,4,65],[36,2,67],[38,2,65],[40,4,64],[44,4,61],[48,10,62]]],
+['Bass: a walking line',1,2,[[0,3,33],[3,3,33],[6,2,36],[8,4,38],[12,4,40],[16,3,29],[19,3,29],[22,2,33],[24,4,31],[28,4,35]]],['Pads: four chords',2,4,[[0,15,57],[0,15,60],[0,15,64],[16,15,53],[16,15,57],[16,15,60],[32,15,55],[32,15,60],[32,15,64],[48,15,55],[48,15,59],[48,15,62]]]];
+let E,oct=60;try{E=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob(B64),c=>c.charCodeAt()))).exports}catch(e){$('say').textContent='This browser blocked the sound engine. Try Chrome, Edge or Safari.';throw e}
+E.init(44100);E.fresh();const mem=()=>new Uint8Array(E.memory.buffer),str=p=>{const m=mem();let s='';while(m[p])s+=String.fromCharCode(m[p++]);return s},get=(k,a=0)=>E.get(V[k],a),set=(k,v,a=0)=>E.set(V[k],a,v);
+const save=()=>{try{localStorage.setItem(KEY,btoa(String.fromCharCode(...mem().slice(E.song(),E.song()+E.song_size()))))}catch{}};
+let back=0;try{const s=localStorage.getItem(KEY);if(s){const a=Uint8Array.from(atob(s),c=>c.charCodeAt());if(a.length===E.song_size()){mem().set(a,E.song());back=E.loaded()}}}catch{}
+// ---- sound
+let ac,running=false;
+function start(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});E.init(ac.sampleRate);const n=ac.createScriptProcessor(1024,0,2);n.onaudioprocess=e=>{const o=e.outputBuffer,L=o.length,p=E.mix(L),f=new Float32Array(E.memory.buffer,p,2*L);o.getChannelData(0).set(f.subarray(0,L));o.getChannelData(1).set(f.subarray(L))};n.connect(ac.destination);window.__keep=n}
+ if(ac.state!=='running')ac.resume();E.lag((ac.outputLatency||ac.baseLatency||.02)+1.5*1024/ac.sampleRate)}
+const go=(on,whole=0,from=0)=>{start();E.go(on,whole,from);ui()};
+// ---- the words that say what to do next
+let word='',wt=0;const tell=t=>{word=t;wt=Date.now()+5000;hint()};
+const any=()=>[1,2,3,4].some(p=>get('MINE',p)&&get('HAS',p));
+function hint(){let t;if(Date.now()<wt)t=word;else if(E.heard_you())t='Like it? Press ADD to keep it as the '+PL[get('PART')].toLowerCase()+'.';else if(get('CUR')===0&&!any())t='Play a tune on the keys, then press ADD. Or start from a bass line, chords or a beat.';
+ else if(!get('RUN'))t=get('NCHAIN')>1?'Press PLAY SONG to hear it whole.':'Press PLAY SECTION to hear what the other parts made of it.';else if(get('BARS',get('CUR'))<8&&get('CUR')===0)t='Press GROW to make it longer: your phrase, an answer, your phrase again, an ending.';else if(get('NCHAIN')<2)t='Now make another section from it: a contrast, a lift or a breakdown. Or let one of the song shapes do it all.';else t='Play over it and ADD to replace any part with your own.';
+ if($('say').textContent!==t)$('say').textContent=t}
+// ---- the screen
+const COL=[[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,88,176],[240,240,240],[0,0,0]],cx=$('scr').getContext('2d'),im=cx.createImageData(120,120);
+function draw(){const p=E.draw(),m=mem();for(let i=0;i<14400;i++){const c=m[p+i],k=COL[c&7],f=c&8?.42:1;im.data[4*i]=k[0]*f;im.data[4*i+1]=k[1]*f;im.data[4*i+2]=k[2]*f;im.data[4*i+3]=255}cx.putImageData(im,0,0)}
+let wasItem=-1;(function loop(){requestAnimationFrame(loop);if(E.ended_())ui();if(get('ITEM')!==wasItem&&get('SONG')){wasItem=get('ITEM');chain()}draw();hint()})();
+// ---- keys
+const held=new Map(),BL=[1,3,6,8,10];
+function keys(){const k=$('keys'),dr=get('PART')===0;k.className=dr?'pads':'';if(dr){k.innerHTML=PAD.map(([t,n])=>`<i data-n="${n}">${t}</i>`).join('');return}
+ const W=innerWidth<860?10:15,lo=oct;let h='',w=0;for(let n=lo;w<W||BL.includes((n-lo)%12)&&w<W;n++){const b=BL.includes((n%12+12)%12);if(b)h+=`<i class="b" data-n="${n}" style="left:${(w-.32)*100/W}%;width:${64/W}%"></i>`;else{h+=`<i data-n="${n}" class="${n%12===get('KEY')&&any()?'root':''}" style="left:${w*100/W}%;width:${100/W}%"></i>`;w++}}k.innerHTML=h}
+const down=(id,n,v=96)=>{start();if(held.get(id)===n)return;up(id);held.set(id,n);E.down(n,v);$('keys').querySelector(`[data-n="${n}"]`)?.classList.add('on')},up=id=>{const n=held.get(id);if(n==null)return;held.delete(id);E.up(n);$('keys').querySelector(`[data-n="${n}"]`)?.classList.remove('on')};
+const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return t&&t.dataset&&t.parentNode===$('keys')?+t.dataset.n:null};
+$('keys').onpointerdown=e=>{e.preventDefault();const n=at(e);if(n!=null)down(e.pointerId,n)};addEventListener('pointermove',e=>{if(held.has(e.pointerId)){const n=at(e);if(n!=null&&(get('PART')||n===held.get(e.pointerId)))down(e.pointerId,n)}});for(const t of['pointerup','pointercancel'])addEventListener(t,e=>up(e.pointerId));$('keys').oncontextmenu=e=>e.preventDefault();
+const KB='awsedftgyhujkolp;';addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase(),i=KB.indexOf(k);if(i>=0)down('k'+k,oct+i);else if(k==='z')shift(-12);else if(k==='x')shift(12);else if(k==='enter'&&e.target.tagName!=='BUTTON')add();else if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();go(+!get('RUN'),get('SONG'))}});addEventListener('keyup',e=>up('k'+e.key.toLowerCase()));addEventListener('blur',()=>[...held.keys()].forEach(up));
+const shift=d=>{oct=Math.max(24,Math.min(84,oct+d));keys()};$('dn').onclick=()=>shift(-12);$('upo').onclick=()=>shift(12);
+// ---- hands
+const HOME=[36,36,48,60,72];
+function add(){const n=E.add(),p=PL[get('PART')].toLowerCase();if(!n)return tell('Nothing to add yet. Play something on the keys first.');ui();tell(`Kept: ${n} note${n>1?'s':''} as the ${p}.`+(any()?` Key: ${str(E.key_name())} ${SCN[get('SCALE')].toLowerCase()}.`:''));if(!get('RUN')&&any())go(1)}
+$('add').onclick=add;$('keep').onchange=e=>E.keep(+e.target.value);
+$('samp').innerHTML+=SAMP.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');$('samp').onchange=e=>{const s=SAMP[e.target.value];e.target.value='';if(!s)return;set('PART',s[1]);oct=HOME[s[1]];s[3].forEach((n,i)=>E.sample(+!i,n[0],i===s[3].length-1?Math.max(n[1],1):n[1],n[2]));if(get('RUN'))E.go(0,0,0);add()};
+$('play').onclick=()=>get('RUN')&&!get('SONG')?go(0):go(1);$('song').onclick=()=>get('RUN')&&get('SONG')?go(0):go(1,1);
+$('undo').onclick=()=>{E.undo();ui()};
+const act=(id,f)=>$(id).onclick=()=>{f();ui()};
+act('on',()=>{E.mark_();set('ON',+!get('ON',get('PART')),get('PART'))});act('mine',()=>{E.mark_();const p=get('PART');set('MINE',+!get('MINE',p),p)});act('other',()=>E.other());
+act('grow',()=>{const b=E.grow();if(b)tell(b+' bars.')});act('shrink',()=>{if(!E.shrink())tell('Something you played is as long as this section, so it can\'t be shorter.')});act('chords',()=>{E.rechord()});act('drop',()=>E.drop(get('CUR')));
+$('kinds').innerHTML=[[1,'Contrast'],[2,'Lift'],[3,'Breakdown'],[0,'Empty']].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');$('kinds').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const i=E.next(+k);tell(i?`Section ${'ABCD'[i]} is ${k==='0'?'empty: play something into it':'made from A, and added to the song'}.`:'All four sections are used. Remove one first.');ui()};
+$('shapes').innerHTML=['Short','Full song','Slow build'].map((t,i)=>`<button data-k="${i}">${t}</button>`).join('');$('shapes').onclick=e=>{const k=e.target.dataset.k;if(!k)return;E.shape(+k);go(1,1);tell('A whole song. Sections that were missing have been made from A.')};
+for(const[id,k]of[['stray','STRAY'],['level','LEVEL'],['dens','DENS'],['mx','X'],['my','Y'],['swing','SWING']]){let on=false;$(id).oninput=e=>{if(!on){E.mark_();on=true}set(k,+e.target.value);words()};$(id).onchange=()=>{on=false;save();btns()}}
+for(const[id,k]of[['sound','SOUND'],['bank','BANK'],['key','KEY'],['scale','SCALE']])$(id).onchange=e=>{E.mark_();set(k,+e.target.value);ui()};
+$('bpm').onchange=e=>{E.mark_();set('BPM',+e.target.value||96);ui()};act('auto',()=>{E.mark_();set('OWNKEY',0)});act('fresh',()=>{if(get('RUN'))E.go(0,0,0);E.fresh();oct=60;tell('A new song. Undo brings the old one back.')});
+const NOTE=['C','C# / Db','D','D# / Eb','E','F','F# / Gb','G','G# / Ab','A','A# / Bb','B'],SCN=['Major','Minor','Dorian','Mixolydian','Phrygian','Lydian'],opt=(id,a)=>$(id).innerHTML=a.map((t,i)=>`<option value="${i}">${t}</option>`).join('');opt('key',NOTE);opt('scale',SCN);opt('bank',BANK);
+$('parts').innerHTML=PN.map((t,i)=>`<button data-p="${i}" style="--c:var(--c${i+1})">${t}</button>`).join('');$('parts').onclick=e=>{const p=e.target.dataset.p;if(p==null)return;set('PART',+p);oct=HOME[p];ui()};
+$('secs').onclick=e=>{const s=e.target.dataset.s;if(s==null)return;if(get('SONG')&&get('RUN'))E.go(1,0,0);set('CUR',+s);ui()};$('chain').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add!=null)E.link(+b.dataset.add);else if(!E.unlink(+b.dataset.i))tell('The song needs at least one section.');ui()};
+function chain(){const n=get('NCHAIN'),H=['',' intro',' outro'];$('chain').innerHTML=Array.from({length:n},(_,i)=>`<button data-i="${i}" class="${get('HOW',i)?'part_':''} ${get('SONG')&&get('RUN')&&get('ITEM')===i?'now':''}" aria-label="Take out ${'ABCD'[get('CHAIN',i)]}${H[get('HOW',i)]}, place ${i+1}">${'ABCD'[get('CHAIN',i)]}${H[get('HOW',i)]}</button>`).join('');
+ let b=0;for(let i=0;i<n;i++)b+=get('BARS',get('CHAIN',i));const s=Math.round(b*240/get('BPM'));$('chw').textContent=`${b} bars, ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}. Tap one to take it out.`}
+const HOW=[['The drums from the map.','Your beat, with a fill at the end.'],['A bass line on the chords, by the kick.','Your line, moved to fit the chords as they change.'],['Chords that suit what you played.','Your chords. The others follow them.'],['A tune made up on the chords.','Your tune. It answers itself as the section grows.'],['Fills the gaps in the lead.','Your line.']];
+function words(){const p=get('PART'),m=get('MINE',p)&&get('HAS',p),d=get('CUR')&&!m&&(p===3);$('pw').textContent=d?'The lead of section A, changed for this one.':HOW[p][m?1:0];const v=get('STRAY');$('strl').textContent='Stray '+v+(m&&!v?': as played':'')}
+function btns(){$('undo').disabled=!E.undos_left()}
+function ui(){const p=get('PART'),c=get('CUR'),run=get('RUN'),so=get('SONG');document.body.style.setProperty('--c',`var(--c${p+1})`);[...$('parts').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===p);b.className=get('ON',i)?'':'off'});
+ $('play').textContent=run&&!so?'Stop':'Play section';$('play').setAttribute('aria-pressed',!!(run&&!so));$('song').textContent=run&&so?'Stop':'Play song';$('song').setAttribute('aria-pressed',!!(run&&so));
+ $('ph').textContent=PL[p];$('on').textContent=get('ON',p)?'On':'Off';$('on').setAttribute('aria-pressed',!!get('ON',p));$('mine').hidden=!get('HAS',p);$('mine').textContent=get('MINE',p)?'Use a suggestion':'Use mine';
+ opt('sound',[0,1,2,3].map(i=>str(E.sound_name(p,i))));$('sound').value=get('SOUND');$('stray').value=get('STRAY');$('level').value=get('LEVEL');$('drum').hidden=p!==0;$('bank').value=get('BANK');$('dens').value=get('DENS');$('mx').value=get('X');$('my').value=get('Y');words();
+ $('sh').textContent=`Section ${'ABCD'[c]}: ${KN[get('KIND',c)]}`.replace(': First',c?': your own':'');$('secs').innerHTML=[0,1,2,3].filter(i=>get('USED',i)).map(i=>`<button data-s="${i}" aria-pressed="${i===c}">${'ABCD'[i]} ${get('BARS',i)} bars</button>`).join('');$('secs').hidden=!get('USED',1)&&!get('USED',2)&&!get('USED',3);
+ $('grow').disabled=get('BARS',c)>=8;$('shrink').disabled=get('BARS',c)<=2;$('drop').hidden=!c;$('key').value=get('KEY');$('scale').value=get('SCALE');$('bpm').value=get('BPM');$('swing').value=get('SWING');$('auto').disabled=!get('OWNKEY');btns();chain();keys();save()}
+let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;keys()}});oct=HOME[get('PART')];ui();if(back&&any())tell('Your last song is back.');
+}
+</script>
+</body>
+</html>

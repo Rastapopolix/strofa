@@ -1,0 +1,55 @@
+/* Strofa: a song grown from your own phrases. Portable C11 as Tessera's family wants it: no libm, no malloc, no double,
+ * no 64-bit division. GPL-3.0-only.
+ *
+ * You play a phrase into one of five parts and keep it. The other parts fit themselves to it. A section grows from two
+ * bars to four to eight, as phrase, answer, phrase, ending. Other sections are made from the first, and a chain of them
+ * is the song. What was played is never written over: everything else is worked out again from it (compose.c, bake). */
+typedef unsigned char u8; typedef signed char i8; typedef unsigned short u16; typedef unsigned int u32; 
+#ifndef STROFA_FM1
+typedef u8 uint8_t;
+#endif
+#ifdef __wasm__
+void *memcpy(void *d, const void *s, unsigned long n) { u8 *a = d; const u8 *b = s; while (n--) *a++ = *b++; return d; }
+void *memset(void *d, int c, unsigned long n) { u8 *a = d; while (n--) *a++ = (u8)c; return d; }
+#elif !defined STROFA_FM1
+void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __SIZE_TYPE__);
+#endif
+#ifndef EXPORT                                               /* the FM-1's app (app/app.c) has its own of these */
+#define EXPORT(n) __attribute__((export_name(#n)))
+#define ST_POOL                                              /* large, in the FM-1's large memory */
+#define ST_HOT                                               /* sound, run from its fast memory */
+#define ST_LOCK()                                            /* between these the sound's interrupt waits */
+#define ST_FREE()
+#define ST_BLOCK 2048
+#define ST_UNDOS 40
+#define ST_BUILD "BROWSER"
+#endif
+enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 16, SOUNDS = 4 };
+enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
+enum { I_WHOLE, I_INTRO, I_OUTRO };                          /* how the chain plays a section */
+enum { MINE = 0x80 };                                        /* in a baked note's vel: exactly as it was played */
+typedef struct { u8 at, len, n, vel; } ev_t;                 /* sixteenths from the start; a MIDI note; 1..127 */
+typedef struct { u8 n, bars; ev_t e[NOTES]; } phrase_t;
+typedef struct { u8 mine, on, stray, seed; phrase_t ph; } part_t;       /* mine 0: a suggestion plays, and ph is kept all the same */
+typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
+typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; } song_t;
+static song_t g;                                             /* the whole song: the one thing that is saved, and undone */
+typedef struct { ev_t e[SECS][PARTS][BAKED]; u8 n[SECS][PARTS], c[SECS][BARS]; } baked_t;
+static baked_t two_[2] ST_POOL; static baked_t *bw = &two_[1], *volatile br = &two_[0];      /* worked out from it: one being written, one being played. They change places when a new one is whole */
+#define bk bw->e
+#define bn bw->n
+#define chord bw->c
+
+static int lim(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
+static int iabs(int v) { return v < 0 ? -v : v; }
+static u32 rng = 1;
+static u32 rnd(void) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng; }
+static int pick(int n) { return (int)((rnd() >> 8) % (u32)n); }
+static int chance(int pct) { return pick(100) < pct; }
+static void seed(u32 a, u32 b, u32 c) { rng = (a * 0x9E3779B1u) ^ (b * 0x2C1B3C6Du + 77u) ^ (c * 0x85EBCA6Bu + 1u); if (!rng) rng = 1; for (int i = 0; i < 6; i++) rnd(); }
+
+#include "compose.c"
+#include "sound.c"
+#include "play.c"
+#include "screen.c"
+#include "panel.c"

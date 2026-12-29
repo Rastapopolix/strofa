@@ -1,0 +1,122 @@
+/* The sounds: sixteen of one kind of voice (two waves or a pair of sines, through a low-pass), a drum kit made of sines and noise,
+ * an echo, Carpincho's reverb by way of Achuma, and Achuma's limiter. Part of strofa.c's unit. */
+enum { TAB = 1024, VOICES = 18, DRUMV = 8, BLOCK = ST_BLOCK };
+static float sine[TAB + 1], reed[TAB + 1], reed2[TAB + 1], semi[140], rate = 44100.f, spb = 6615.f, out[BLOCK * 4];
+#define IN_LINE static inline __attribute__((always_inline))
+IN_LINE float sn(u32 p) { u32 i = p >> 22; float f = (float)((p >> 6) & 0xFFFF) * (1.f / 65536.f); return sine[i] + (sine[i + 1] - sine[i]) * f; }
+IN_LINE float tab(const float *w, u32 p) { u32 i = p >> 22; float f = (float)(int)((p >> 6) & 0xFFFF) * (1.f / 65536.f); return w[i] + (w[i + 1] - w[i]) * f; }
+IN_LINE float hz(float n) { if (n < 0.f) n = 0.f; if (n > 138.f) n = 138.f; int i = (int)n; return semi[i] + (semi[i + 1] - semi[i]) * (n - (float)i); }
+static u32 hs = 0x1234567u;
+IN_LINE float hiss(void) { hs ^= hs << 13; hs ^= hs >> 17; hs ^= hs << 5; return (float)(int)hs * (1.f / 2147483648.f); }
+static float fall(float secs) { return 1.f - 1.f / (secs * rate + 1.f); }      /* what is left each sample, so a sound falls to a third in secs */
+enum { SAW, SQUARE, SINES, SOFT };
+typedef struct { const char *name; u8 wave; float apart, sub, cut, open, fdec, res, att, dec, sus, rel, ratio, index, idec, echo, verb, gain; } snd_t;      /* cut: a note's pitch; open: how many semitones the filter opens on each note */
+static const snd_t SND[PARTS][SOUNDS] = {
+ {{"TIGHT"}, {"DEEP"}, {"DUSTY"}, {"CRISP"}},
+ {{"ROUND", SOFT, 0.f, .5f, 70.f, 10.f, .12f, .9f, .004f, .5f, .55f, .06f, 0,0,0, 0.f, .02f, .36f}, {"SAW", SAW, .06f, .45f, 58.f, 26.f, .14f, .55f, .003f, .4f, .5f, .05f, 0,0,0, 0.f, .02f, .86f}, {"PLUCK", SQUARE, 0.f, .4f, 52.f, 38.f, .09f, .5f, .002f, .25f, .15f, .05f, 0,0,0, .05f, .03f, .95f}, {"RUBBER", SINES, 0.f, .4f, 96.f, 0.f, .1f, 1.f, .003f, .45f, .45f, .06f, 1.f, 1.6f, .12f, 0.f, .02f, .34f}},
+ {{"WARM", SAW, .14f, 0.f, 72.f, 8.f, .7f, .95f, .12f, 1.5f, .7f, .5f, 0,0,0, .06f, .35f, .25f}, {"GLASS", SINES, .05f, 0.f, 110.f, 0.f, .5f, 1.f, .03f, 1.2f, .5f, .7f, 2.f, .55f, .8f, .12f, .45f, .19f}, {"ORGAN", SOFT, .05f, .35f, 92.f, 0.f, .5f, 1.f, .015f, 1.f, .85f, .12f, 0,0,0, .05f, .25f, .17f}, {"KEYS", SINES, .03f, 0.f, 104.f, 0.f, .4f, 1.f, .003f, .9f, .22f, .25f, 1.f, 1.1f, .3f, .12f, .3f, .22f}},
+ {{"REED", SOFT, .04f, 0.f, 88.f, 14.f, .2f, .8f, .015f, .6f, .65f, .12f, 0,0,0, .28f, .22f, .36f}, {"BELL", SINES, .02f, 0.f, 120.f, 0.f, .3f, 1.f, .002f, .7f, .15f, .4f, 3.f, 1.1f, .22f, .35f, .3f, .32f}, {"WIRE", SAW, .09f, 0.f, 76.f, 22.f, .22f, .55f, .006f, .5f, .55f, .1f, 0,0,0, .3f, .2f, .38f}, {"GLOW", SQUARE, .05f, 0.f, 78.f, 10.f, .4f, .7f, .03f, .8f, .6f, .2f, 0,0,0, .3f, .28f, .31f}},
+ {{"PLUCK", SQUARE, .03f, 0.f, 70.f, 30.f, .08f, .7f, .002f, .22f, .08f, .15f, 0,0,0, .4f, .25f, .36f}, {"MALLET", SINES, 0.f, 0.f, 120.f, 0.f, .1f, 1.f, .002f, .28f, .04f, .2f, 4.f, .8f, .05f, .32f, .3f, .28f}, {"BREATH", SOFT, .07f, 0.f, 76.f, 0.f, .1f, 1.f, .07f, 1.f, .7f, .3f, 0,0,0, .3f, .4f, .25f}, {"TINY", SINES, 0.f, 0.f, 124.f, 0.f, .1f, 1.f, .002f, .4f, .06f, .3f, 7.f, .35f, .1f, .45f, .35f, .24f}}};
+typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, open, df, ix, dix, vib; const snd_t *s; int age; } voice_t;
+static voice_t v[VOICES];
+typedef struct { u8 on, n; u32 a, ia; float amp, da, bend, db, base, noise, dn, lo, was, tone, cut; } drum_t;
+static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
+
+IN_LINE float saw(u32 p, u32 inc)                            /* its corner rounded (polyBLEP): only next to it is there anything to work out */
+{
+    float y = (float)(int)(p ^ 0x80000000u) * (1.f / 2147483648.f);
+    if (p < inc) { float t = (float)(int)(p >> 1) / (float)(int)(inc >> 1); y -= t + t - t * t - 1.f; } else if (0u - p < inc) { float t = (float)(int)((0u - p) >> 1) / (float)(int)(inc >> 1); y -= 1.f - t - t + t * t; }
+    return y;
+}
+IN_LINE u32 inc_of(float f) { f = f / rate * 4294967296.f; return f > 1.9e9f ? 1900000000u : (u32)f; }
+static void drum(int n, int vel)
+{
+    static const float K[SOUNDS][8] = {      /* kick: pitch, its fall, its bend; snare: ring, body, tone; hat: length, how thin */
+        {52.f, .11f, 150.f, .075f, .55f, 190.f, .022f, .30f}, {41.f, .30f, 110.f, .11f, .50f, 170.f, .030f, .35f}, {56.f, .09f, 90.f, .060f, .70f, 210.f, .018f, .62f}, {50.f, .13f, 230.f, .095f, .35f, 230.f, .028f, .12f}};
+    const float *k = K[g.sound[DRUMS] & 3], a = (float)vel * (1.f / 127.f); drum_t *o = &dv[nextd]; nextd = (nextd + 1) % DRUMV; memset(o, 0, sizeof *o);
+    if (n == 42) for (int i = 0; i < DRUMV; i++) if (dv[i].n == 46) dv[i].dn = fall(.004f);                /* the closed hat shuts the open one */
+    o->n = (u8)n; o->on = 1; o->da = o->dn = .99f; o->cut = .3f; lit[DRUMS] = 6;
+    switch (n) {
+    case 36: o->amp = .95f * a; o->da = fall(k[1]); o->base = k[0]; o->bend = k[2]; o->db = fall(.016f); o->noise = .10f * a; o->dn = fall(.002f); duck = 1.f - .75f * a; break;
+    case 38: o->amp = .42f * a * k[4]; o->da = fall(.05f); o->base = k[5]; o->bend = 80.f; o->db = fall(.01f); o->noise = .44f * a; o->dn = fall(k[3]); o->cut = .12f; break;
+    case 39: o->noise = .5f * a; o->dn = fall(.07f); o->cut = .22f; o->tone = 1.f; break;                   /* clap: three quick ones */
+    case 37: o->amp = .4f * a; o->da = fall(.012f); o->base = 840.f; o->db = .9f; o->noise = .2f * a; o->dn = fall(.004f); break;
+    case 45: o->amp = .6f * a; o->da = fall(.11f); o->base = 105.f; o->bend = 60.f; o->db = fall(.03f); o->noise = .04f * a; o->dn = fall(.01f); break;
+    case 46: o->noise = .24f * a; o->dn = fall(.14f); o->cut = k[7]; o->tone = 2.f; break;
+    case 49: o->noise = .30f * a; o->dn = fall(.55f); o->cut = .4f; o->tone = 2.f; break;
+    default: o->noise = .26f * a; o->dn = fall(k[6]); o->cut = k[7]; o->tone = 2.f; break;
+    }
+}
+static int as_drum(int n) { static const u8 D[12] = {36, 37, 38, 39, 42, 46, 42, 45, 39, 39, 49, 37}; return D[n % 12]; }      /* the drums under the keys: C kick, D snare, E and F the hats, G tom, A clap, B rim */
+static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up */
+{
+    if (part == DRUMS) { drum(live ? as_drum(n) : n, vel); return 0; }
+    static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
+    if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && v[i].live == live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
+    if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
+    voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] & 3]; const u32 a0 = (u32)++age * 0x51234567u; const float f = hz((float)n); memset(o, 0, sizeof *o);
+    o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = n; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
+    o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave != SINES) { o->a = a0; o->b = a0 * 3u; }
+    o->amp = (.25f + .75f * (float)vel * (1.f / 127.f)) * s->gain; o->att = 1.f / (s->att * rate); o->da = fall(s->dec); o->sus = s->sus; o->dr = fall(s->rel); o->open = 1.f; o->df = fall(s->fdec);
+    o->ix = s->index * (.6f + .5f * (float)vel * (1.f / 127.f)) * (n > 84 ? .5f : 1.f); o->dix = s->idec > 0.f ? fall(s->idec) : 1.f; return o;
+}
+static ST_HOT void drums_out(int i0, int m, float lev)
+{
+    for (int k = 0; k < DRUMV; k++) if (dv[k].on) {
+        drum_t *o = &dv[k]; o->ia = inc_of(o->base + o->bend); if (o->tone == 1.f) { o->was += (float)m; float ms = o->was / rate; if (ms < .024f && (int)(ms * 95.f) != (int)((ms - (float)m / rate) * 95.f)) o->noise = .5f * o->noise + .22f; }
+        for (int j = i0; j < i0 + m; j++) {
+            float h = hiss(), s; o->lo += (h - o->lo) * o->cut; s = o->tone == 2.f ? h - o->lo : o->n == 38 ? h * .6f + o->lo * .8f : o->lo * 1.6f; s *= o->noise; s += sn(o->a) * o->amp;
+            o->a += o->ia; o->amp *= o->da; o->noise *= o->dn; o->bend *= o->db; s *= lev; out[j] += s; out[BLOCK + j] += s; out[3 * BLOCK + j] += s * (o->n == 36 ? .01f : .10f);
+        }
+        if (o->amp < 1.0e-4f && o->noise < 1.0e-4f) o->on = 0;
+    }
+}
+static ST_HOT void voices_out(int i0, int m)
+{
+    static const float PAN[PARTS] = {.5f, .5f, .5f, .47f, .68f}; const u32 dv_ = inc_of(5.2f);
+    for (int k = 0; k < VOICES; k++) if (v[k].on) {
+        voice_t *o = &v[k]; const snd_t *s = o->s; const float lev = (float)g.level[o->part] * .01f, pd = o->part == PADS ? 1.f - (1.f - duck) * .6f : o->part == BASS ? 1.f - (1.f - duck) * .45f : 1.f, pan = o->part == PADS ? (o->n & 1 ? .3f : .7f) : PAN[o->part];
+        float w = 2.f * sine[lim((int)(hz(s->cut + s->open * o->open + (float)(o->n - 60) * .45f) / rate * .5f * (float)TAB), 1, 150)]; if (w > .85f) w = .85f;
+        const float L = (1.f - pan) * 1.4f * lev, R = pan * 1.4f * lev, vibr = o->vib > .35f * rate && (o->part == LEAD || o->part == COUNTER) ? 1.f + sn((u32)((u32)o->age * dv_ + (u32)(o->vib) * dv_)) * .0028f : 1.f; const u32 ia = (u32)((float)o->ia * vibr), ib = (u32)((float)o->ib * vibr); const int plain = s->wave == SINES;
+        for (int j = i0; j < i0 + m; j++) {
+            float x;
+            if (plain) { float mo = sn(o->b); x = sn(o->a + ((u32)(int)(mo * o->ix * 2.67e6f) << 8)); if (s->sub > 0.f) x += sn(o->a) * s->sub; o->ix *= o->dix; }
+            else {
+                if (s->wave == SAW) x = (saw(o->a, ia) + saw(o->b, ib)) * .5f; else if (s->wave == SQUARE) x = (saw(o->a, ia) - saw(o->a + 0x70000000u, ia) + (saw(o->b, ib) - saw(o->b + 0x80000000u, ib)) * .5f) * .5f;
+                else x = tab(reed, o->a) + tab(reed2, o->b);
+                if (s->sub > 0.f) x += sn(o->part == BASS ? o->a : o->c) * s->sub;
+                o->lo += w * o->bp; o->bp += w * (x - o->lo - s->res * o->bp); x = o->lo;
+            }
+            o->a += ia; o->b += ib; o->c += o->ic;
+            if (o->att > 0.f) { o->env += o->att; if (o->env >= 1.f) { o->env = 1.f; o->att = 0.f; } } else if (o->left != 0.f) o->env = o->sus + (o->env - o->sus) * o->da;
+            if (o->left > 0.f) { o->left -= 1.f; if (o->left <= 0.f) o->left = 0.f; } else if (o->left == 0.f) { o->env *= o->dr; o->att = 0.f; }
+            x *= o->env * o->amp; float y = x * pd; out[j] += y * L; out[BLOCK + j] += y * R; out[2 * BLOCK + j] += x * s->echo * lev; out[3 * BLOCK + j] += x * s->verb * lev;
+        }
+        for (int j = 0; j < m; j++) o->open *= o->df;
+        o->vib += (float)m; if (o->left == 0.f && o->env < 2.0e-4f) o->on = 0;
+    }
+}
+/* 16-bit, so that they fit the FM-1's audio arena, as Achuma's */
+enum { RING = 50000, VERB = 4096, AHEAD = 32, WET = RING + 4 * VERB };
+#ifdef STROFA_FM1
+static short *ring;                                          /* the app gives it its memory, cleared, before the sound starts */
+#else
+static short ring[WET];
+#endif
+static float vd[4], elp, ah[2][AHEAD], pk; static int rp, ap; static u32 vp;
+IN_LINE short s16_(float x) { x *= 16000.f; return (short)(x > 32767.f ? 32767.f : x < -32767.f ? -32767.f : x); }      /* (room for twice full) */
+static ST_HOT void room_out(int n)
+{
+    static const u16 LN[4] = {1801, 2399, 3109, 4051}; const float back = 1.f / 16000.f; short *vb = ring + RING; int d = (int)(spb * 3.f); while (d > RING - 1) d >>= 1;
+    for (int i = 0; i < n; i++) {
+        int q = rp - d; if (q < 0) q += RING; elp += ((float)ring[q] * back - elp) * .3f; ring[rp] = s16_(out[2 * BLOCK + i] + elp * .42f); if (++rp == RING) rp = 0;
+        for (int k = 0; k < 4; k++) vd[k] += .55f * ((float)vb[k * VERB + (int)((vp - LN[k]) & (VERB - 1u))] * back - vd[k]);
+        const float h = (vd[0] + vd[1] + vd[2] + vd[3]) * .5f, in = out[3 * BLOCK + i] + elp * .12f; for (int k = 0; k < 4; k++) vb[k * VERB + (int)(vp & (VERB - 1u))] = s16_(in + (vd[k] - h) * .86f);
+        vp++;
+        const float a = out[i] + elp * .7f + (vd[0] + vd[1]) * .5f, b = out[BLOCK + i] + elp * .7f + (vd[0] + vd[2]) * .5f, aa = a < 0.f ? -a : a, ab = b < 0.f ? -b : b, top = aa > ab ? aa : ab;
+        pk += (top - pk) * (top > pk ? .15f : 1.1e-4f); const float gn = pk > .8f ? .8f / pk : 1.f, was[2] = {ah[0][ap], ah[1][ap]}; ah[0][ap] = a; ah[1][ap] = b; if (++ap == AHEAD) ap = 0;
+        for (int c = 0; c < 2; c++) { float y = was[c] * gn; if (y > .85f) y = .85f + (y - .85f) / (1.f + (y - .85f) * 7.f); else if (y < -.85f) y = -.85f + (y + .85f) / (1.f - (y + .85f) * 7.f); out[c * BLOCK + i] = y; }
+    }
+    for (int k = 0; k < 4; k++) if (vd[k] < 1.0e-9f && vd[k] > -1.0e-9f) vd[k] = 0.f;
+    if (elp < 1.0e-9f && elp > -1.0e-9f) elp = 0.f; if (pk < 1.0e-9f) pk = 0.f;
+}

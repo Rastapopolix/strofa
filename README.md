@@ -1,0 +1,53 @@
+# Strofa
+
+A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune, a bass line, chords or a beat; the other parts fit themselves to it.
+
+**State: a first test build.** It saves nothing yet, has no MIDI, and hasn't been checked on an FM-1. "Strofa" is Italian for a verse.
+
+## Try it
+
+`make` builds `web/index.html`, one file: open it in a browser. The sound, the screen and the ideas come from the same C as the firmware's. (It needs clang with
+wasm-ld, and python3.) `make test` and `node tests/panel.mjs` test it, `python3 tests/page.py` tries the page in a browser, and `node tests/look.mjs` prints what it
+makes of known tunes.
+
+## The idea
+
+Five parts: drums, bass, pads, lead, counter. Play into one and ADD. GROW: 2, 4, 8 bars (phrase, answer, phrase, ending). Make B, C and D from A (contrast, lift,
+breakdown), or play them. Chain them, or let a song shape do it.
+
+- What you played is never written over. `song_t` holds phrases, seeds and settings only; every other note is worked out again by `bake()`. So undo is a copy of the
+  song, and "use a suggestion" gives your phrase back.
+- STRAY, one a part: 0 is what you played, note for note. (Drums: past 8, the last beat of the section is a fill.)
+- Until something with pitch is played, only the drums sound.
+
+**How it decides** (`src/compose.c`)
+
+- *Key:* Krumhansl and Kessler's ratings, the last, first and lowest notes counting for more. Major or minor; the other scales by hand.
+- *Chords:* one a bar, the best run of seven over the whole section (Viterbi, two bars back so it doesn't swing between two). It weighs the notes in the bar, common
+  moves, home at the start, a question half way, home at the end. B, C and D start away from home. Notes it made up count for .4 of played ones.
+- *Answer:* the head of the phrase kept, its tail moved along the scale, turned over or reversed; it doesn't end on the keynote. *Ending:* the tail walks home.
+- *Lift* is higher and busier, *contrast* is the second half first, turned over, with longer notes, *breakdown* is the notes on the half bars, held.
+- *Counter:* a broken chord, an echo or a long note, in the lead's gaps; in a song it waits until a section comes round again.
+
+## On the FM-1
+
+`app/app.c` puts `src/` on Tessera's platform (pinned at 53e1035); `src/panel.c` is the buttons and knobs. Identity `FM-1_787`, USB bcdDevice `0x0B01`. GitHub builds the
+package and keeps the newest on the branch `test-build`. Tessera's installer takes it under "Test build from this computer".
+
+| REC | ADD | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
+|---|---|---|---|---|---|
+| PLAY | the section (SAVE held: the whole song) | ARP | another way | SEL | mine, or a suggestion |
+| FX | a new section or song, by the white keys | LFO | other chords | OCT- | octave (SAVE held: undo) |
+| EDIT | the drum map's knobs | GLO | key, scale, swing | HOME | back; held: help and LOAD |
+
+SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
+
+For the whole firmware on a PC, put a checkout of [Tessera](https://github.com/Rastapopolix/tessera) at the pin in `tessera/`, then
+`python3 tests/app_host.py tests/app_test.c build/app_test && build/app_test`. After adding a function, variable or macro to `src/`, run `python3 tools/names.py`.
+
+## Credits
+
+By Theo Dainis (Rastapopolix), made with Claude. The firmware stands on Tessera's FM-1 platform, which comes from Melodee (keremimo) and Felucca (Leo Kuroshita,
+Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). No connection with M-VAVE.
+
+GPL-3.0-only: see `LICENSE`.

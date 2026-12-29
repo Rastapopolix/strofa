@@ -1,0 +1,7 @@
+build/
+node_modules/
+__pycache__/
+tessera
+# made by `make` from src/ and web/: not kept, so that two PRs never clash on it
+web/index.html
+build.log

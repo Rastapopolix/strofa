@@ -1,0 +1,76 @@
+name: Tests and build
+# The engine's tests, the whole firmware booted on a PC, then the FM-1 package with Tessera's platform. The newest package from main or tracks is
+# kept on the branch `test-build`. No site yet.
+on:
+  push:
+    branches-ignore: [test-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang lld
+      - run: make && make test && node tests/panel.mjs
+      - uses: actions/upload-artifact@v4
+        with: { name: browser-page, path: web/index.html }
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      JIELI_TOOLCHAIN: ${{ github.workspace }}/.deps/jieli/toolchain
+      AC79_SDK: ${{ github.workspace }}/.deps/sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Rastapopolix/tessera
+          ref: 53e1035ab2e68e2853a67690be1d9325b9318ccb
+          path: tessera
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libharfbuzz-dev libfribidi-dev libraqm-dev clang
+          python -m pip install -q Pillow
+      - run: |
+          python3 tools/names.py --check
+          python3 tests/app_host.py tests/app_test.c build/app_test && ./build/app_test
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: jieli-linux-sdk-d179b448-v1
+      - name: Fetch pinned SDK and toolchain
+        run: |
+          [ -x "$JIELI_TOOLCHAIN/pi32v2/bin/clang" ] || tessera/tools/get_toolchain.sh "$GITHUB_WORKSPACE/.deps/jieli"
+          [ -d "$AC79_SDK/.git" ] || git clone -q --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$AC79_SDK"
+      - name: Build
+        shell: bash
+        env:
+          MELODEE_DUAL_CORE: '1'
+        run: |
+          set -o pipefail
+          python3 tessera/tools/build.py --app . 2>&1 | tee build.log
+          echo "::notice title=The build::$(tail -n 14 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+      - run: node tests/package_test.mjs "$(ls tessera/build/strofa*.fwsc | head -1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strofa
+          path: |
+            tessera/build/strofa*.fwsc
+            build.log
+      - name: The package on the branch test-build
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/tracks'
+        run: |
+          mkdir out && cp tessera/build/strofa*.fwsc out/strofa-test.fwsc && cp build.log out/ && cd out
+          git init -q -b test-build && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Strofa test build ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" test-build
