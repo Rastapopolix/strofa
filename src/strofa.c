@@ -26,13 +26,13 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #endif
 enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 16, SOUNDS = 4 };
 enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
-enum { I_WHOLE, I_INTRO, I_OUTRO };                          /* how the chain plays a section */
+enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
 enum { MINE = 0x80 };                                        /* in a baked note's vel: exactly as it was played */
 typedef struct { u8 at, len, n, vel; } ev_t;                 /* sixteenths from the start; a MIDI note; 1..127 */
 typedef struct { u8 n, bars; ev_t e[NOTES]; } phrase_t;
 typedef struct { u8 mine, on, stray, seed; phrase_t ph; } part_t;       /* mine 0: a suggestion plays, and ph is kept all the same */
 typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
-typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; } song_t;
+typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; } song_t;      /* loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
 static song_t g;                                             /* the whole song: the one thing that is saved, and undone */
 typedef struct { ev_t e[SECS][PARTS][BAKED]; u8 n[SECS][PARTS], c[SECS][BARS]; } baked_t;
 static baked_t two_[2] ST_POOL; static baked_t *bw = &two_[1], *volatile br = &two_[0];      /* worked out from it: one being written, one being played. They change places when a new one is whole */

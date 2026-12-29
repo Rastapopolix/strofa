@@ -1,7 +1,7 @@
 /* The FM-1's panel: 14 buttons, 7 knobs, 27 keys, and what the screen shows of them. A first one, to try the idea with. Part of strofa.c's unit.
  * SELECT section, ALGORITHM part, PRESETS its sound; the four knobs by page: HOME (stray, level, keep, tempo), EDIT (the drum map), GLO (key).
  * REC adds, SEQ grows, ARP another way, LFO other chords, ENV the part on or off, SEL mine or a suggestion, FX a new section, PLAY the section;
- * SAVE held: PLAY the song, OCT- undo, SEQ shorter. HOME held: the buttons, and how hard the FM-1 works. */
+ * SAVE held: PLAY the song, OCT- undo, SEQ shorter, LFO how the chords go. HOME held: the buttons, and how hard the FM-1 works. */
 enum { B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC, B_OCTD, B_OCTU, BUTTONS };
 enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PAGES };
 enum { LOW_KEY = 53 };                                       /* the lowest key, an F */
@@ -42,7 +42,7 @@ EXPORT(btn) void btn(int b, int on)
     case B_REC: { int n = add(); if (n) { say("KEPT AS THE "); copy(say_ + 12, PART_N[g.part], 9); if (!run) go(1, 0, 0); } else say("PLAY SOMETHING FIRST"); } break;
     case B_SEQ: if (save_) say(shrink() ? "SHORTER" : "AS SHORT AS IT GOES"); else say(grow() ? "GROWN" : "8 BARS IS THE MOST"); break;
     case B_ARP: other(); say("ANOTHER WAY"); break;
-    case B_LFO: rechord(); say("OTHER CHORDS"); break;
+    case B_LFO: if (save_) { mark(); set(V_LOOP, 0, g.loop == 4 ? 0 : g.loop ? g.loop * 2 : 1); say(!g.loop ? "CHORDS COME HOME" : g.loop == 1 ? "ONE CHORD, HELD" : g.loop == 2 ? "CHORDS LOOP: 2 BARS" : "CHORDS LOOP: 4 BARS"); } else { rechord(); say("OTHER CHORDS"); } break;
     case B_ENV: mark(); p->on = !p->on; say(PART_N[g.part]); { int k = 0; while (say_[k]) k++; copy(say_ + k, p->on ? " ON" : " OFF", 5); } break;
     case B_SEL: if (!p->ph.n) say("NOTHING OF YOURS YET"); else { mark(); set(V_MINE, g.part, !p->mine); say(p->mine ? "YOURS" : "A SUGGESTION"); } break;
     case B_FX: page_ = page_ == PG_NEW ? PG_SONG : PG_NEW; break;
@@ -58,8 +58,8 @@ EXPORT(key_) void key_(int k, int on)
 {
     static const u8 KIND[4] = {K_CONTRAST, K_LIFT, K_BREAK, K_OWN}; if (k < 0 || k > 26) return;
     if (page_ == PG_NEW && on) {
-        int w = white(k); if (w < 0 || w > 6) return; page_ = PG_SONG;
-        if (w < 4) { int i = next(KIND[w]); if (!i) { say("ALL FOUR ARE USED"); return; } say("SECTION "); say_[8] = (char)('A' + i); say_[9] = 0; } else { shape(w - 4); go(1, 1, 0); say("A WHOLE SONG"); }
+        int w = white(k); if (w < 0 || w > 9) return; page_ = PG_SONG;
+        if (w < 4) { int i = next(KIND[w]); if (!i) { say("ALL FOUR ARE USED"); return; } say("SECTION "); say_[8] = (char)('A' + i); say_[9] = 0; } else { shape(w - 4); go(1, 1, 0); say(w < 7 ? "A WHOLE SONG" : "A WHOLE TRACK"); }
         return;
     }
     if (on) { int n = lim(LOW_KEY + k + 12 * (oct_ + (g.part == BASS ? -2 : g.part == PADS ? 0 : g.part == LEAD ? 0 : 0)), 0, 127); down_[k] = (u8)(n + 1); down(n, 100); } else if (down_[k]) { up(down_[k] - 1); down_[k] = 0; }
@@ -69,20 +69,21 @@ EXPORT(lights) const u8 *lights(void)                        /* 0 off, 1 dim, 2 
 {
     for (int i = 0; i < 14; i++) led_[i] = 1; led_[B_PLAY] = run ? 2 : 1; led_[B_REC] = caps ? 2 : 1; led_[B_SEL] = !g.s[g.cur].p[g.part].ph.n ? 0 : g.s[g.cur].p[g.part].mine ? 2 : 1; led_[B_ENV] = g.s[g.cur].p[g.part].on ? 2 : 1; led_[B_SEQ] = g.s[g.cur].bars < 8 ? 1 : 0;
     led_[B_FX] = page_ == PG_NEW ? 2 : 1; led_[B_EDIT] = page_ == PG_DRUM ? 2 : 1; led_[B_GLO] = page_ == PG_KEY ? 2 : 1; led_[B_SAVE] = save_ ? 2 : 1; led_[B_HOME] = page_ == PG_SONG ? 2 : 1;
-    for (int k = 0; k < 27; k++) { int w = white(k); led_[14 + k] = page_ == PG_NEW ? w >= 0 && w < 7 ? 1 : 0 : down_[k] ? 2 : g.part != DRUMS && started(g.cur) && (LOW_KEY + k - g.key + 120) % 12 == 0 ? 1 : g.part == DRUMS && w >= 0 ? 1 : 0; }
+    for (int k = 0; k < 27; k++) { int w = white(k); led_[14 + k] = page_ == PG_NEW ? w >= 0 && w < 10 ? 1 : 0 : down_[k] ? 2 : g.part != DRUMS && started(g.cur) && (LOW_KEY + k - g.key + 120) % 12 == 0 ? 1 : g.part == DRUMS && w >= 0 ? 1 : 0; }
     return led_;
 }
 EXPORT(panel) const u8 *panel(float dt)                      /* the screen, with the panel's words over the song's foot */
 {
     draw(); if (say_t > 0.f) say_t -= dt; if (knob_t > 0.f) knob_t -= dt; if (home_) { home_t += dt; if (home_t > .5f) help_ = 1; }
     if (help_) {
-        static const char *const H[13][2] = {{"REC", "KEEP MY PLAYING"}, {"PLAY", "THIS SECTION"}, {"SEQ", "GROW IT"}, {"ARP", "ANOTHER WAY"}, {"LFO", "OTHER CHORDS"}, {"ENV", "PART ON OR OFF"}, {"SEL", "MINE OR NOT"}, {"FX", "NEW SECTION"}, {"EDIT", "DRUM MAP"}, {"GLO", "KEY, SWING"}, {"SAVE", "HELD: PLAY SONG"}, {"", "OCT- UNDO, SEQ LESS"}, {0, 0}};
-        memset(fb, 0, sizeof fb); for (int i = 0; H[i][0]; i++) { text(0, i * 9, H[i][0], 4); text(H[i][0][0] ? 30 : 6, i * 9, H[i][1], INK_W); }
+        static const char *const H[14][2] = {{"REC", "KEEP MY PLAYING"}, {"PLAY", "THIS SECTION"}, {"SEQ", "GROW IT"}, {"ARP", "ANOTHER WAY"}, {"LFO", "OTHER CHORDS"}, {"ENV", "PART ON OR OFF"}, {"SEL", "MINE OR NOT"}, {"FX", "SECTION OR SONG"}, {"EDIT", "DRUM MAP"}, {"GLO", "KEY, SWING"}, {"SAVE", "HELD: PLAY SONG"}, {"", "OCT- UNDO, SEQ LESS"}, {"", "LFO CHORDS LOOP"}, {0, 0}};
+        memset(fb, 0, sizeof fb); for (int i = 0; H[i][0]; i++) { text(0, i * 43 / 5, H[i][0], 4); text(H[i][0][0] ? 30 : 6, i * 43 / 5, H[i][1], INK_W); }
         char b[8]; int x = text(0, 112, "LOAD ", INK_W | FAINT); num(b, load_); x = text(x, 112, b, INK_W); x = text(x, 112, "%", INK_W); x = text(x + 6, 112, "TOP ", INK_W | FAINT); num(b, load_top); x = text(x, 112, b, INK_W); text(x, 112, "%", INK_W); return fb;
     }
     if (page_ == PG_NEW) {
-        static const char *const N[9] = {"MAKE A NEW SECTION", "F CONTRAST", "G LIFT", "A BREAKDOWN", "B EMPTY", "OR A WHOLE SONG", "C SHORT", "D FULL SONG", "E SLOW BUILD"};
-        rect(0, 11, SW, 109, 0); for (int i = 0; i < 9; i++) { int y = 16 + i * 11 + (i > 4 ? 4 : 0); if (i && i != 5) { rect(8, y - 1, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[N[i][0] - 32][r] >> (4 - k) & 1) dot(10 + k, y + r, 0); text(22, y, N[i] + 2, INK_W); } else text(4, y, N[i], INK_W | FAINT); }
+        static const char *const N[10] = {"F CONTRAST", "G LIFT", "A BREAKDOWN", "B EMPTY", "C SHORT", "D FULL", "E SLOW", "F LAYERS", "G CLUB", "A DROPS"};      /* the white keys, from the left */
+        rect(0, 11, SW, 109, 0); text(4, 14, "LOW: A NEW SECTION", INK_W | FAINT); text(4, 74, "HIGH: SONG", INK_W | FAINT); text(77, 74, "TRACK", INK_W | FAINT);
+        for (int i = 0; i < 10; i++) { int x = i > 6 ? 64 : 4, y = i < 4 ? 25 + i * 11 : 85 + (i - (i > 6 ? 7 : 4)) * 11; rect(x, y - 1, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[N[i][0] - 32][r] >> (4 - k) & 1) dot(x + 2 + k, y + r, 0); text(x + 13, y, N[i] + 2, INK_W); }
         return fb;
     }
     if (say_t > 0.f) { rect(0, 101, SW, 19, 0); text((SW - wide(say_)) / 2, 107, say_, INK_W); }

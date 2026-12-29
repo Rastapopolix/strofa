@@ -130,6 +130,25 @@ static void hear(const ev_t *e, int n, int bars, float much, int part)
         likes[b][0] += 0.f;
     }
 }
+/* A track's chords: a run of one, two or four bars that suits all the bars it falls on, and leads back into its own beginning */
+static void loop_chords(int si, int n, const float (*go_)[7], const float *often)
+{
+    const sec_t *s = &g.s[si]; float e[4][7], best = -1.0e9f; int c[4] = {0}, top[4] = {0};
+    for (int b = n; b < s->bars; b++) for (int k = 0; k < 7; k++) likes[b % n][k] += likes[b][k];
+    for (int b = 0; b < n; b++) {
+        float m = 1.f; for (int k = 0; k < 7; k++) { float a = iabs((int)(likes[b][k] * 16.f)) * (1.f / 16.f); if (a > m) m = a; }
+        for (int k = 0; k < 7; k++) { e[b][k] = likes[b][k] / m * 1.9f + often[k] - (dim(k) ? 1.5f : 0.f) + (s->cseed ? (float)pick(100) * .008f - .4f : 0.f) + (!b && !k ? .45f : 0.f); }
+    }
+    int all = 1; for (int b = 0; b < n; b++) all *= 7;
+    for (int i = 0; i < all; i++) {
+        int q = i; float x = 0.f; for (int b = 0; b < n; b++) { c[b] = q % 7; q /= 7; x += e[b][c[b]]; }
+        if (n > 1) for (int b = 0; b < n; b++) x += go_[c[b]][c[(b + 1) % n]] * .8f;
+        if (n == 4 && c[0] == c[2] && c[1] == c[3]) x -= .5f;
+        if (x > best) { best = x; for (int b = 0; b < n; b++) top[b] = c[b]; }
+    }
+    for (int b = 0; b < BARS; b++) chord[si][b] = (u8)top[b % n];
+}
+static int any_mine(const sec_t *s) { for (int p = BASS; p < PARTS; p++) if (s->p[p].mine && s->p[p].ph.n) return 1; return 0; }
 static void find_chords(int si, const ev_t *tune, int nt)
 {
     static const float MAJ[7][7] = {      /* from, to: how often one follows the other in songs, roughly */
@@ -142,6 +161,10 @@ static void find_chords(int si, const ev_t *tune, int nt)
     for (int i = 0; i < nt; i++) hear(tune + i, 1, bars, tune[i].vel & MINE ? 1.f : .4f, LEAD);
     for (int p = BASS; p < PARTS; p++) if (p != LEAD && s->p[p].mine && s->p[p].on) { const phrase_t *f = &s->p[p].ph; static ev_t t[NOTES]; for (int u = 0; u * f->bars < bars; u++) { for (int i = 0; i < f->n; i++) { t[i] = f->e[i]; t[i].at = (u8)(t[i].at + u * f->bars * 16); } hear(t, f->n, bars, p == PADS ? 1.6f : p == BASS ? 1.5f : .6f, p); } }
     seed(s->cseed * 7u + 3u, (u32)si, s->kind);
+    if (g.loop) {                                            /* a track keeps its loop from section to section, unless you play into one or ask for others */
+        if (si && !s->cseed && !any_mine(s)) for (int b = 0; b < BARS; b++) chord[si][b] = chord[0][b]; else loop_chords(si, lim(g.loop, 1, bars), minor ? MIN : MAJ, P[minor]);
+        return;
+    }
     for (int b = 0; b < bars; b++) {
         float top = 1.f; for (int c = 0; c < 7; c++) { float a = likes[b][c] < 0.f ? -likes[b][c] : likes[b][c]; if (a > top) top = a; }
         for (int c = 0; c < 7; c++) {
@@ -239,11 +262,16 @@ static void own_drums(int si)
 }
 
 /* ---- a played phrase, over the whole section ---- */
+static int unit_kind(int u, int units)                       /* a loop has no ending: it asks again */
+{
+    if (u == units - 1 && units > 2) return g.loop ? U_ANSWER : U_ENDING;
+    return units == 2 && u ? U_ANSWER : u & 3;
+}
 static void grown(int si, int part, const phrase_t *f, int mine)
 {
     const sec_t *s = &g.s[si]; const part_t *p = &s->p[part]; const int len = f->bars * 16, units = lim(s->bars / f->bars, 1, BARS); static phrase_t o;
     for (int u = 0; u < units; u++) {
-        int kind = u & 3; if (units == 2 && u == 1) kind = U_ANSWER; if (u == units - 1 && units > 2) kind = U_ENDING; int same;
+        int kind = unit_kind(u, units), same;
         if (part == LEAD || part == COUNTER) grow_unit(f, &o, kind, p->stray, (u32)p->seed + (u32)u / 4 * 7u + 5u); else o = *f;
         for (int i = 0; i < o.n; i++) {
             ev_t e = o.e[i]; int at = e.at + u * len; if (at >= s->bars * 16) continue; if (at + e.len > s->bars * 16) e.len = (u8)(s->bars * 16 - at);
@@ -270,7 +298,7 @@ static void bake_one(int si)
     static phrase_t t, made; int mine; const sec_t *s = &g.s[si]; memset(bn[si], 0, PARTS); if (!s->used) return;
     const phrase_t *f = tune_of(si, &t, &mine); const int go = started(si);
     static ev_t raw[BAKED]; W = raw; wn = 0; memset(chord[si], 0, BARS);
-    if (f) { static phrase_t o; int units = s->bars / f->bars; for (int u = 0; u < units; u++) { int k = units == 2 && u ? U_ANSWER : u == units - 1 && units > 2 ? U_ENDING : u & 3; grow_unit(f, &o, k, s->p[LEAD].stray, (u32)s->p[LEAD].seed + 5u); for (int i = 0; i < o.n; i++) { int same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == o.e[i].at && f->e[j].n == o.e[i].n) same = 1; put(o.e[i].at + u * f->bars * 16, o.e[i].len, o.e[i].n, 90 | (mine && same ? MINE : 0)); } } if (units < 1) for (int i = 0; i < f->n; i++) if (f->e[i].at < s->bars * 16) raw[wn++] = f->e[i]; }
+    if (f) { static phrase_t o; int units = s->bars / f->bars; for (int u = 0; u < units; u++) { grow_unit(f, &o, unit_kind(u, units), s->p[LEAD].stray, (u32)s->p[LEAD].seed + 5u); for (int i = 0; i < o.n; i++) { int same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == o.e[i].at && f->e[j].n == o.e[i].n) same = 1; put(o.e[i].at + u * f->bars * 16, o.e[i].len, o.e[i].n, 90 | (mine && same ? MINE : 0)); } } if (units < 1) for (int i = 0; i < f->n; i++) if (f->e[i].at < s->bars * 16) raw[wn++] = f->e[i]; }
     find_chords(si, raw, wn);
     if (!f && go) { own_lead(si, &made); f = &made; }
     static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER};

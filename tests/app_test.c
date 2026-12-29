@@ -32,6 +32,7 @@ int main(void)
     press(st_B_REC); ok("REC keeps the tune", st_g.s[0].p[st_LEAD].ph.n == 7 && st_run); ok("in its key", st_g.key == 9 && st_g.scale == 1);
     press(st_B_SEQ); press(st_B_SEQ); ok("SEQ grows it", st_g.s[0].bars == 8);
     press(st_B_FX); key(9, 40); ok("FX, then the ninth white key: a whole song", st_song_ && st_g.nchain == 8); peak = 0; run_(20000); p = peak; ok("it plays, and never past full", p > .2f && !over); ok("nothing was written to flash", !writes);
+    press(st_B_FX); key(14, 40); ok("FX, then high G: a club track", st_song_ && st_g.nchain == 14 && st_g.loop == 4); run_(100000); ok("into its first build and drop, never past full", st_item >= 4 && !over);
     hold(st_B_HOME); run_(700); ok("HOME held: the buttons and the load", st_help_); let(st_B_HOME);
     for (i = 0; i < 4000; i++) { r = r * 1103515245u + 12345u; switch (r >> 28 & 3) { case 0: { unsigned b = (r >> 8) % 14; if (fm1_in.buttons >> ID[b] & 1) let(b); else hold(b); break; } case 1: fm1_in.enc_steps[(r >> 8) % 7] = (int16_t)((int)(r >> 16 & 7) - 3); app_frame(fm1_ms += 40); break; default: { unsigned k = (r >> 8) % 27; if (fm1_in.notes >> k & 1) fm1_in.notes &= ~(1u << k); else { fm1_in.notes |= 1u << k; fm1_in.notes_pressed |= 1u << k; } app_frame(fm1_ms += 40); } } if (!(i & 3)) audio(20); }
     ok("4000 random presses, never past full", !over && !writes); puts(bad ? "FAILED" : "OK"); return bad;
