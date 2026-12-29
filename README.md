@@ -6,6 +6,8 @@ A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune,
 
 ## Try it
 
+[rastapopolix.github.io/strofa](https://rastapopolix.github.io/strofa/) installs it on an FM-1 (Chrome or Edge) or plays it in the browser.
+
 `make` builds `web/index.html`, one file: open it in a browser. The sound, the screen and the ideas come from the same C as the firmware's. (It needs clang with
 wasm-ld, and python3.) `make test` and `node tests/panel.mjs` test it, `python3 tests/page.py` tries the page in a browser, and `node tests/look.mjs` prints what it
 makes of known tunes.
@@ -41,7 +43,7 @@ breakdown), or play them. Chain them, or let a song shape do it.
 ## On the FM-1
 
 `app/app.c` puts `src/` on Tessera's platform (pinned at 53e1035); `src/panel.c` is the buttons and knobs. Identity `FM-1_787`, USB bcdDevice `0x0B01`. GitHub builds the
-package and keeps the newest on the branch `test-build`. Tessera's installer takes it under "Test build from this computer".
+package, puts the one from `main` on the install page and keeps the newest on the branch `test-build`.
 
 | REC | ADD | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
