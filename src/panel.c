@@ -100,7 +100,7 @@ EXPORT(panel) const u8 *panel(float dt)                      /* the screen, with
     }
     if (page_ == PG_SONGS) {
         char b[8]; memset(fb, 0, sizeof fb); text(0, 1, "SONGS", INK_W); num(b, sv_full); int x = text(SW - wide(b) - 36, 1, b, INK_W | FAINT); text(x, 1, "% FULL", INK_W | FAINT); rect(0, 10, SW, 1, INK_W | FAINT);
-        for (int i = 0; i < SLOTS; i++) { const int y = 14 + i * 11, me = g.slot == i + 1; if (me) rect(0, y - 1, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT['1' + i - 32][r] >> (4 - k) & 1) dot(2 + k, y + r, me ? 0 : INK_W); if (line_[i][0]) { text(18, y, line_[i], me ? 4 : INK_W); if (me && dirty) text(90, y, "*", INK_W); } else rect(18, y + 3, 5, 1, INK_W | FAINT); }
+        for (int i = 0; i < SLOTS; i++) { const int y = 14 + i * 11, me = g.slot == i + 1; if (me) rect(0, y - 1, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT['1' + i - 32][r] >> (4 - k) & 1) dot(2 + k, y + r, me ? 0 : INK_W); if (line_[i][0]) { text(18, y, line_[i], me ? 4 : INK_W); if (me && dirty) text(108, y, "*", INK_W); } else rect(18, y + 3, 5, 1, INK_W | FAINT); }
         if (say_t > 0.f) text((SW - wide(say_)) / 2, 107, say_, INK_W); else { text(0, 104, "WHITE KEY: OPEN IT", INK_W | FAINT); text(0, 113, "SAVE + KEY: KEEP IT", INK_W | FAINT); }
         return fb;
     }
