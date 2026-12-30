@@ -13,5 +13,6 @@ test: build/strofa.wasm
 	node tests/scales.mjs
 	node tests/knobs.mjs
 	node tests/halves.mjs
+	node tests/feel.mjs
 	node tests/panel.mjs
 	node tests/ui.mjs

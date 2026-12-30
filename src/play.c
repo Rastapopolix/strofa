@@ -196,7 +196,7 @@ static void strike(int it, int si, int p, int i, int at, int lap, float in)
     }
     int k = 0; if (p == PADS) {                              /* which note of its chord, from the lowest */
         int top = 0; for (int j = 0; j < n; j++) if (bk[si][PADS][j].at == e->at) { if (bk[si][PADS][j].n < nn) k++; top++; }
-        if (!mine && life && k == top - 1 && top > 2) { int busy = you_ > 0 && you_p != PADS && you_p != DRUMS ? 4 : 0; if (heard_in(it, si, LEAD, at)) for (int j = 0; j < bn[si][LEAD]; j++) busy += bk[si][LEAD][j].at / 16 == at / 16; if (busy * life >= 240) return; }      /* the chord's top note stands aside for a busy tune */
+        const int you = you_ > 0 && you_p != PADS && you_p != DRUMS; if (!mine && life && k == top - 1 && top > (you ? 2 : 3)) { int busy = you ? 8 : 0; if (heard_in(it, si, LEAD, at)) for (int j = 0; j < bn[si][LEAD]; j++) busy += bk[si][LEAD][j].at / 16 == at / 16; if (busy * life >= 240) return; }      /* the chord's top note stands aside for you; its fourth, for a busy tune */
         if (t > 0.f) in += (float)(at & 16 ? top - 1 - k : k) * t * rate * .016f;      /* strummed: up, and in the next bar down */
     }
     if (p == DRUMS) {
