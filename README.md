@@ -50,6 +50,10 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
 ROOM are kept for each part.
 
+**The knobs** (`src/synth.c`): a filter, an envelope, two LFOs and sends for each part, then the echo, the reverb and the mix. One table, `KNOB_`, has each one's name, range and words, and the panel,
+the faders and the page are made from it. A knob is kept as how far it is from the sound as it comes, so nought costs nothing and older songs sound as they did. `turn_()` works them out every 32
+samples. In a saved song each knob that is turned takes two bytes after the settings. Their numbers, and their words' order, are saved: only add at the end.
+
 **Songs and tracks.** A song shape (SHORT, FULL, SLOW) is verses and lifts whose chords come home. A track shape is for electronic music:
 
 - *One loop of chords* (one, two or four bars) under every section, chosen to lead back into its own beginning. The tune asks again and doesn't end. The pads pump
@@ -68,7 +72,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: tuning; the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; again: tuning; the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 

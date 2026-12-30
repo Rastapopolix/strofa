@@ -22,9 +22,12 @@ static u8 *song_set(song_t *q, int i)                        /* the settings, on
     u8 *const A[9] = {&q->ver, &q->key, &q->scale, &q->own_key, &q->cur, &q->part, &q->bpm, &q->swing, &q->loop}, *const B[5] = {q->sound, q->level, (u8 *)q->tone, (u8 *)q->shape, (u8 *)q->room}, *const C[5] = {&q->an_on, &q->an_by, &q->an_vary, &q->an_times, &q->an_wait};
     return i == 39 ? &q->tune : i < 9 ? A[i] : i < 34 ? B[(i - 9) / 5] + (i - 9) % 5 : C[i - 34];
 }
+enum { SY_ALL = PARTS * SYN + FXS };                          /* synth.c's knobs: after the settings, two bytes for each that is turned (its number, the mix's twelve first, then part by part; its value), which older builds step over. 107 at most: they fit the count */
+static i8 *sy_at(song_t *q, int i) { return i < FXS ? &q->fx[i] : &q->syn[(i - FXS) / SYN][(i - FXS) % SYN]; }
 static void song_out(song_t *q)
 {
-    w_(SETS); for (int i = 0; i < SETS; i++) w_(*song_set(q, i)); w_(q->nchain); for (int i = 0; i < q->nchain; i++) w_(q->chain[i] | q->how[i] << 2);
+    int k_ = 0; for (int i = 0; i < SY_ALL; i++) k_ += *sy_at(q, i) != 0;
+    w_(SETS + 2 * k_); for (int i = 0; i < SETS; i++) w_(*song_set(q, i)); for (int i = 0; i < SY_ALL; i++) if (*sy_at(q, i)) { w_(i); w_((u8)*sy_at(q, i)); } w_(q->nchain); for (int i = 0; i < q->nchain; i++) w_(q->chain[i] | q->how[i] << 2);
     for (int i = 0; i < SECS; i++) if (q->s[i].used) {
         const sec_t *s = &q->s[i]; w_(i); w_(s->kind); w_(s->bars); w_(s->cseed); w_(s->bank); w_(s->x); w_(s->y); w_(s->dens);
         for (int p = 0; p < PARTS; p++) {
@@ -39,7 +42,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
 {
     int at = 0; memset(q, 0, sizeof *q);
 #define R_ (at < n ? d[at++] : (at = n + 1, 0))
-    const int sets = R_; for (int i = 0; i < sets; i++) { int x = R_; if (i < SETS) *song_set(q, i) = (u8)x; }
+    const int sets = R_; for (int i = 0; i < sets; i++) { int x = R_; if (i < SETS) *song_set(q, i) = (u8)x; else if (i + 1 < sets) { i++; const int y = R_; if (x < SY_ALL) *sy_at(q, x) = (i8)(u8)y; } }
     q->nchain = (u8)R_; if (q->nchain > CHAIN) return 0; for (int i = 0; i < q->nchain; i++) { int x = R_; q->chain[i] = (u8)(x & 3); q->how[i] = (u8)(x >> 2); }
     while (at < n && d[at] != 255) {
         int i = R_; if (i >= SECS) return 0; sec_t *s = &q->s[i]; s->used = 1; s->kind = (u8)R_; s->bars = (u8)R_; s->cseed = (u8)R_; s->bank = (u8)R_; s->x = (u8)R_; s->y = (u8)R_; s->dens = (u8)R_;
