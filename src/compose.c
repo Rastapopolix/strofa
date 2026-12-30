@@ -69,10 +69,11 @@ static void find_key(const phrase_t *only)               /* only: of this one ph
 }
 
 /* ---- the drum map: Grids' (ALL), or one of ATLAS's genre banks ---- */
+static int drum_dx, drum_dy;                                 /* (bars.c) */
 static int drum_level(const sec_t *s, int step, int part)
 {
     const u8 (*n)[96] = s->bank && s->bank < GEN_AB_N ? GEN_ATLAS_BANK[s->bank - 1] : GEN_GRIDS_NODE;
-    int x = s->x, y = s->y, i = x >> 6, j = y >> 6, fx = x << 2 & 255, fy = y << 2 & 255, o = part * 32 + (step * 2 & 31);
+    int x = lim(s->x + drum_dx, 0, 255), y = lim(s->y + drum_dy, 0, 255), i = x >> 6, j = y >> 6, fx = x << 2 & 255, fy = y << 2 & 255, o = part * 32 + (step * 2 & 31);
     int a = n[i * 5 + j][o], b = n[(i + 1) * 5 + j][o], c = n[i * 5 + j + 1][o], d = n[(i + 1) * 5 + j + 1][o];
     a = (a * (255 - fx) + b * fx) >> 8; c = (c * (255 - fx) + d * fx) >> 8; return (a * (255 - fy) + c * fy) >> 8;
 }
@@ -208,7 +209,8 @@ static void loop_chords(int si, int n, const float (*go_)[7], const float *often
 }
 static int any_mine(const sec_t *s) { for (int p = BASS; p < PARTS; p++) if (s->p[p].mine && s->p[p].ph.n) return 1; return 0; }
 static int any_notes(const sec_t *s) { for (int p = BASS; p < PARTS; p++) if (s->p[p].mine & 1 && s->p[p].ph.n) return 1; return 0; }      /* (a rhythm alone has no say in the chords) */
-static void find_chords(int si, const ev_t *tune, int nt)
+static int kept_chord(int si, int b) { const int c = g.b.ch[si * BARS + b] & 127; return c ? (c - 1) % sc.n : -1; }      /* the one it stays on, or -1 */
+static void chords_found(int si, const ev_t *tune, int nt)
 {
     static const float MAJ[7][7] = {      /* from, to: how often one follows the other in songs, roughly */
         {-.5f, .15f, .0f, .5f, .5f, .5f, -1.f}, {0.f, -.6f, -.2f, .1f, .7f, 0.f, -.8f}, {-.2f, -.1f, -.6f, .4f, 0.f, .5f, -1.f}, {.45f, .2f, -.2f, -.5f, .6f, .2f, -.8f}, {.6f, -.3f, -.2f, .15f, -.5f, .5f, -1.f}, {.1f, .25f, .1f, .55f, .35f, -.5f, -.9f}, {.4f, -1.f, .1f, -.5f, -.3f, .1f, -1.f}};
@@ -229,6 +231,7 @@ static void find_chords(int si, const ev_t *tune, int nt)
         for (int k = 0; k < R; k++) {
             const int c = sc.as[sc.rt[k]]; float e = likes[b][k] / top * 1.9f + P[minor][c]; if (dim(sc.rt[k])) e -= 1.5f;
             if (s->cseed) e += (float)pick(100) * .008f - .4f;                                     /* OTHER CHORDS: each a little more or less likely */
+            if (kept_chord(si, b) == sc.rt[k]) e += 100.f;                                          /* (the others lead to it, and on from it) */
             if (!b) e += s->kind == K_OWN ? c == 0 ? .55f : 0.f : s->kind == K_BREAK ? c == 5 ? .5f : c == 3 ? .4f : 0.f : c == 0 ? -.8f : c == 3 || c == 5 ? .5f : 0.f;      /* the first section starts at home, the others somewhere else */
             if (bars > 2 && b == bars / 2 - 1) e += c == 4 || (minor && c == 6) ? .5f : c == 0 ? -.5f : 0.f;      /* half way: a question */
             if (bars > 2 && b == bars - 2) e += c == 4 || (minor && c == 6) ? .4f : c == 3 ? .25f : c == 0 ? -.5f : 0.f;
@@ -244,6 +247,8 @@ static void find_chords(int si, const ev_t *tune, int nt)
     for (int b = bars - 1; b >= 0; b--) { chord[si][b] = sc.rt[c]; int f = b > 1 ? from[b][q][c] : 0; c = q; q = f; }
     for (int b = bars; b < BARS; b++) chord[si][b] = chord[si][b % bars];
 }
+
+static void find_chords(int si, const ev_t *tune, int nt) { chords_found(si, tune, nt); for (int b = 0; b < g.s[si].bars; b++) if (kept_chord(si, b) >= 0) chord[si][b] = (u8)kept_chord(si, b); }
 
 /* ---- what each part plays by itself ---- */
 static void own_line(int si, int part, phrase_t *o, const phrase_t *beat)      /* no tune was played: two bars of one, on the chords. beat: its rhythm, if that was; its notes come next to each other, on the chord where it counts */
@@ -350,31 +355,36 @@ static const phrase_t *tune_of(int si, phrase_t *t, int *mine)          /* the t
     static phrase_t a; if (m0 == M_NOTES) on_a_beat(0, LEAD, &a); else own_line(0, LEAD, &a, m0 == M_BEAT ? &g.s[0].p[LEAD].ph : 0); turn_into(&a, t, s->kind, s->p[LEAD].seed + 3u); return t;
 }
 static int started(int si) { for (int p = BASS; p < PARTS; p++) if (g.s[si].p[p].mine && g.s[si].p[p].ph.n) return 1; return g.s[si].kind != K_OWN; }
+#include "bars.c"
+static const phrase_t *tune_here(int si, int go, int *mine, int *beat)      /* what the lead grows; beat: only its rhythm was yours */
+{
+    static phrase_t t, made; const sec_t *s = &g.s[si]; const phrase_t *f = tune_of(si, &t, mine); *beat = 0; if (f || !go) return f;
+    *beat = s->p[LEAD].mine == M_BEAT && s->p[LEAD].ph.n; own_line(si, LEAD, &made, *beat ? &s->p[LEAD].ph : 0); return &made;
+}
+static void write_part(int si, int p, int go)                /* its notes, into W */
+{
+    const sec_t *s = &g.s[si]; const part_t *a = &s->p[p]; static phrase_t my;
+    if (p == LEAD) { int mine, beat; const phrase_t *f = tune_here(si, go, &mine, &beat); if (f && go) grown(si, LEAD, f, beat ? 3 : mine); }
+    else if (a->mine == M_ALL && a->ph.n) grown(si, p, &a->ph, 1);
+    else if (a->mine == M_NOTES && a->ph.n) { on_a_beat(si, p, &my); grown(si, p, &my, 2); }
+    else if (a->mine == M_BEAT && a->ph.n) { if (p == BASS) own_bass(si, &a->ph); else if (p == PADS) own_pads(si, &a->ph); else { own_line(si, p, &my, &a->ph); grown(si, p, &my, 3); } }
+    else if (p == DRUMS) own_drums(si);
+    else if (go) {
+        const part_t *z = &g.s[0].p[BASS]; const phrase_t *zf = &z->ph; const int moved = p == BASS && si && s->kind != K_OWN && s->kind != K_BREAK && z->mine && z->ph.n; if (moved && z->mine == M_NOTES) { on_a_beat(0, BASS, &my); zf = &my; }
+        if (moved && z->mine != M_BEAT) {                    /* your bass line's rhythm and shape, on this section's chords */
+            const int len = zf->bars * 16; for (int at0 = 0; at0 < s->bars * 16; at0 += len) for (int i = 0; i < zf->n; i++) { ev_t e = zf->e[i]; int at = at0 + e.at, off, m = near_(chord_at(si, at) - chord[0][e.at >> 4]); int n = note_of(deg_of(e.n, &off) + m); while (n < 28) n += 12; if (at < s->bars * 16) put(at, e.len, n, e.vel); }
+        } else if (p == BASS) own_bass(si, moved ? &z->ph : 0); else if (p == PADS) own_pads(si, 0); else own_counter(si);
+    }
+}
 static void bake_one(int si)
 {
-    static phrase_t t, made; int mine; const sec_t *s = &g.s[si]; memset(bn[si], 0, PARTS); if (!s->used) return;
+    static phrase_t t; int mine; const sec_t *s = &g.s[si]; memset(bn[si], 0, PARTS); if (!s->used) return;
     const phrase_t *f = tune_of(si, &t, &mine); const int go = started(si);
     static ev_t raw[BAKED]; W = raw; wn = 0; memset(chord[si], 0, BARS);
     if (f) { static phrase_t o; int units = s->bars / f->bars; for (int u = 0; u < units; u++) { grow_unit(f, &o, unit_kind(u, units), s->p[LEAD].stray, (u32)s->p[LEAD].seed + 5u); for (int i = 0; i < o.n; i++) { int same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == o.e[i].at && f->e[j].n == o.e[i].n) same = 1; put(o.e[i].at + u * f->bars * 16, o.e[i].len, o.e[i].n, 90 | (mine && same ? MINE : 0)); } } if (units < 1) for (int i = 0; i < f->n; i++) if (f->e[i].at < s->bars * 16) raw[wn++] = f->e[i]; }
     find_chords(si, raw, wn);
-    if (!f && go) { own_line(si, LEAD, &made, s->p[LEAD].mine == M_BEAT && s->p[LEAD].ph.n ? &s->p[LEAD].ph : 0); f = &made; }
-    static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER};
-    for (int q = 0; q < PARTS; q++) {
-        int p = ORDER[q]; const part_t *a = &s->p[p]; W = bk[si][p]; wn = 0;
-        if (p == LEAD) { if (f && go) grown(si, LEAD, f, f == &made && a->mine == M_BEAT && a->ph.n ? 3 : mine); }
-        else if (a->mine == M_ALL && a->ph.n) grown(si, p, &a->ph, 1);
-        else if (a->mine == M_NOTES && a->ph.n) { static phrase_t my; on_a_beat(si, p, &my); grown(si, p, &my, 2); }
-        else if (a->mine == M_BEAT && a->ph.n) { static phrase_t my; if (p == BASS) own_bass(si, &a->ph); else if (p == PADS) own_pads(si, &a->ph); else { own_line(si, p, &my, &a->ph); grown(si, p, &my, 3); } }
-        else if (p == DRUMS) own_drums(si);
-        else if (go) {
-            const part_t *z = &g.s[0].p[BASS]; const phrase_t *zf = &z->ph; static phrase_t my; const int moved = p == BASS && si && s->kind != K_OWN && s->kind != K_BREAK && z->mine && z->ph.n; if (moved && z->mine == M_NOTES) { on_a_beat(0, BASS, &my); zf = &my; }
-            if (moved && z->mine != M_BEAT) {      /* your bass line's rhythm and shape, on this section's chords */
-                const int len = zf->bars * 16; for (int at0 = 0; at0 < s->bars * 16; at0 += len) for (int i = 0; i < zf->n; i++) { ev_t e = zf->e[i]; int at = at0 + e.at, off, m = near_(chord_at(si, at) - chord[0][e.at >> 4]); int n = note_of(deg_of(e.n, &off) + m); while (n < 28) n += 12; if (at < s->bars * 16) put(at, e.len, n, e.vel); }
-            } else if (p == BASS) own_bass(si, moved ? &z->ph : 0); else if (p == PADS) own_pads(si, 0); else own_counter(si);
-        }
-        sort(W, wn); bn[si][p] = (u8)wn;
-    }
-    lean(si); for (int p = 0; p < PARTS; p++) leaning(si, p, bk[si][p], bn[si][p]);
+    static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER}; lean(si);
+    for (int q = 0; q < PARTS; q++) bars_of(si, ORDER[q], go);      /* (the counter reads the lead: it comes after it) */
 }
 static void bake(void) { if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
 #undef bk
