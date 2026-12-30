@@ -20,12 +20,12 @@ static int dim(int c) { int a = SC[g.scale][c], b = SC[g.scale][(c + 4) % 7]; re
 
 /* The key of what was played: how well its notes, by how long they last, match what a listener expects of each key
  * (Krumhansl and Kessler's ratings), with the note it ends on counting for the key */
-static void find_key(void)
+static void find_key(const phrase_t *only)               /* only: of this one phrase */
 {
     static const float M[2][12] = {{6.35f,2.23f,3.48f,2.33f,4.38f,4.09f,2.52f,5.19f,2.39f,3.66f,2.29f,2.88f}, {6.33f,2.68f,3.52f,5.38f,2.60f,3.53f,2.54f,4.75f,3.98f,2.69f,3.34f,3.17f}};
     float w[12] = {0}, best = -1.0e9f, all = 0.f; int last = -1, low = -1, first = -1;
-    for (int p = BASS; p < PARTS; p++) if (g.s[0].p[p].mine) {
-        const phrase_t *f = &g.s[0].p[p].ph; for (int i = 0; i < f->n; i++) { float v = (float)lim(f->e[i].len, 1, 8) * (f->e[i].at % 4 ? 1.f : 1.4f); w[f->e[i].n % 12] += v; all += v; }
+    for (int p = BASS; p < PARTS; p++) if (only ? p == LEAD : g.s[0].p[p].mine) {
+        const phrase_t *f = only ? only : &g.s[0].p[p].ph; for (int i = 0; i < f->n; i++) { float v = (float)lim(f->e[i].len, 1, 8) * (f->e[i].at % 4 ? 1.f : 1.4f); w[f->e[i].n % 12] += v; all += v; }
         if (f->n && (p == LEAD || last < 0)) { last = f->e[f->n - 1].n % 12; first = f->e[0].n % 12; } if (f->n && p == BASS) low = f->e[0].n % 12;
     }
     if (all <= 0.f) return;
@@ -316,7 +316,7 @@ static void bake_one(int si)
         sort(W, wn); bn[si][p] = (u8)wn;
     }
 }
-static void bake(void) { if (!g.own_key) find_key(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
+static void bake(void) { if (!g.own_key) find_key(0); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
 #undef bk
 #undef bn
 #undef chord
