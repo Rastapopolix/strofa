@@ -21,7 +21,7 @@ breakdown), or play them. Chain them, or let a song shape do it.
 
 - What you played is never written over. `song_t` holds phrases, seeds and settings only; every other note is worked out again by `bake()`. So undo is a copy of the
   song, and "use a suggestion" gives your phrase back.
-- *Half a phrase* (`mine`, SEL): only its rhythm (`own_line`, `own_bass` and `own_pads` take it in place of theirs; it has no say in the key or the chords), or only its notes (`on_a_beat`).
+- *Half a phrase* (`mine`, YOURS on ARP's second page): only its rhythm (`own_line`, `own_bass` and `own_pads` take it in place of theirs; it has no say in the key or the chords), or only its notes (`on_a_beat`).
 - STRAY, one a part: 0 is what you played, note for note. (Drums: past 8, the last beat of the section is a fill.)
 - Until something with pitch is played, only the drums sound.
 
@@ -35,6 +35,11 @@ breakdown), or play them. Chain them, or let a song shape do it.
 - *Answer:* the head of the phrase kept, its tail moved along the scale, turned over or reversed; it doesn't end on the keynote. *Ending:* the tail walks home.
 - *Lift* is higher and busier, *contrast* is the second half first, turned over, with longer notes, *breakdown* is the notes on the half bars, held.
 - *Counter:* a broken chord, an echo or a long note, in the lead's gaps; in a song it waits until a section comes round again.
+
+**The bars** (`src/bars.c`, `src/bpage.c`): the smallest thing is a bar of a part, never a step. A bar has a *version* (`way`: the part written again from another seed, or this bar turned about by `vary_()`), and it can be
+*bent* (`bend_()`: busier, wider, how it ends). A *locked* bar's notes are kept in the song, in a pool of blocks that bars alike share, and so are those you play over it or copy there. While something with a pitch is kept in a bar its chord
+stays (`ch`), and the key with it. `bars_of()` puts a part together from all of that; with none of it a song is note for note what it was. Tag 4 in a saved song: older builds play the first version. While one bar is chosen the clock goes round
+it alone (`zoom_`).
 
 **ANSWER** (`src/answer.c`), after Tessera's: play a phrase, pause, and a part answers. `think()` puts the call on the grid and writes each answer with the same `grow_unit()` that grows a
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
@@ -66,7 +71,7 @@ samples. In a saved song each knob that is turned takes two bytes after the sett
 **Songs and tracks.** A song shape (SHORT, FULL, SLOW) is verses and lifts whose chords come home. A track shape is for electronic music:
 
 - *One loop of chords* (one, two or four bars) under every section, chosen to lead back into its own beginning. The tune asks again and doesn't end. The pads pump
-  harder with the kick. SAVE + LFO, or CHORDS on the page, turns it on by itself.
+  harder with the kick. LOOP on SEL's CHORDS page, or CHORDS on the web page, turns it on by itself.
 - *Eight bars at a time, in layers:* BEATS (drums, for mixing in), GROOVE (bass), RIDE (pads, the filter opening), BREAK (no drums), BUILD (a snare roll and a riser, then
   a beat's silence), DROP (everything), OUT (back to the drums). `LAYER` and `moving()` in `src/play.c`.
 - *LAYERS* adds one part at a time (80 bars), *CLUB* has two breaks and builds (112), *DROPS* gets to the drop soonest (80). Drums nobody has touched become techno, house, or drum
@@ -77,14 +82,21 @@ samples. In a saved song each knob that is turned takes two bytes after the sett
 `app/app.c` puts `src/` on Tessera's platform (pinned at 53e1035); `src/panel.c` is the buttons and knobs. Identity `FM-1_787`, USB bcdDevice `0x0B01`. GitHub builds the
 package, puts the one from `main` on the install page and keeps the one built last, from any branch, on the branch `test-build`.
 
-| REC | ADD (SAVE held: keep the answer) | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
-|---|---|---|---|---|---|
-| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | all mine, my rhythm, my notes, or a suggestion (SAVE held: the songs) |
-| FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map, then the percussion layers, first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays; feel; the pine (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
-| | | | | OCT+ | octave; held: help on the page or on what is touched (SAVE held: the colours) |
+| Button | Its pages | With SAVE held |
+|---|---|---|
+| SEL | key and scale; chords; tuning | the songs |
+| ENV | the part's envelope | the part on, off |
+| LFO | LFO 1; LFO 2 | |
+| FX | sends; echo; reverb; mix | |
+| SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order | |
+| ARP | the part's bars; more for the part; ANSWER | ANSWER on, off |
+| EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
+| GLO | where the part plays; feel; the pine | day or night |
+| HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) | |
+| PLAY, REC | the section; ADD | the whole song; keep the answer |
+| OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
 
-A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
+The same doors as Tessera's, Soft Wax's and Reel's (`GROUP` in `src/panel.c`). A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends, but on ARP's first two it picks the bar, and SAVE + SELECT turns them. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
 grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/boot.c` is the power-on, `src/mark.h` the maker's mark on ABOUT (made by `tools/mark.py` from `docs/img/mark.png` and `mark-day.png`). `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.

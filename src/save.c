@@ -5,19 +5,20 @@
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it.
- *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. Older builds stop at the 255
+ *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. 4, a length, then the bars one by one (bars.c): how many blocks; each its count | 128 if any note is off the grid, its notes in 24 bits (at, len - 1, n, vel's six, played), then the timings, four bits each; then a cell with something of its own: its number, 1 way | 2 bend | 4 block and flag, and those; 255; the chords that stay: where, which; 255. Older builds stop at the 255
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
-static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
+static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
 static char line_[SLOTS][20];
 static const u32 STR1 = 0x31525453u;
 static u32 crc_(const u8 *p, int n) { u32 c = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { c ^= i >= 4 && i < 8 ? 0u : p[i]; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1u ? 0xEDB88320u : 0u); } return ~c; }
 static u32 r32_(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 static void w32_(u8 *p, u32 x) { for (int i = 0; i < 4; i++) p[i] = (u8)(x >> 8 * i); }
-static void w_(int x) { if (sv_n < SAVE_N) sv_sc[sv_n] = (u8)x; sv_n++; }      /* (past the end it only counts) */
+static u8 *w_to = sv_sc; static int w_max = SAVE_N;
+static void w_(int x) { if (sv_n < w_max) w_to[sv_n] = (u8)x; sv_n++; }      /* (past the end it only counts) */
 static int part_(int tag) { w_(tag); w_(0); w_(0); w_(0); return sv_n; }
-static void end_(int at) { if (at <= SAVE_N) { sv_sc[at - 2] = (u8)(sv_n - at); sv_sc[at - 1] = (u8)((sv_n - at) >> 8); } }
+static void end_(int at) { if (at <= w_max) { w_to[at - 2] = (u8)(sv_n - at); w_to[at - 1] = (u8)((sv_n - at) >> 8); } }
 static u8 *song_set(song_t *q, int i)                        /* the settings, one by one, in the order they are kept */
 {
     u8 *const A[9] = {&q->ver, &q->key, &q->scale, &q->own_key, &q->cur, &q->part, &q->bpm, &q->swing, &q->loop}, *const B[5] = {q->sound, q->level, (u8 *)q->tone, (u8 *)q->shape, (u8 *)q->room}, *const C[5] = {&q->an_on, &q->an_by, &q->an_vary, &q->an_times, &q->an_wait};
@@ -25,6 +26,31 @@ static u8 *song_set(song_t *q, int i)                        /* the settings, on
 }
 enum { SY_ALL = PARTS * SYN + FXS };                          /* synth.c's knobs: after the settings, two bytes for each that is turned (its number, the mix's twelve first, then part by part; its value), which older builds step over. 107 at most: they fit the count */
 static i8 *sy_at(song_t *q, int i) { return i < FXS ? &q->fx[i] : &q->syn[(i - FXS) / SYN][(i - FXS) % SYN]; }
+static void bars_out(const song_t *q)
+{
+    const bars_t *x = &q->b; int some = x->used; for (int i = 0; i < CELLS; i++) some |= x->way[i] | x->bend[i]; for (int i = 0; i < SECS * BARS; i++) some |= x->ch[i]; if (!some) return;
+    w_(4); w_(0); w_(0); const int from = sv_n; int n = 0; for (int at = 0; at < x->used; at += 1 + x->pool[at].vel) n++; w_(n);
+    for (int at = 0; at < x->used; at += 1 + x->pool[at].vel) {
+        const ev_t *e = &x->pool[at + 1]; const int m = x->pool[at].vel; int off = 0; for (int i = 0; i < m; i++) off |= off_(&e[i]); w_(m | (off ? 128 : 0));
+        for (int i = 0; i < m; i++) { const u32 v_ = (u32)e[i].at | (u32)lim(e[i].len - 1, 0, 63) << 4 | (u32)e[i].n << 10 | (u32)((e[i].vel & 127) >> 1) << 17 | (u32)(e[i].vel >> 7) << 23; w_((int)(v_ & 255u)); w_((int)(v_ >> 8 & 255u)); w_((int)(v_ >> 16 & 255u)); }
+        if (off) for (int i = 0; i < m; i += 2) w_((off_(&e[i]) & 15) | (i + 1 < m ? (off_(&e[i + 1]) & 15) << 4 : 0));
+    }
+    for (int i = 0; i < CELLS; i++) { const int k = (x->way[i] ? 1 : 0) | (x->bend[i] ? 2 : 0) | (x->id[i] ? 4 : 0); if (!k) continue; w_(i); w_(k); if (k & 1) w_(x->way[i]); if (k & 2) w_(x->bend[i]); if (k & 4) { w_(x->id[i]); w_(x->flag[i]); } }
+    w_(255); for (int i = 0; i < SECS * BARS; i++) if (x->ch[i]) { w_(i); w_(x->ch[i]); } w_(255); end_(from);
+}
+static void bars_in(const u8 *d, int n, bars_t *x)           /* bars_ok() has the last word on it */
+{
+    int at = 0; memset(x, 0, sizeof *x);
+#define B_ (at < n ? d[at++] : (at = n + 1, 255))
+    const int blocks = B_; for (int k = 0; k < blocks && at <= n; k++) {
+        const int h = B_, m = h & 127; if (m > BAR_N || x->used + m + 1 > HELD || at > n) { x->used = HELD + 1; return; } ev_t *e = &x->pool[x->used]; e[0].vel = (u8)m; x->used = (u16)(x->used + m + 1);
+        for (int i = 1; i <= m; i++) { u32 v_ = (u32)B_; v_ |= (u32)B_ << 8; v_ |= (u32)B_ << 16; e[i] = (ev_t)EV_((u8)(v_ & 15u), (u8)((v_ >> 4 & 63u) + 1u), (u8)(v_ >> 10 & 127u), (u8)((v_ >> 17 & 63u) << 1 | v_ >> 23 << 7)); off_to(&e[i], 0); }
+        if (h & 128) for (int i = 1; i <= m; i += 2) { const int o = B_, a = o & 15, b = o >> 4; off_to(&e[i], a > 7 ? a - 16 : a); if (i < m) off_to(&e[i + 1], b > 7 ? b - 16 : b); }
+    }
+    for (int i; at <= n && (i = B_) != 255;) { const int k = B_; if (i >= CELLS) { x->used = HELD + 1; return; } if (k & 1) x->way[i] = (u8)B_; if (k & 2) x->bend[i] = (u8)B_; if (k & 4) { x->id[i] = (u8)B_; x->flag[i] = (u8)B_; } }
+    for (int i; at <= n && (i = B_) != 255;) { const int c = B_; if (i < SECS * BARS) x->ch[i] = (u8)c; } if (at > n) x->used = HELD + 1;
+#undef B_
+}
 static void song_out(song_t *q)
 {
     int k_ = 0; for (int i = 0; i < SY_ALL; i++) k_ += *sy_at(q, i) != 0;
@@ -39,10 +65,15 @@ static void song_out(song_t *q)
     }
     w_(255); if (q->live[0] | q->live[1] | q->live[2] | q->live[3]) { w_(1); w_(4); w_(0); for (int i = 0; i < 4; i++) w_(q->live[i]); }
     if (!perc_is0(q)) { w_(3); w_(PC_ALL); w_(0); for (int i = 0; i < PC_ALL - 1; i++) w_(q->perc[i / PC_SET][i % PC_SET]); w_(q->perc_miss); }
+    bars_out(q);
     int any = 0, all = 0, acc = 0, k_2 = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { any |= off_(&q->s[i].p[p].ph.e[k]); all++; }
     if (!any) return; const int by = (all + 1) / 2; w_(2); w_(by); w_(by >> 8);
     for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { const int x = off_(&q->s[i].p[p].ph.e[k]) & 15; if (k_2++ & 1) { w_(acc | x << 4); acc = 0; } else acc = x; }
     if (k_2 & 1) w_(acc);
+}
+static int packed_into(u8 *to, int room)                     /* the song, for a step of undo: how long, 0 if it doesn't fit */
+{
+    w_to = to; w_max = room; sv_n = 0; song_out(&g); const int n = sv_n <= room ? sv_n : 0; w_to = sv_sc; w_max = SAVE_N; return n;
 }
 static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that is whole, every number of it in range */
 {
@@ -62,6 +93,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
     while (whole && at + 3 <= n) {
         const int tag = R_; int l = R_; l |= R_ << 8; const int to = at + l; if (to > n) break;
         if (tag == 1 && l >= 4) for (int i = 0; i < 4; i++) q->live[i] = d[at + i];
+        if (tag == 4) bars_in(d + at, l, &q->b);
         if (tag == 3 && l >= PC_ALL) { for (int i = 0; i < PC_ALL - 1; i++) q->perc[i / PC_SET][i % PC_SET] = d[at + i]; q->perc_miss = d[at + PC_ALL - 1]; }
         if (tag == 2) { int j = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++, j++) if (j / 2 < l) { const int x = d[at + j / 2] >> (j & 1) * 4 & 15; off_to(&q->s[i].p[p].ph.e[k], x > 7 ? x - 16 : x); } }
         at = to;

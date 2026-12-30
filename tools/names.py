@@ -11,7 +11,7 @@ for d in tree["inner"]:
     if d["kind"] in ("FunctionDecl", "VarDecl", "TypedefDecl") and "name" in d: names.add(d["name"])
     if d["kind"] == "EnumDecl": names |= {e["name"] for e in d.get("inner", []) if e["kind"] == "EnumConstantDecl"}
 names -= {"memcpy", "memset", "uint8_t"}
-macros = {m for f in (R / "src").glob("*.[ch]") for m in re.findall(r"^\s*#define (\w+)", f.read_text(), re.M)} - {"EXPORT", "ST_POOL", "ST_HOT", "ST_LOCK", "ST_FREE", "ST_FENCE", "ST_BLOCK", "ST_UNDOS", "ST_BUILD", "ST_SEND", "HOST_SCAN"}
+macros = {m for f in (R / "src").glob("*.[ch]") for m in re.findall(r"^\s*#define (\w+)", f.read_text(), re.M)} - {"EXPORT", "ST_POOL", "ST_HOT", "ST_LOCK", "ST_FREE", "ST_FENCE", "ST_BLOCK", "ST_BUILD", "ST_SEND", "HOST_SCAN"}
 both = sorted(names | macros); top = "/* SPDX-License-Identifier: GPL-3.0-only */\n/* Made by tools/names.py: Strofa's own names, so that none meets the platform's in the one unit */\n"
 a = top + "".join(f'#pragma push_macro("{n}")\n#undef {n}\n' + (f"#define {n} st_{n}\n" if n in names else "") for n in both)
 b = top + "".join(f'#undef {n}\n#pragma pop_macro("{n}")\n' for n in both)

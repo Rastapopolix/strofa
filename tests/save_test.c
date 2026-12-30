@@ -8,7 +8,7 @@
 #define _GCC_STDINT_H 1
 #define _GCC_WRAP_STDINT_H 1
 extern int fork(void); extern void _exit(int);
-static struct { unsigned char nor[0x100000], file[8000], song[8192]; int cut, ops, erases, bad, nfile; } *C;      /* cut: the power goes at this operation */
+static struct { unsigned char nor[0x100000], file[8000], song[16384]; int cut, ops, erases, bad, nfile; } *C;      /* cut: the power goes at this operation */
 #define SXQ 64u                                            /* usb.c's */
 unsigned sim_room = 100000; static unsigned sr = 1;
 static unsigned rnd_(void) { sr ^= sr << 13; sr ^= sr >> 17; sr ^= sr << 5; return sr; }
@@ -44,7 +44,7 @@ int main(int argc, char **argv)
     int k, lost = 0, whole = 0;
     if (mmap((void *)0x10000, 0x200000, 3, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { puts("no low memory"); return 1; }
     memset((void *)0x10000, 0xFF, 0x200000); C = mmap(0, sizeof *C, 3, MAP_SHARED | MAP_ANONYMOUS, -1, 0); memset(C->nor, 0xFF, sizeof C->nor);
-    BOOT(ok("an empty chip: nothing written", !C->erases && !st_g.slot); tune(4); tap(st_B_SEQ); tap(st_B_FX); key(14, 40); tap(st_B_PLAY); wait_(1800); ok("stopped, unsaved: SAVE is lit", st_dirty); tap(st_B_SAVE); wait_(80); ok("SAVE: written, as song 1", C->erases == 1 && says("SAVED AS SONG 1") && st_g.slot == 1 && !st_dirty); keep());
+    BOOT(ok("an empty chip: nothing written", !C->erases && !st_g.slot); tune(4); tap(st_B_SEQ); st_enc(5, 1); tap(st_B_SEQ); key(14, 40); tap(st_B_PLAY); wait_(1800); ok("stopped, unsaved: SAVE is lit", st_dirty); tap(st_B_SAVE); wait_(80); ok("SAVE: written, as song 1", C->erases == 1 && says("SAVED AS SONG 1") && st_g.slot == 1 && !st_dirty); keep());
     BOOT(ok("power off and on: the same song", same() && st_g.nchain == 14); ok("  and nothing to undo", !st_undos); C->erases = 0; tap(st_B_PLAY); wait_(1000); st_enc(6, 9); keep(); tap(st_B_SAVE); ok("SAVE while playing: it waits", says("SAVES ON STOP")); wait_(3000); st_enc(6, 9); ok("  and writes nothing", !C->erases); tap(st_B_PLAY); wait_(800); ok("  nor just after the stop", !C->erases); wait_(1500); ok("  then it does", C->erases == 1));
     BOOT(ok("what was saved is what there was when SAVE was pressed", same()); C->erases = 0; with(st_B_ARP); with(st_B_OCTD); wait_(2000); ok("SAVE with a button: no save", !C->erases));
     BOOT(with(st_B_SEL); ok("SAVE + SEL: the songs", st_page_ == st_PG_SONGS && st_filled(0) && !st_filled(1)); key(W[1], 40); ok("an empty one: a new song", st_g.slot == 2 && !st_g.s[0].p[st_LEAD].ph.n); tune(7); keep(); tap(st_B_SAVE); wait_(80); ok("  kept as song 2", says("SAVED AS SONG 2")); with(st_B_SEL); key(W[0], 40); ok("song 1 again", st_g.slot == 1 && st_g.nchain == 14); with(st_B_OCTD); ok("  undo goes back to 2, and to its place", same()); with(st_B_SEL); hold(st_B_SAVE); key(W[4], 40); let(st_B_SAVE); wait_(80); ok("SAVE + key: a copy, in 5", st_filled(4) && st_g.slot == 5));
