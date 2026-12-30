@@ -60,7 +60,7 @@ static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
 typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
 typedef struct { u8 on, n; u32 a, ia; float amp, da, bend, db, base, noise, dn, lo, was, tone, cut; } drum_t;
-static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
+static float hand_, hand_to; static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
 static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
 IN_LINE float lim_f(float x) { return x < 0.f ? 0.f : x > .95f ? .95f : x; }
 static float two_to(float n) { return hz(60.f + n) * (1.f / 261.62557f); }      /* n semitones, as a factor */
@@ -135,7 +135,7 @@ static ST_HOT void voices_out(int i0, int m)
     static float x_[32];
     for (int k = 0; k < VOICES; k++) if (v[k].on) {
         voice_t *o = &v[k]; const snd_t *s = o->s; const int p = o->part, e = s->wave; const float lev = (float)g.level[p] * .01f, pd = p == PADS ? 1.f - (1.f - duck) * (g.loop ? .95f : .6f) : p == BASS ? 1.f - (1.f - duck) * .45f : 1.f, pan = p == PADS ? (o->n & 1 ? .3f : .7f) : PAN[p];
-        const float tone = (float)g.tone[p], sw = o->live || p == BASS ? 0.f : sweep_, room = g.room[p] < 0 ? 1.f + (float)g.room[p] * .02f : 1.f + (float)g.room[p] * .05f, ec = (s->echo + (g.room[p] > 0 ? (float)g.room[p] * .003f : 0.f)) * room * lev, ve = (s->verb + (g.room[p] > 0 ? (float)g.room[p] * .004f : 0.f)) * room * lev;
+        const float tone = (float)g.tone[p], sw = (o->live || p == BASS ? 0.f : sweep_) + hand_, room = g.room[p] < 0 ? 1.f + (float)g.room[p] * .02f : 1.f + (float)g.room[p] * .05f, ec = (s->echo + (g.room[p] > 0 ? (float)g.room[p] * .003f : 0.f)) * room * lev, ve = (s->verb + (g.room[p] > 0 ? (float)g.room[p] * .004f : 0.f)) * room * lev;
         float mo = 1.f + tone * .017f + sw * .035f; if (mo < .05f) mo = .05f;                      /* TONE and a track's sweep, on the engines with no filter to turn */
         const float at = e == AIR ? (float)o->n : (s->cut + sw + tone * .6f + s->open * o->open + (float)(o->n - 60) * .45f); float w = 2.f * sine[lim((int)(hz(at) / rate * .5f * (float)TAB), 1, 150)]; if (w > .85f) w = .85f;
         if (e == AIR) w = 6.2831853f * hz(at) / rate;

@@ -9,3 +9,4 @@ test: build/strofa.wasm
 	node tests/answer.mjs
 	node tests/songs.mjs
 	node tests/midi.mjs
+	node tests/gear.mjs

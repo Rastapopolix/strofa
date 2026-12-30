@@ -17,7 +17,8 @@
 #define MELODEE_OTA_DRYRUN 0
 #define MELODEE_USB_AUDIO 1
 #define UH_NAME8_TEST 1
-#define UH_MULTI 1                                      /* several MIDI devices, on a hub */
+#define UH_CDC 1                                        /* a crow on the host (src/crow.c) */
+#define UH_MULTI 1                                      /* and MIDI devices beside it, on a hub */
 #define MELODEE_USB_HOST 1
 #define MELODEE_CDC 0
 #define MELODEE_UART 1
@@ -108,6 +109,9 @@ static int uh_diag_line(uint32_t i, char *b);            /* usb_host.c */
 #include "st_names.h"                                   /* its short names, apart from the platform's */
 #include "../src/strofa.c"
 #include "st_names_end.h"
+static int crow_wants(void) { return st_crow_wants_(); }
+static uint32_t crow_take(uint8_t *b, uint32_t max) { return st_crow_take_(b, max); }
+static void crow_in(const uint8_t *b, uint32_t n) { st_crow_in_(b, n); }
 #define DEV_LIGHTS 2
 #define DEV_DARK 0
 #define DEV_POWER(l) (void)(l)
@@ -162,7 +166,8 @@ static void sta_ports(void)
             if (q < UH_DEVS && !(uh_mid[q] && uh_port_slot(q) != UH_DEVS && sta_hash(uh_mid[q]) == st_pt_.id[q])) { uh_port_swap(p, q); return; }   /* (the rest at the next look) */
             st_pt_.id[p] = h;
         }
-               b[0] = 0;
+               if (uh_d[s].cdc) continue;                      /* (crow: not MIDI) */
+        b[0] = 0;
         if (uh_d[s].name[0]) (void)uh_name8(b, uh_d[s].name);
         st_host_port((int)p, b[0] ? b : "MIDI");
     }
@@ -174,14 +179,14 @@ static void sta_usb(void)
     uint32_t s, p, why = 0;
     int n = 0;
     if (uh.on) {
-        for (s = 0; s < UH_DEVS; s++) if (uh_d[s].addr) st_host_dev(n++, uh_d[s].name);
+        for (s = 0; s < UH_DEVS; s++) if (uh_d[s].addr && !uh_d[s].cdc) st_host_dev(n++, uh_d[s].name);
         why = WHY[uh_dg.root & 15u];
         if (why == 4u && uh.tries < UH_ROOT_TRIES) why = 0; /* (it is asked again) */
         for (s = 0; s < UH_HUBS; s++) for (p = 0; p < uh_dg.ports[s]; p++) if (WHY[uh_dg.res[s][p] & 15u] > why) why = WHY[uh_dg.res[s][p] & 15u];
     }
-    st_host_is(n, 0, (int)why);
+    st_host_is(n, uh_crow != 0, (int)why);
 }
-static void app_usb_host(void) { sta_ports(); uh.want = st_host_asks(); uh.msg = 0; sta_usb(); }
+static void app_usb_host(void) { sta_ports(); uh.want = st_host_asks(); uh.msg = 0; st_crow_is(uh_crow != 0, uh.on); sta_usb(); }
 static void app_usb_retried(uint32_t ms) { (void)ms; }
 static void app_usb_audio_switched(void) {}
 static void app_master(uint32_t k10) { sta_master = k10; pn.master = (uint16_t)k10; }

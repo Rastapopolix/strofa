@@ -69,7 +69,7 @@ main{max-width:1160px;margin:auto;padding:12px 14px 40px;display:grid;gap:18px}
 <div class="row"><button id="badd">Add a block</button></div>
 <p class="mid">Make a whole song: verse and lift, chords that come home.</p><div class="row" id="shapes"></div>
 <p class="mid">Make a whole track: one loop, layers, builds and drops.</p><div class="row" id="tracks"></div></section>
-<section class="pan"><h2>MIDI</h2><p class="mid">With a MIDI keyboard or synth on this computer, in Chrome, Edge or Firefox. A clock that comes in is always followed.</p><div class="row"><button id="mon">Use MIDI</button></div><p class="mid" id="mwho" role="status"></p>
+<section class="pan"><h2>MIDI</h2><p class="mid">With a MIDI keyboard or synth on this computer, in Chrome, Edge or Firefox. A clock that comes in is always followed. A 16n works as it comes: levels, tones, rooms and a sweep.</p><div class="row"><button id="mon">Use MIDI</button></div><p class="mid" id="mwho" role="status"></p>
 <div class="kn"><label><span id="mpl">This part plays</span><select id="mout"><option value="0">Here</option><option value="1">Here and by MIDI</option><option value="2">By MIDI only</option></select></label><label>On channel<select id="mch"></select></label><label>Keys play<select id="mkin"><option value="0">Nothing</option><option value="1">The part you are on</option><option value="2">The part of their channel</option></select></label><label>Send the clock<select id="mclk"><option value="0">No</option><option value="1">Yes</option></select></label></div></section>
 <section class="pan"><h2>Songs</h2><p class="mid">Eight places, kept in this browser. Tap a song to open it.</p><div class="row" id="slots"></div>
 <div class="row"><button id="keepit">Save</button><button id="clearit">Clear this one</button></div>
@@ -82,7 +82,7 @@ main{max-width:1160px;margin:auto;padding:12px 14px 40px;display:grid;gap:18px}
 <script>
 {
 const $=i=>document.getElementById(i),B64='@@WASM@@',KEY='strofa-test-1';
-const V=Object.fromEntries('KEY SCALE CUR PART BPM SWING SOUND LEVEL ON MINE STRAY BANK X Y DENS BARS KIND USED NCHAIN CHAIN HOW CHORD DIM HAS OWNKEY ITEM AT RUN SONG SEC LOOP TONE SHAPE ROOM ANS ABY AVARY ATIMES AWAIT ASTATE PLAYS CHAN TO CLOCK KEYS KCH USB SYNC'.split(' ').map((k,i)=>[k,i]));
+const V=Object.fromEntries('KEY SCALE CUR PART BPM SWING SOUND LEVEL ON MINE STRAY BANK X Y DENS BARS KIND USED NCHAIN CHAIN HOW CHORD DIM HAS OWNKEY ITEM AT RUN SONG SEC LOOP TONE SHAPE ROOM ANS ABY AVARY ATIMES AWAIT ASTATE PLAYS CHAN TO CLOCK KEYS KCH USB SYNC CWCLK CWIN ZERO GLIDE'.split(' ').map((k,i)=>[k,i]));
 const PN=['Drums','Bass','Pads','Lead','Count'],PL=['Drums','Bass','Pads','Lead','Counter'],KN=['First','Contrast','Lift','Breakdown'];
 const BANK=['All','Dub','Reggae','Techno','Hip-hop','DnB','House','Ambient','Breaks','Electro','Garage','Halftime','Downtempo','Afro'],PAD=[['Kick',36],['Snare',38],['Hat',40],['Open hat',41],['Rim',47],['Clap',45],['Tom',43],['Crash',46]];
 const SAMP=[['Lead: slow and minor',3,2,[[0,3,69],[3,3,72],[6,2,76],[8,4,74],[12,4,72],[16,4,71],[20,8,69]]],['Lead: a riff',3,2,[[0,2,62],[2,2,65],[4,4,67],[8,2,65],[10,2,62],[12,4,60],[16,6,62],[22,2,69],[24,4,67],[28,4,65]]],['Lead: bright and simple',3,2,[[0,4,64],[4,2,67],[6,6,72],[12,4,71],[16,3,69],[19,3,67],[22,2,64],[24,6,67]]],['Lead: four bars, folk',3,4,[[0,4,62],[4,2,65],[6,2,67],[8,6,69],[14,2,70],[16,4,69],[20,2,67],[22,6,64],[32,4,65],[36,2,67],[38,2,65],[40,4,64],[44,4,61],[48,10,62]]],
@@ -110,7 +110,7 @@ function hint(){let t;if(Date.now()<wt)t=word;else if(get('ASTATE')>1)t='An answ
 // ---- the screen
 const COL=[[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,88,176],[240,240,240],[0,0,0]],cx=$('scr').getContext('2d'),im=cx.createImageData(120,120);
 function draw(){const p=E.draw(),m=mem();for(let i=0;i<14400;i++){const c=m[p+i],k=COL[c&7],f=c&8?.42:1;im.data[4*i]=k[0]*f;im.data[4*i+1]=k[1]*f;im.data[4*i+2]=k[2]*f;im.data[4*i+3]=255}cx.putImageData(im,0,0)}
-let wasItem=-1;(function loop(){requestAnimationFrame(loop);if(E.ended_())ui();if(get('ITEM')!==wasItem&&get('SONG')){wasItem=get('ITEM');chain()}draw();hint()})();
+let wasItem=-1,fdt=0;(function loop(){requestAnimationFrame(loop);if(E.ended_())ui();if(get('ITEM')!==wasItem&&get('SONG')){wasItem=get('ITEM');chain()}draw();if(E.faders(.016)&&Date.now()>fdt){fdt=Date.now()+150;ui()}hint()})();
 // ---- keys
 const held=new Map(),BL=[1,3,6,8,10];
 function keys(){const k=$('keys'),dr=get('PART')===0;k.className=dr?'pads':'';if(dr){k.innerHTML=PAD.map(([t,n])=>`<i data-n="${n}">${t}</i>`).join('');return}

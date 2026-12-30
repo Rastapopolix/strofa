@@ -56,6 +56,8 @@ static void web_send(int st, int a, int b);
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-function"
 #include "host.c"
+#include "gear.h"
+#include "faders.c"
 #pragma clang diagnostic pop
 #include "compose.c"
 #include "sound.c"
