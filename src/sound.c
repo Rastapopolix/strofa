@@ -57,8 +57,8 @@ static const snd_t SND[PARTS][SOUNDS] = {
   {"BLIP", CHIP, 0.f, 0.f, 116.f, 0.f, 0.1f, 1.f, 0.001f, 0.14f, 0.05f, 0.06f, 0.5f, 0.f, 0.f, 0.38f, 0.32f, 0.551f},
   {"PLINK", STRING, 0.f, 0.f, 138.f, 0.f, 0.1f, 1.f, 0.001f, 1.f, 0.4f, 0.25f, 0.15f, 0.993f, 0.f, 0.38f, 0.32f, 1.14f}}};
 static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
-typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full; const snd_t *s; int age; } voice_t;
-static voice_t v[VOICES]; enum { WIRE = 1536 }; static short wire[VOICES][WIRE] ST_POOL;      /* the strings: a turn of the lowest note, at 48 kHz */
+typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
+static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
 typedef struct { u8 on, n; u32 a, ia; float amp, da, bend, db, base, noise, dn, lo, was, tone, cut; } drum_t;
 static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
 static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
@@ -102,7 +102,9 @@ static voice_t *note(int part, int n, int vel, float secs, int live)      /* sec
     voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = hz((float)n); memset(o, 0, sizeof *o);
     o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = n; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
     o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP) { o->a = a0; o->b = a0 * 3u; }
-    if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len; }
+    if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len;
+        int w = -1; float q = 9.f; for (int i = 0; i < WIRES; i++) { const voice_t *z = &v[wired[i]]; const float a = z->on && z != o && z->s->wave == STRING && z->on_wire == i ? z->env * (z->live && z->left < 0.f ? 4.f : 1.f) : -1.f; if (a < q) { q = a; w = i; } }
+        if (q >= 0.f) v[wired[w]].on = 0; wired[w] = (u8)at; o->on_wire = w; }      /* all in use: the faintest string is taken */
     o->amp = (.25f + .75f * (float)vel * (1.f / 127.f)) * s->gain; o->att = 1.f / (s->att * (sh > 1.f ? sh : 1.f) * rate); o->da = fall(s->dec * sh); o->sus = s->sus; o->dr = fall(s->rel * sh); o->open = 1.f; o->df = fall(s->fdec);
     o->ix = s->index * (.6f + .5f * (float)vel * (1.f / 127.f)) * (n > 84 ? .5f : 1.f); o->dix = s->idec > 0.f ? fall(s->idec) : 1.f; return o;
 }
@@ -153,7 +155,7 @@ static ST_HOT void voices_out(int i0, int m)
         case AIR: for (int j = 0; j < m; j++) { const float h = hiss() * .55f - o->lo - .035f * o->bp; o->bp += w * h; o->lo += w * o->bp; x_[j] = o->bp * .32f * mo + sn(o->a) * s->index; o->a += ia; } break;
         case SWARM: for (int j = 0; j < m; j++) { x_[j] = (saw(o->a, ia) + saw(o->b, ib) + saw(o->c, o->ic)) * .42f; o->a += ia; o->b += ib; o->c += o->ic; } break;
         case CHIP: { const u32 d = (u32)(s->ratio * 4294967040.f); for (int j = 0; j < m; j++) { x_[j] = (saw(o->a, ia) - saw(o->a + d, ia)) * .5f; o->a += ia; } } break;
-        default: { short *q = wire[k]; const float soft = lim_f(s->ratio - tone * .008f), keep = o->left == 0.f ? .97f : s->index;      /* a string: noise goes round a loop as long as the note, a little duller each time */
+        default: { short *q = wire[o->on_wire]; const float soft = lim_f(s->ratio - tone * .008f), keep = o->left == 0.f ? .97f : s->index;      /* a string: noise goes round a loop as long as the note, a little duller each time */
             for (int j = 0; j < m; j++) { float y; if (o->full < o->len + 2) { y = hiss() * .8f; o->full++; } else { int i = o->pos - o->len; if (i < 0) i += WIRE; int i1 = i ? i - 1 : WIRE - 1; y = ((float)q[i] + ((float)q[i1] - (float)q[i]) * o->fr) * (1.f / 24000.f); y = (y + (o->lo - y) * soft) * keep; } o->lo = y; q[o->pos] = (short)(y * 24000.f); if (++o->pos == WIRE) o->pos = 0; x_[j] = y; } } break;
         }
         if (s->sub > 0.f) { if (p == BASS || e == SINES) { u32 a = o->a - ia * (u32)m; for (int j = 0; j < m; j++) { x_[j] += sn(a) * s->sub; a += ia; } } else for (int j = 0; j < m; j++) { x_[j] += sn(o->c) * s->sub; o->c += o->ic; } }

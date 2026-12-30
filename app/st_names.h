@@ -431,6 +431,9 @@
 #pragma push_macro("WIRE")
 #undef WIRE
 #define WIRE st_WIRE
+#pragma push_macro("WIRES")
+#undef WIRES
+#define WIRES st_WIRES
 #pragma push_macro("add")
 #undef add
 #define add st_add
@@ -1127,6 +1130,9 @@
 #pragma push_macro("wire")
 #undef wire
 #define wire st_wire
+#pragma push_macro("wired")
+#undef wired
+#define wired st_wired
 #pragma push_macro("wn")
 #undef wn
 #define wn st_wn

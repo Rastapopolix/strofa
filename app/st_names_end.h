@@ -290,6 +290,8 @@
 #pragma pop_macro("WET")
 #undef WIRE
 #pragma pop_macro("WIRE")
+#undef WIRES
+#pragma pop_macro("WIRES")
 #undef add
 #pragma pop_macro("add")
 #undef ah
@@ -756,5 +758,7 @@
 #pragma pop_macro("wide")
 #undef wire
 #pragma pop_macro("wire")
+#undef wired
+#pragma pop_macro("wired")
 #undef wn
 #pragma pop_macro("wn")

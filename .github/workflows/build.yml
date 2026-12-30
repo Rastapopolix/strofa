@@ -58,7 +58,7 @@ jobs:
           MELODEE_DUAL_CORE: '1'
         run: |
           set -o pipefail
-          python3 tessera/tools/build.py --app . 2>&1 | tee build.log
+          python3 tessera/tools/build.py --app . 2>&1 | tee build.log || { echo "::error title=The build::$(grep -E 'ld:|error|FAIL|budget' build.log | tail -n 8 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
           echo "::notice title=The build::$(tail -n 14 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       - run: node tests/package_test.mjs "$(ls tessera/build/strofa*.fwsc | head -1)"
       - uses: actions/upload-artifact@v4
