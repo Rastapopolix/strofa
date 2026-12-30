@@ -4,11 +4,29 @@ const COL = [[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,
 const TUNE = [[0,2,62],[2,2,65],[4,4,67],[8,2,65],[10,2,62],[12,4,60],[16,6,62],[22,2,69],[24,4,67],[28,4,65]];
 const V = { CUR: 2, PART: 3, BPM: 4 }, still = matchMedia("(prefers-reduced-motion: reduce)"), base = new URL(".", import.meta.url);
 const paint = (c, px) => { c.width = c.height = 120; const x = c.getContext("2d"), im = x.createImageData(120, 120); px.forEach((v, i) => { const k = COL[v & 7], f = v & 8 ? .42 : v & 16 ? .78 : 1; im.data.set([k[0] * f, k[1] * f, k[2] * f, 255], 4 * i); }); x.putImageData(im, 0, 0); };
-/* the install: beats, groove, ride, break, build, drop, drop, out, as the firmware's foot draws them */
+/* the install: the logo's pine, on its 14 x 14 cells. It grows from its foot, up the trunk and out along the branches, as the power-on's does: once when the page opens, and
+ * then as far as the install has got, the rest an outline. Cut off, it stops there, faint. Whole, it stands in a light wind. */
+const PINE = [".....#####....", "...#########..", "......##......", ".#####.##.....", "#########.....", "....#######.##", ".....##.######", ".....###......", "......##......", ".......##.....", ".......##.....", "......##......", "......##......", "....######...."];
 function way(c) {
-  const H = (x) => { const b = Math.floor(x / 14), a = x % 14; return [22, 38, 50, 20, 12 + a * 4, 74, 74, 30 - a][b] ?? 0; };
-  c.redraw = () => { const p = c.prog, px = new Uint8Array(14400), at = p ? p.at * 112 : 0; for (let x = 0; x < 112; x++) { const h = H(x), on = x < at, k = Math.floor(x / 14); if (x % 14 === 13) continue; for (let y = 0; y < h; y++) px[(96 - y) * 120 + x + 4] = on ? (k === 5 || k === 6 ? 1 : 3) | (p.failed ? 8 : 0) : y === h - 1 || y === 0 || x % 14 === 0 || x % 14 === 12 ? 14 : 0; } paint(c, px); };
-  c.redraw();
+  const N = 112, on = new Uint8Array(N * N), far = new Float32Array(N * N).fill(-1); for (let i = 0; i < N * N; i++) on[i] = PINE[i / N >> 3][i % N >> 3] === "#" ? 1 : 0;
+  let q = [], top = 1; for (let x = 32; x < 80; x++) { const i = (N - 1) * N + x; if (on[i]) { far[i] = Math.abs(x - 55.5) * .3; q.push(i); } }
+  /* how far each dot is from the foot, going only through the tree: across and up count 1, aslant 1.41 */
+  while (q.length) { const w = []; for (const i of q) for (let dy = -1; dy < 2; dy++) for (let dx = -1; dx < 2; dx++) { const x = i % N + dx, y = (i / N | 0) + dy, k = y * N + x; if (x < 0 || y < 0 || x >= N || y >= N || !on[k]) continue; const d = far[i] + Math.hypot(dx, dy); if (far[k] < 0 || d < far[k] - 1e-3) { far[k] = d; w.push(k); } } q = w; }
+  for (const d of far) top = Math.max(top, d);
+  const edge = (i) => { const x = i % N, y = i / N | 0; return !x || !y || x === N - 1 || y === N - 1 || !on[i - 1] || !on[i + 1] || !on[i - N] || !on[i + N]; };
+  const draw = (at, failed, wind) => {
+    const px = new Uint8Array(14400), to = at * (top + 1);
+    for (let i = 0; i < N * N; i++) if (on[i]) { const y = i / N | 0, x = i % N + 4 + Math.round(wind * ((13 - (y >> 3)) / 13) ** 2), lit = far[i] < to; if (x < 0 || x > 119) continue; if (lit) px[(y + 4) * 120 + x] = failed ? 11 : at < 1 && far[i] > to - 3 ? 6 : 3; else if (edge(i)) px[(y + 4) * 120 + x] = 11; }
+    paint(c, px);
+  };
+  let t0 = -1, seen = -1, shown = 0, was = 0;                /* seen: how far the install had got; shown: how far the tree has */
+  const step = (t) => {
+    if (t0 < 0) t0 = t; const p = c.prog, dt = Math.min((t - was) / 1000, .1); was = t; if (p && seen < 0 && p.at < 1) shown = 0; seen = p ? p.at : -1;
+    const s = (t - t0) / 1000, want = p ? p.at : still.matches ? 1 : Math.min(1, s / 1.8); shown = still.matches || p?.failed ? want : p ? shown + Math.max(0, want - shown) * Math.min(1, dt * 8) : Math.max(shown, want); if (want - shown < .002) shown = want;
+    draw(shown, !!p?.failed, shown < 1 || still.matches ? 0 : 1.6 * Math.sin(s * .9) + Math.sin(s * 2.3) * .7);
+  };
+  const tick = (t) => { if (!document.hidden && t - was > 40) step(t); requestAnimationFrame(tick); }; c.redraw = () => { if (still.matches) step(performance.now()); };
+  step(performance.now()); requestAnimationFrame(tick);
 }
 function live(c, mod) {
   const e = new WebAssembly.Instance(mod).exports, kind = c.dataset.do; e.init(22050); e.fresh(); e.set(V.PART, 0, 3); TUNE.forEach((n, i) => e.sample(+!i, n[0], n[1], n[2])); e.add();
