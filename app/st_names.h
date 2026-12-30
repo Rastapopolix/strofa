@@ -472,6 +472,9 @@
 #pragma push_macro("FT_PERC")
 #undef FT_PERC
 #define FT_PERC st_FT_PERC
+#pragma push_macro("FT_PERF")
+#undef FT_PERF
+#define FT_PERF st_FT_PERF
 #pragma push_macro("FT_ROOM")
 #undef FT_ROOM
 #define FT_ROOM st_FT_ROOM
@@ -647,6 +650,9 @@
 #pragma push_macro("H_PAGE")
 #undef H_PAGE
 #define H_PAGE st_H_PAGE
+#pragma push_macro("H_PS")
+#undef H_PS
+#define H_PS st_H_PS
 #pragma push_macro("II_MOST")
 #undef II_MOST
 #define II_MOST st_II_MOST
@@ -694,6 +700,9 @@
 #pragma push_macro("I_INTRO")
 #undef I_INTRO
 #define I_INTRO st_I_INTRO
+#pragma push_macro("I_LIVE")
+#undef I_LIVE
+#define I_LIVE st_I_LIVE
 #pragma push_macro("I_OUT")
 #undef I_OUT
 #define I_OUT st_I_OUT
@@ -985,6 +994,9 @@
 #pragma push_macro("PERC_N")
 #undef PERC_N
 #define PERC_N st_PERC_N
+#pragma push_macro("PF_BARS")
+#undef PF_BARS
+#define PF_BARS st_PF_BARS
 #pragma push_macro("PG_AMP")
 #undef PG_AMP
 #define PG_AMP st_PG_AMP
@@ -1048,6 +1060,9 @@
 #pragma push_macro("PG_PCM")
 #undef PG_PCM
 #define PG_PCM st_PG_PCM
+#pragma push_macro("PG_PERF")
+#undef PG_PERF
+#define PG_PERF st_PG_PERF
 #pragma push_macro("PG_SECT")
 #undef PG_SECT
 #define PG_SECT st_PG_SECT
@@ -1072,6 +1087,24 @@
 #pragma push_macro("PHASE")
 #undef PHASE
 #define PHASE st_PHASE
+#pragma push_macro("PK_DIRT")
+#undef PK_DIRT
+#define PK_DIRT st_PK_DIRT
+#pragma push_macro("PK_ENERGY")
+#undef PK_ENERGY
+#define PK_ENERGY st_PK_ENERGY
+#pragma push_macro("PK_ROOM")
+#undef PK_ROOM
+#define PK_ROOM st_PK_ROOM
+#pragma push_macro("PK_SWEEP")
+#undef PK_SWEEP
+#define PK_SWEEP st_PK_SWEEP
+#pragma push_macro("P_BUILD")
+#undef P_BUILD
+#define P_BUILD st_P_BUILD
+#pragma push_macro("P_DROP")
+#undef P_DROP
+#define P_DROP st_P_DROP
 #pragma push_macro("P_E1")
 #undef P_E1
 #define P_E1 st_P_E1
@@ -1090,6 +1123,9 @@
 #pragma push_macro("P_E6")
 #undef P_E6
 #define P_E6 st_P_E6
+#pragma push_macro("P_FILL")
+#undef P_FILL
+#define P_FILL st_P_FILL
 #pragma push_macro("P_N")
 #undef P_N
 #define P_N st_P_N
@@ -1573,6 +1609,9 @@
 #pragma push_macro("V_PERC")
 #undef V_PERC
 #define V_PERC st_V_PERC
+#pragma push_macro("V_PF")
+#undef V_PF
+#define V_PF st_V_PF
 #pragma push_macro("V_PLAYS")
 #undef V_PLAYS
 #define V_PLAYS st_V_PLAYS
@@ -1842,6 +1881,9 @@
 #define big_ st_big_
 #pragma push_macro("bk")
 #undef bk
+#pragma push_macro("black_")
+#undef black_
+#define black_ st_black_
 #pragma push_macro("blank")
 #undef blank
 #define blank st_blank
@@ -2539,6 +2581,9 @@
 #pragma push_macro("fd_whose")
 #undef fd_whose
 #define fd_whose st_fd_whose
+#pragma push_macro("fill_hits")
+#undef fill_hits
+#define fill_hits st_fill_hits
 #pragma push_macro("filled")
 #undef filled
 #define filled st_filled
@@ -2593,6 +2638,9 @@
 #pragma push_macro("fold")
 #undef fold
 #define fold st_fold
+#pragma push_macro("follows")
+#undef follows
+#define follows st_follows
 #pragma push_macro("foot_")
 #undef foot_
 #define foot_ st_foot_
@@ -2689,6 +2737,9 @@
 #pragma push_macro("help_")
 #undef help_
 #define help_ st_help_
+#pragma push_macro("help_key")
+#undef help_key
+#define help_key st_help_key
 #pragma push_macro("hiss")
 #undef hiss
 #define hiss st_hiss
@@ -2812,6 +2863,21 @@
 #pragma push_macro("item")
 #undef item
 #define item st_item
+#pragma push_macro("item_at")
+#undef item_at
+#define item_at st_item_at
+#pragma push_macro("item_copy")
+#undef item_copy
+#define item_copy st_item_copy
+#pragma push_macro("item_from")
+#undef item_from
+#define item_from st_item_from
+#pragma push_macro("item_len")
+#undef item_len
+#define item_len st_item_len
+#pragma push_macro("item_set")
+#undef item_set
+#define item_set st_item_set
 #pragma push_macro("jf_")
 #undef jf_
 #define jf_ st_jf_
@@ -3001,6 +3067,9 @@
 #pragma push_macro("lit")
 #undef lit
 #define lit st_lit
+#pragma push_macro("live_high")
+#undef live_high
+#define live_high st_live_high
 #pragma push_macro("load_")
 #undef load_
 #define load_ st_load_
@@ -3325,6 +3394,57 @@
 #pragma push_macro("percs")
 #undef percs
 #define percs st_percs
+#pragma push_macro("pf_base")
+#undef pf_base
+#define pf_base st_pf_base
+#pragma push_macro("pf_brk")
+#undef pf_brk
+#define pf_brk st_pf_brk
+#pragma push_macro("pf_build")
+#undef pf_build
+#define pf_build st_pf_build
+#pragma push_macro("pf_fill")
+#undef pf_fill
+#define pf_fill st_pf_fill
+#pragma push_macro("pf_heard")
+#undef pf_heard
+#define pf_heard st_pf_heard
+#pragma push_macro("pf_hears")
+#undef pf_hears
+#define pf_hears st_pf_hears
+#pragma push_macro("pf_k")
+#undef pf_k
+#define pf_k st_pf_k
+#pragma push_macro("pf_keep")
+#undef pf_keep
+#define pf_keep st_pf_keep
+#pragma push_macro("pf_loop")
+#undef pf_loop
+#define pf_loop st_pf_loop
+#pragma push_macro("pf_looped")
+#undef pf_looped
+#define pf_looped st_pf_looped
+#pragma push_macro("pf_next")
+#undef pf_next
+#define pf_next st_pf_next
+#pragma push_macro("pf_out")
+#undef pf_out
+#define pf_out st_pf_out
+#pragma push_macro("pf_rec")
+#undef pf_rec
+#define pf_rec st_pf_rec
+#pragma push_macro("pf_reset")
+#undef pf_reset
+#define pf_reset st_pf_reset
+#pragma push_macro("pf_since")
+#undef pf_since
+#define pf_since st_pf_since
+#pragma push_macro("pf_solo")
+#undef pf_solo
+#define pf_solo st_pf_solo
+#pragma push_macro("pf_soon")
+#undef pf_soon
+#define pf_soon st_pf_soon
 #pragma push_macro("phrase_t")
 #undef phrase_t
 #define phrase_t st_phrase_t
@@ -3346,6 +3466,45 @@
 #pragma push_macro("pow2_q16")
 #undef pow2_q16
 #define pow2_q16 st_pow2_q16
+#pragma push_macro("pp_was")
+#undef pp_was
+#define pp_was st_pp_was
+#pragma push_macro("ps_")
+#undef ps_
+#define ps_ st_ps_
+#pragma push_macro("ps_card")
+#undef ps_card
+#define ps_card st_ps_card
+#pragma push_macro("ps_down")
+#undef ps_down
+#define ps_down st_ps_down
+#pragma push_macro("ps_foot")
+#undef ps_foot
+#define ps_foot st_ps_foot
+#pragma push_macro("ps_frame")
+#undef ps_frame
+#define ps_frame st_ps_frame
+#pragma push_macro("ps_holds")
+#undef ps_holds
+#define ps_holds st_ps_holds
+#pragma push_macro("ps_kept")
+#undef ps_kept
+#define ps_kept st_ps_kept
+#pragma push_macro("ps_knobs")
+#undef ps_knobs
+#define ps_knobs st_ps_knobs
+#pragma push_macro("ps_light")
+#undef ps_light
+#define ps_light st_ps_light
+#pragma push_macro("ps_picture")
+#undef ps_picture
+#define ps_picture st_ps_picture
+#pragma push_macro("ps_rec")
+#undef ps_rec
+#define ps_rec st_ps_rec
+#pragma push_macro("ps_up")
+#undef ps_up
+#define ps_up st_ps_up
 #pragma push_macro("pt_")
 #undef pt_
 #define pt_ st_pt_
@@ -3367,6 +3526,18 @@
 #pragma push_macro("rate")
 #undef rate
 #define rate st_rate
+#pragma push_macro("rb_")
+#undef rb_
+#define rb_ st_rb_
+#pragma push_macro("rb_f")
+#undef rb_f
+#define rb_f st_rb_f
+#pragma push_macro("rb_n")
+#undef rb_n
+#define rb_n st_rb_n
+#pragma push_macro("rbn")
+#undef rbn
+#define rbn st_rbn
 #pragma push_macro("reach_")
 #undef reach_
 #define reach_ st_reach_

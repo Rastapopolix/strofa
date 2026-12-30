@@ -62,6 +62,10 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), ten drum kits: eight of sines and noise, and two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera). TONE, SHAPE and
 ROOM are kept for each part.
 
+**PERFORM** (`src/perform.c`, `src/ppage.c`): the keys as buttons. Mutes, solos, the next section, loops, a fill, a break and a build that drops are a few bytes the main loop writes and `tick()` reads; none of them is in the song. While
+REC is on, `pf_heard()` writes down each bar: its section, which bar of it, who was heard. `pf_keep()` makes runs of those bars the chain's blocks: `how` is `I_LIVE`, `play` who is heard, `span` which bars. Tag 5 in a saved song. The chain holds
+32 blocks; an older build refuses a song with more than 16, or with a performance in it.
+
 **The layers** (`src/perc.c`): three Euclidean lines of percussion. They are not baked into a section: each step asks them, counting from PLAY, so 5 or 7 steps run on across sections. Tag 3 in a song.
 
 **The knobs** (`src/synth.c`): a filter, an envelope, two LFOs and sends for each part, then the echo, the reverb and the mix. One table, `KNOB_`, has each one's name, range and words, and the panel,
@@ -91,7 +95,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order | |
 | ARP | the part's bars; more for the part; ANSWER | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
-| GLO | where the part plays; feel; the pine | day or night |
+| GLO | PERFORM; where the part plays; feel; the pine | day or night |
 | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) | |
 | PLAY, REC | the section; ADD | the whole song; keep the answer |
 | OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
