@@ -6,3 +6,4 @@ web/index.html: build/strofa.wasm web/page.html web/mk.py web/tm.woff
 test: build/strofa.wasm
 	node tests/test.mjs
 	node tests/track.mjs
+	node tests/answer.mjs

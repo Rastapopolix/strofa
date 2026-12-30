@@ -1,5 +1,5 @@
 name: Tests and build
-# The engine's tests, the whole firmware booted on a PC, then the FM-1 package with Tessera's platform. The newest package from main or tracks is
+# The engine's tests, the whole firmware booted on a PC, then the FM-1 package with Tessera's platform. The package built last, from any branch, is
 # kept on the branch `test-build`. On main, docs/ goes live with that package beside it, so the install page can load it from its own address.
 on:
   push:
@@ -58,7 +58,7 @@ jobs:
           MELODEE_DUAL_CORE: '1'
         run: |
           set -o pipefail
-          python3 tessera/tools/build.py --app . 2>&1 | tee build.log
+          python3 tessera/tools/build.py --app . 2>&1 | tee build.log || { echo "::error title=The build::$(grep -E 'ld:|error|FAIL|budget' build.log | tail -n 8 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
           echo "::notice title=The build::$(tail -n 14 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
       - run: node tests/package_test.mjs "$(ls tessera/build/strofa*.fwsc | head -1)"
       - uses: actions/upload-artifact@v4
@@ -69,7 +69,6 @@ jobs:
             tessera/build/strofa*.fwsc
             build.log
       - name: The package on the branch test-build
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/tracks'
         run: |
           mkdir out && cp tessera/build/strofa*.fwsc out/strofa-test.fwsc && cp build.log out/ && cd out
           git init -q -b test-build && git add . && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Strofa test build ${GITHUB_SHA::7}"
