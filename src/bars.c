@@ -54,14 +54,14 @@ static int vary_(ev_t *a, int n, int si, int p, int b, int w)      /* another of
         for (int i = 0; i < n; i++) { const int k = a[i].at & 15; if (!(k & 3) || !chance(38)) continue; const int to = at0 + lim(k + (chance(50) ? 2 : -1), 1, 15); if (!there(a, n, to, a[i].n)) a[i].at = (u8)to; }
         for (int k = 0; k < 2; k++) { const int at = at0 + 1 + pick(14), d = chance(50) ? 36 : 38; if (at % 4 && !there(a, n, at, -1)) n = in_(a, n, (ev_t)EV_((u8)at, 1, (u8)d, (u8)(d == 36 ? 82 : 52))); } sort(a, n);
     } else if (p == PADS) {                                  /* the bar's first chord, on another rhythm, turned over */
-        int v[6], m = 0, vl = a[0].vel & 127; for (int i = 0; i < n && m < 6; i++) if (a[i].at == a[0].at) v[m++] = a[i].n; const int up = pick(3), r = pick(6); for (int i = 0; i < up && i < m - 1; i++) v[i] = fold(PADS, v[i] + 12); n = 0;
+        int v[6], m = 0, vl = a[0].vel & 127; for (int i = 0; i < n && m < 6; i++) if (a[i].at == a[0].at) v[m++] = a[i].n; const int up = w / 6 % 3, r = (w + w / 6 + b) % 6; for (int i = 0; i < up && i < m - 1; i++) v[i] = fold(PADS, v[i] + 12); n = 0;
         for (int k = 0; k < 16; k++) if (RP[r][k] == 'x') { int l = 1; while (k + l < 16 && RP[r][k + l] != 'x') l++; for (int i = 0; i < m; i++) if (!there(a, n, at0 + k, v[i])) n = in_(a, n, (ev_t)EV_((u8)(at0 + k), (u8)(l > 2 ? l - 1 : l), (u8)v[i], (u8)lim(k ? vl - 8 : vl, 20, 127))); }
     } else {
-        int d[BAR_N]; for (int i = 0; i < n; i++) d[i] = deg_of(a[i].n, &(int){0}); const int how = pick(4), by = chance(50) ? 1 : -1;
+        int d[BAR_N]; for (int i = 0; i < n; i++) d[i] = deg_of(a[i].n, &(int){0}); const int how = (w + (w >> 2)) & 3, by = (w >> 3 ^ w) & 1 ? 1 : -1;
         if (how == 3 || n < 3) {                             /* its notes in turn, on another rhythm */
-            const char *r = p == BASS ? BASS_R[1 + pick(5)] : LINE_R[pick(6)]; const int vl = lim(a[0].vel & 127, 50, 110); int k_ = 0, m = 0; for (int k = 0; k < 16; k++) if (r[k] == 'x') { int l = 1; while (k + l < 16 && r[k + l] != 'x') l++; o[k_ % BAR_N] = (ev_t)EV_((u8)(at0 + k), (u8)lim(l, 1, 6), (u8)note_of(d[k_ % n] + (k_ >= n && chance(60) ? by : 0)), (u8)(k % 4 ? vl * 4 / 5 : vl)); k_++; m++; }
+            const char *r = p == BASS ? BASS_R[1 + (w / 8 + w) % 5] : LINE_R[(w / 8 + w) % 6]; const int vl = lim(a[0].vel & 127, 50, 110); int k_ = 0, m = 0; for (int k = 0; k < 16; k++) if (r[k] == 'x') { int l = 1; while (k + l < 16 && r[k + l] != 'x') l++; o[k_ % BAR_N] = (ev_t)EV_((u8)(at0 + k), (u8)lim(l, 1, 6), (u8)note_of(d[k_ % n] + (k_ >= n && chance(60) ? by : 0)), (u8)(k % 4 ? vl * 4 / 5 : vl)); k_++; m++; }
             n = m; for (int i = 0; i < n; i++) a[i] = o[i]; for (int i = 0; i < n0 && i < n; i++) o[i].n = 0;
-        } else for (int i = 1; i < n; i++) a[i].n = (u8)lim(note_of(how == 0 ? d[n - 1 - i] : how == 1 ? i * 2 >= n ? d[i] + by * 2 : d[i] + (chance(30) ? by : 0) : 2 * d[0] - d[i]), 0, 127);
+        } else for (int i = 1; i < n; i++) a[i].n = (u8)lim(note_of(how == 1 ? d[n - 1 - i] : how == 0 ? i * 2 >= n ? d[i] + by * (2 + (w >> 3)) : d[i] + (chance(30) ? by : 0) : 2 * d[0] - d[i]), 0, 127);
         for (int i = 0; i < n; i++) { if (!(a[i].at & 3) || a[i].len >= 4) a[i].n = (u8)note_of(p == BASS && !(a[i].at & 15) ? c + deg_of(a[i].n, &(int){0}) - mod_(deg_of(a[i].n, &(int){0})) : to_chord(deg_of(a[i].n, &(int){0}), c, i & 1)); a[i].n = (u8)fold(p, a[i].n); }
     }
     if (n == n0) { int same = 1; for (int i = 0; i < n; i++) if (a[i].at != o[i].at || a[i].n != o[i].n) same = 0; if (same && p != DRUMS) { const int i = n - 1; a[i].n = (u8)fold(p, note_of(to_chord(deg_of(a[i].n, &(int){0}) + 2, c, 1))); } }
@@ -123,8 +123,12 @@ static void bars_of(int si, int p, int go)                   /* into bk, bn */
         if (g.b.id[c]) { const ev_t *q = &g.b.pool[block_at(g.b.id[c])]; m = q->vel; for (int i = 0; i < m; i++) { a[i] = q[1 + i]; a[i].at = (u8)(a[i].at + b * 16); } if (own && w) m = vary_(a, m, si, p, b, w); }
         else {
             for (int i = 0; i < n0 && m < BAR_N; i++) if (first[i].at >> 4 == b) a[m++] = first[i];
-            if (w) { ev_t z[BAR_N]; int k = 0; if (w != w_) { written(si, p, go, w, other_, &nw); w_ = w; } for (int i = 0; i < nw && k < BAR_N; i++) if (other_[i].at >> 4 == b) z[k++] = other_[i];
-                int same = k == m; for (int i = 0; same && i < m; i++) same = z[i].at == a[i].at && z[i].n == a[i].n; m = k; for (int i = 0; i < k; i++) a[i] = z[i]; if (same || (p == PADS && w > 3) || (p == BASS && w > 5)) m = vary_(a, m, si, p, b, w); }
+            if (w) {                                         /* by turns the part written again, and this bar turned about */
+                const int again = p == DRUMS ? w : w & 1 ? (w + 1) / 2 : 0; ev_t z[BAR_N]; int k = m, same = 1; for (int i = 0; i < m; i++) z[i] = a[i];
+                if (again) { if (again != w_) { written(si, p, go, again, other_, &nw); w_ = again; } k = 0; for (int i = 0; i < nw && k < BAR_N; i++) if (other_[i].at >> 4 == b) z[k++] = other_[i]; same = k == m; for (int i = 0; same && i < m; i++) same = z[i].at == a[i].at && z[i].n == a[i].n; }
+                if (!k) { const int b2 = b ? b - 1 : bars - 1; for (int i = 0; i < n0 && k < BAR_N; i++) if (first[i].at >> 4 == b2) { z[k] = first[i]; z[k++].at = (u8)((first[i].at & 15) + b * 16); } same = 1; }      /* (a bar's rest: something from the one before) */
+                m = k; for (int i = 0; i < k; i++) a[i] = z[i]; if (same || (p == PADS && again > 3) || (p == BASS && again > 5)) m = vary_(a, m, si, p, b, w);
+            }
         }
         if (own || !g.b.id[c]) m = bend_(a, m, si, p, b, g.b.bend[c]);
         if (!g.b.id[c]) leaning(si, p, a, m);
