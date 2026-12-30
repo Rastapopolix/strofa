@@ -1,7 +1,7 @@
 """web/index.html: the page with its font and the engine inside; the site's docs/try/ and docs/strofa.wasm (run by make)."""
 import base64, pathlib
 W = pathlib.Path(__file__).parent; b = lambda f: base64.b64encode(f.read_bytes()).decode()
-page = ((W / 'page.html').read_text().replace('@@FONT@@', b(W / 'tm.woff')).replace('@@WASM@@', b(W.parent / 'build/strofa.wasm')))
+page = ((W / 'page.html').read_text().replace('@@FONT@@', b(W / 'tm.woff')).replace('@@WASM@@', b(W.parent / 'build/strofa.wasm')).replace('@@MARK@@', b(W.parent / 'docs/img/mark.png')))
 (W / 'index.html').write_text(page)
 D = W.parent / 'docs'; (D / 'try').mkdir(exist_ok=True)
 head = '<span>Strofa</span></h1>'; assert page.count(head) == 1
