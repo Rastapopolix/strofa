@@ -143,9 +143,10 @@ static int part_bar(int si, int p, int b, ev_t *a)           /* a bar as it is h
 {
     const ev_t *e = br->e[si][p]; int m = 0; for (int i = 0; i < br->n[si][p] && m < BAR_N; i++) if (e[i].at >> 4 == b) { a[m] = e[i]; a[m++].at &= 15; } return m;
 }
+static int kept_any(int si, int b) { int any = 0; for (int p = BASS; p < PARTS; p++) any |= g.b.id[cell_(si, p, b)]; return any; }      /* something with a pitch is */
 static void chord_kept(int si, int b)                        /* its chord stays while something with a pitch does */
 {
-    int any = 0; for (int p = BASS; p < PARTS; p++) any |= g.b.id[cell_(si, p, b)]; u8 *q = &g.b.ch[si * BARS + b]; if (!any) { if (!(*q & CH_YOURS)) *q = 0; } else if (!*q) *q = (u8)(br->c[si][b] + 1); if (any) g.own_key = 1;
+    const int any = kept_any(si, b); u8 *q = &g.b.ch[si * BARS + b]; if (!any) { if (!(*q & CH_YOURS)) *q = 0; } else if (!*q) *q = (u8)(br->c[si][b] + 1); if (any) g.own_key = 1;
 }
 static int lock_(int si, int p, int b, int on)               /* 0: no room */
 {

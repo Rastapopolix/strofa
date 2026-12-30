@@ -36,7 +36,7 @@ typedef struct { u8 at : 7, ta : 1, len : 7, tb : 1, n : 7, tc : 1, vel; } ev_t;
 typedef struct { u8 n, bars; ev_t e[NOTES]; } phrase_t;
 typedef struct { u8 mine, on, stray, seed; phrase_t ph; } part_t;       /* mine: what of ph is played: M_SUGG nothing (it is kept all the same), M_ALL, M_BEAT its rhythm on notes made up, M_NOTES its notes on a rhythm made up. An odd one's notes are yours */
 typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
-enum { CELLS = SECS * PARTS * BARS, HELD = 480, BAR_N = 64, WAYS = 31, C_LOCK = 1, C_OWN = 2, CH_YOURS = 128 };
+enum { CELLS = SECS * PARTS * BARS, HELD = 800, BAR_N = 64, WAYS = 31, C_LOCK = 1, C_OWN = 2, CH_YOURS = 128 };
 typedef struct { u8 way[CELLS], bend[CELLS], flag[CELLS], id[CELLS], ch[SECS * BARS]; u16 used; ev_t pool[HELD]; } bars_t;      /* a part's bars, one by one (bars.c) */
 typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; i8 tone[PARTS], shape[PARTS], room[PARTS]; u8 an_on, an_by, an_vary, an_times, an_wait, slot, tune; i8 syn[PARTS][SYN], fx[FXS]; u8 live[4]; u8 perc[LAYERS][5], perc_miss; bars_t b; } song_t;      /* live: FEEL, TOUCH, LIFE, DRIFT, 0 to 100 (feel.c). loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
 static song_t g;                                             /* the whole song: the one thing that is saved, and undone. slot: which of the eight it is, from 1; 0, none yet */
