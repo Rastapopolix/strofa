@@ -122,15 +122,15 @@ static int sta_open(void);                              /* the sector, the backu
 static void sta_songs(void);
 static uint32_t sta_master = 1024u;
 static uint16_t sta_ink[128];                            /* what each byte of the screen is now, for the panel */
-static void sta_inks(void)                               /* Tessera's MOSAIC inks, a part each, and white; faint: 42 in 100 */
+static void sta_inks(void)                               /* src/look.c's colours, day or night, when they have changed */
 {
-    static const uint8_t K[7][3] = {{0, 0, 0}, {255, 208, 32}, {136, 192, 255}, {192, 150, 255}, {96, 255, 128}, {255, 88, 176}, {240, 240, 240}};
+    static uint32_t was = ~0u;
+    const uint32_t is = (uint32_t)st_look_now() | (uint32_t)st_is_day() << 8;
+    const uint8_t *c;
     uint32_t i;
-    for (i = 0; i < 128u; i++) {
-        const uint8_t *c = K[(i & 7u) % 7u];
-        const uint32_t f = i & 8u ? 107u : 255u, a = c[0] * f / 255u, b = c[1] * f / 255u, d = c[2] * f / 255u;
-        sta_ink[i] = swap16((uint16_t)((a >> 3) << 11 | (b >> 2) << 5 | d >> 3));
-    }
+    if (is == was) return;
+    was = is; c = st_colours();
+    for (i = 0; i < 128u; i++) { const uint8_t *k = c + 3u * (i & 31u); sta_ink[i] = swap16((uint16_t)((k[0] >> 3) << 11 | (k[1] >> 2) << 5 | k[2] >> 3)); }
 }
 static void app_boot_settings(void) { ux.bg = 0; ux.theme = ux.text = ux.ink = 0x67F0u; }
 static void app_boot_clock(uint32_t mhz) { (void)mhz; }
@@ -255,6 +255,7 @@ static void app_frame(uint32_t m)
     st_load_is((int)(sta_cpu * 100u >> 8));
     fb = st_panel(dt > 100u ? 0.1f : (float)dt * 0.001f);
     led = st_lights();
+    sta_inks();
     dev_lights();
     for (i = 0; i < 27u; i++) sta_led(14u + i, led[14u + i]);
     for (i = 0; i < 14u; i++) sta_led(BTN[i], led[i]);

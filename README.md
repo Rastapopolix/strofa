@@ -19,6 +19,7 @@ breakdown), or play them. Chain them, or let a song shape do it.
 
 - What you played is never written over. `song_t` holds phrases, seeds and settings only; every other note is worked out again by `bake()`. So undo is a copy of the
   song, and "use a suggestion" gives your phrase back.
+- *Half a phrase* (`mine`, SEL): only its rhythm (`own_line`, `own_bass` and `own_pads` take it in place of theirs; it has no say in the key or the chords), or only its notes (`on_a_beat`).
 - STRAY, one a part: 0 is what you played, note for note. (Drums: past 8, the last beat of the section is a fill.)
 - Until something with pitch is played, only the drums sound.
 
@@ -70,9 +71,13 @@ package, puts the one from `main` on the install page and keeps the one built la
 
 | REC | ADD (SAVE held: keep the answer) | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
-| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
+| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | all mine, my rhythm, my notes, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; again: tuning; the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
+| | | | | OCT+ | octave; held: help on the page or on what is touched (SAVE held: the colours) |
+
+A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
+grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 

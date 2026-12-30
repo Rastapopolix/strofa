@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Strofa on the FM-1</title>
+<meta name="description" content="Strofa on a drawn FM-1: its own screen, knobs, buttons and keys, playable in the browser.">
+<style>
+@font-face { font-family: "Tessera Mono"; font-display: block; src: url(data:font/woff;base64,@@FONT@@) format("woff"); }
+:root { --bg: #111; --ink: #c096ff; --text: #f0f0f0; --mid: #b0b0b0; --lo: #4a3c62; --px: "Tessera Mono", ui-monospace, monospace; color-scheme: dark; }
+:root.day { --bg: #ece4d0; --ink: #642882; --text: #1c1a14; --mid: #5a5444; --lo: #b9a5c0; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; } body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1080px; margin: auto; padding: 16px 16px 56px; } h1, h2, dt, .top button { font-family: var(--px); font-weight: 400; text-transform: uppercase; color: var(--ink); line-height: 1.1; margin: 0; }
+h1 { font-size: 32px; } h1 a { color: inherit; text-decoration: none; } h2 { font-size: 24px; margin: 0 0 14px; } .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; } .top button { font-size: 16px; min-height: 44px; padding: 8px 14px; background: none; border: 2px solid var(--ink); cursor: pointer; }
+p { max-width: 66ch; margin: 8px 0 14px; } .note { color: var(--mid); font-size: 14px; } section { border-top: 2px dotted var(--lo); margin-top: 32px; padding-top: 24px; } b { color: var(--ink); font-weight: 600; } li { margin: 6px 0; max-width: 64ch; } ol { padding-left: 1.4em; margin: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 32px 40px; } dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; } dt { font-size: 16px; line-height: 1.6; } dd { margin: 0; } :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style></head><body><div class="wrap">
+<div class="top"><h1>@@HEAD@@</h1><button type="button" id="theme">Day</button></div>
+<p>Switch it on, play a tune on the keys, then press REC. Drag a knob up or down to turn it. The screen and the sound are the firmware's own code.</p>
+<div id="fm"></div>
+<p class="note">Shift-click holds a button down: SAVE, HOME for the settings, or OCT+ for help. On a phone, press and hold.</p>
+<section class="two"><div><h2>Try this first</h2><ol><li>Play a short tune, then press <b>REC</b>. The other parts join in.</li><li>Press <b>SEQ</b> twice: it grows to eight bars.</li><li>Press <b>EDIT</b> for the part's sound. <b>SELECT</b> turns the pages, <b>ALGORITHM</b> picks another part.</li><li>Press <b>FX</b>, then a white key, for a whole song or track.</li></ol></div>
+<div><h2>Finding your way</h2><dl><dt>HOME</dt><dd>The song. Held: the settings.</dd><dt>EDIT</dt><dd>The part's sound, echo, reverb and mix.</dd><dt>GLO</dt><dd>Key, tuning, and where each part plays.</dd><dt>OCT+ held</dt><dd>Help for the page, or for anything you touch.</dd><dt>SAVE + GLO</dt><dd>Day or night.</dd><dt>SAVE + OCT+</dt><dd>The colors.</dd><dt>SAVE + OCT-</dt><dd>Undo.</dd></dl></div></section>
+</div>
+<script type="module">
+@@SHELL@@
+const $ = (i) => document.getElementById(i), KEY = "strofa-songs", N = 3840;
+let x = null, ac = null, gain = null, vol = 0.8, heard = 0, dayWas = -1;
+const mem = () => new Uint8Array(x.memory.buffer, x.save_buf(), N);
+/* the same eight songs as the browser version keeps */
+const songs = () => { try { mem().fill(255); const s = localStorage.getItem(KEY); if (s) { const b = Uint8Array.from(atob(s), (c) => c.charCodeAt()); if (b.length === N) mem().set(b); } x.save_open(1); } catch (e) { x.save_open(0); } };
+const keep = () => { let ok = 1; try { localStorage.setItem(KEY, btoa(String.fromCharCode(...mem()))); } catch (e) { ok = 0; } x.save_done(ok); };
+const wake = () => {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); x.init(ac.sampleRate); gain = ac.createGain(); gain.gain.value = vol; const sp = ac.createScriptProcessor(1024, 0, 2);
+    sp.onaudioprocess = (e) => { heard = performance.now(); const p = x.mix(1024) >> 2, f = new Float32Array(x.memory.buffer); while (x.midi_take()); for (let c = 0; c < 2; c++) e.outputBuffer.getChannelData(c).set(f.subarray(p + c * 1024, p + c * 1024 + 1024)); };
+    sp.connect(gain); gain.connect(ac.destination); window._sp = sp; }
+  if (ac.state !== "running") ac.resume().catch(() => {});
+};
+const fm = fm1($("fm"), { screen: "The FM-1's screen", names: { btn: ["A NEW SECTION, SONG OR TRACK", "HOW MUCH OF YOURS THE PART USES", "THIS PART ON OR OFF", "OTHER CHORDS", "THE PART'S SOUND, ECHO, REVERB, MIX", "KEY, TUNING, MIDI", "THE SONG. HOLD FOR THE SETTINGS", "KEEPS THE SONG. HELD, OTHER BUTTONS DO MORE", "ANOTHER WAY", "GROW THE SECTION", "", "KEEP WHAT YOU PLAYED", "OCTAVE DOWN", "OCTAVE UP. HOLD FOR HELP"], key: {}, knob: ["THE SECTION, OR THE PAGES", "THE PART", "ITS SOUND"] },
+  start: () => wake(), button: (b, d) => { wake(); x.btn(b, d); }, key: (k, d) => { wake(); x.key_(k, d); }, turn: (i, d) => { wake(); x.enc(i, d); }, master: (v) => { vol = v * v * 1.5; if (gain) gain.gain.value = vol; } });
+const cv = fm.canvas; cv.width = cv.height = 120; const g = cv.getContext("2d"), im = g.createImageData(120, 120);
+$("theme").onclick = () => { if (x) x.set_day(x.is_day() ? 0 : 1); };
+try {
+  x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("@@WASM@@"), (c) => c.charCodeAt()))).exports; window._x = x; x.init(44100); x.fresh(); songs();
+  let t0 = performance.now();
+  const paint = (p) => { const m = x.colours(), b = new Uint8Array(x.memory.buffer, p, 14400), L = new Uint8Array(x.memory.buffer, m, 96), d = im.data; for (let i = 0; i < 14400; i++) { const c = (b[i] & 31) * 3; d[i * 4] = L[c]; d[i * 4 + 1] = L[c + 1]; d[i * 4 + 2] = L[c + 2]; d[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); };
+  const frame = (t) => { requestAnimationFrame(frame); if (t - t0 < 32) return; const dt = Math.min(t - t0, 100) / 1000; t0 = t;
+    const dy = x.is_day(); if (dy !== dayWas) { dayWas = dy; document.documentElement.classList.toggle("day", !!dy); $("theme").textContent = dy ? "Night" : "Day"; }
+    if (!fm.isOn()) return;
+    if (t - heard > 250) for (let m = dt * 44100 | 0; m > 0; m -= 1024) x.mix(Math.min(m, 1024));
+    paint(x.panel(dt)); if (x.save_due()) keep(); const l = x.lights(), m = new Uint8Array(x.memory.buffer); fm.lights((i) => m[l + i], (i) => m[l + 14 + i]); };
+  requestAnimationFrame(frame);
+  const B = { " ": 10, Enter: 11, h: 6, q: 9, e: 4, g: 5 }, T = { ArrowLeft: [2, -1], ArrowRight: [2, 1], ArrowUp: [1, 1], ArrowDown: [1, -1], "[": [0, -1], "]": [0, 1] };
+  addEventListener("keydown", (e) => { if (e.metaKey || e.ctrlKey || e.altKey || !fm.isOn() || (e.target.closest?.("a, button") && (e.key === " " || e.key === "Enter"))) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (T[k]) fm.turn(...T[k]); else if (e.repeat) return; else if (k === "Backspace") { x.btn(7, 1); x.btn(12, 1); x.btn(12, 0); x.btn(7, 0); } else if (k in B) fm.press("btn", B[k], 1); else if (/^[1-9]$/.test(k)) fm.press("key", WHITE[k - 1], 1); else return; e.preventDefault(); wake(); });
+  addEventListener("keyup", (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (k in B) fm.press("btn", B[k], 0); else if (/^[1-9]$/.test(k)) fm.press("key", WHITE[k - 1], 0); });
+} catch (e) { fm.fail("It did not start: " + e.message); }
+</script></body></html>

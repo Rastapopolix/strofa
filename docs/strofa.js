@@ -3,7 +3,7 @@
 const COL = [[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,88,176],[240,240,240],[0,0,0]];
 const TUNE = [[0,2,62],[2,2,65],[4,4,67],[8,2,65],[10,2,62],[12,4,60],[16,6,62],[22,2,69],[24,4,67],[28,4,65]];
 const V = { CUR: 2, PART: 3, BPM: 4 }, still = matchMedia("(prefers-reduced-motion: reduce)"), base = new URL(".", import.meta.url);
-const paint = (c, px) => { c.width = c.height = 120; const x = c.getContext("2d"), im = x.createImageData(120, 120); px.forEach((v, i) => { const k = COL[v & 7], f = v & 8 ? .42 : 1; im.data.set([k[0] * f, k[1] * f, k[2] * f, 255], 4 * i); }); x.putImageData(im, 0, 0); };
+const paint = (c, px) => { c.width = c.height = 120; const x = c.getContext("2d"), im = x.createImageData(120, 120); px.forEach((v, i) => { const k = COL[v & 7], f = v & 8 ? .42 : v & 16 ? .78 : 1; im.data.set([k[0] * f, k[1] * f, k[2] * f, 255], 4 * i); }); x.putImageData(im, 0, 0); };
 /* the install: beats, groove, ride, break, build, drop, drop, out, as the firmware's foot draws them */
 function way(c) {
   const H = (x) => { const b = Math.floor(x / 14), a = x % 14; return [22, 38, 50, 20, 12 + a * 4, 74, 74, 30 - a][b] ?? 0; };

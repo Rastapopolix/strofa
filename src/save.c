@@ -1,10 +1,10 @@
 /* The songs, kept: eight of them, packed into one image of SAVE_N bytes. Part of strofa.c's unit. Only what was played and what was set is in it: the rest is worked out
  * again (bake). The host (app/app.c: a flash sector; the browser: its own storage) reads the image in before save_open(), and writes it out when save_due() says so.
  *   0 "STR1"   4 the CRC-32 of all of it, this field as 0   8 a count of saves   12 parts: a tag, 0, a length (u16), then that many bytes; tag 0 ends it
- *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V      4 FADERS  fd_out()
+ *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP, the colours, day      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V      4 FADERS  fd_out()
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
- *     part mine | on << 1, stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
+ *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
@@ -31,7 +31,7 @@ static void song_out(song_t *q)
     for (int i = 0; i < SECS; i++) if (q->s[i].used) {
         const sec_t *s = &q->s[i]; w_(i); w_(s->kind); w_(s->bars); w_(s->cseed); w_(s->bank); w_(s->x); w_(s->y); w_(s->dens);
         for (int p = 0; p < PARTS; p++) {
-            const part_t *a = &s->p[p]; w_(a->mine | a->on << 1); w_(a->stray); w_(a->seed); w_(a->ph.bars); w_(a->ph.n); u32 acc = 0; int nb = 0;
+            const part_t *a = &s->p[p]; w_((a->mine != 0) | a->on << 1 | (a->mine > M_ALL ? a->mine - 1 : 0) << 2); w_(a->stray); w_(a->seed); w_(a->ph.bars); w_(a->ph.n); u32 acc = 0; int nb = 0;
             for (int k = 0; k < a->ph.n; k++) { const ev_t e = a->ph.e[k]; const u8 b[4] = {e.at, (u8)(e.len - 1), e.n, e.vel}; for (int j = 0; j < 4; j++) { acc |= (u32)(b[j] & 127) << nb; nb += 7; while (nb >= 8) { w_((int)(acc & 255u)); acc >>= 8; nb -= 8; } } }
             if (nb) w_((int)acc);
         }
@@ -47,7 +47,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
     while (at < n && d[at] != 255) {
         int i = R_; if (i >= SECS) return 0; sec_t *s = &q->s[i]; s->used = 1; s->kind = (u8)R_; s->bars = (u8)R_; s->cseed = (u8)R_; s->bank = (u8)R_; s->x = (u8)R_; s->y = (u8)R_; s->dens = (u8)R_;
         for (int p = 0; p < PARTS; p++) {
-            part_t *a = &s->p[p]; int f = R_; a->mine = f & 1; a->on = f >> 1 & 1; a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
+            part_t *a = &s->p[p]; int f = R_; a->mine = (u8)(f & 1 ? 1 + (f >> 2 & 3) : 0); a->on = f >> 1 & 1; a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
             for (int k = 0; k < a->ph.n; k++) { u8 b[4]; for (int j = 0; j < 4; j++) { while (nb < 7) { acc |= (u32)R_ << nb; nb += 8; } b[j] = (u8)(acc & 127u); acc >>= 7; nb -= 7; } a->ph.e[k] = (ev_t){b[0], (u8)(b[1] + 1), b[2], b[3]}; }
         }
     }
@@ -73,7 +73,7 @@ static void lines(void)                                      /* what the list sa
 static int image(int slot, song_t *q)                        /* the image again, with q in this place (0: empty). 0: it doesn't fit, and nothing has changed */
 {
     const u32 count = r32_(sv_im) == STR1 ? r32_(sv_im + 8) : 0u; int a; memset(sv_sc, 0, SAVE_N); w32_(sv_sc, STR1); w32_(sv_sc + 8, count + 1u); sv_n = 12;
-    a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); end_(a); a = part_(2); for (int i = 0; i < MIDI_KEPT; i++) w_(*midi_set(i)); end_(a);
+    a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); w_(look_); w_(day_); end_(a); a = part_(2); for (int i = 0; i < MIDI_KEPT; i++) w_(*midi_set(i)); end_(a);
     a = part_(3); w_(cw_clk); w_(cw_in[0]); w_(cw_in[1]); w_(cw_glide); w_(cw_zero); end_(a); a = part_(4); { u8 f[FD_KEPT]; fd_out(f); for (int i = 0; i < FD_KEPT; i++) w_(f[i]); } end_(a);
     for (int i = 0; i < SLOTS; i++) { int n; const u8 *d = kept_(16 + i, &n); if (i == slot) { if (q) { a = part_(16 + i); song_out(q); end_(a); } } else if (d) { a = part_(16 + i); for (int k = 0; k < n; k++) w_(d[k]); end_(a); } }
     if (sv_n > SAVE_N) return 0;
@@ -100,7 +100,7 @@ EXPORT(save_open) int save_open(int has)
     if (sv_host != SV_OURS || r32_(sv_im) != STR1) { if (sv_host != SV_OTHER) memset(sv_im, 0, SAVE_N); lines(); return 0; }
     lines(); int n; const u8 *d = kept_(2, &n); if (d) midi_get(d, n);
     d = kept_(3, &n); if (d && n >= 5) { cw_clk = (u8)lim(d[0], 0, 4); cw_in[0] = (u8)lim(d[1], 0, INS - 1); cw_in[1] = (u8)lim(d[2], 0, INS - 1); cw_glide = (u8)lim(d[3], 0, 100); cw_zero = (u8)lim(d[4], 24, 84); } d = kept_(4, &n); if (d) fd_in(d, n);
-    d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2;
+    d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2; if (n >= 4) { set_look(d[2]); day_ = d[3] == 1; }
     if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = 0; return 1;
 }
 EXPORT(save_due) int save_due(void) { return sv_due && !run && sv_quiet >= 1.5f; }      /* the image is to be written now: the FM-1's sound stops for it */

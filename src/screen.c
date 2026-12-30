@@ -1,11 +1,22 @@
-/* The screen, as it would be on the FM-1: 120 x 120 dots, a byte each: a part's ink (1 to 5) or white (6), and bit 3 for faint. The section on top, a lane
+/* The screen, as it would be on the FM-1: 120 x 120 dots, a byte each: a part's ink (1 to 5) or white (6), bit 3 for faint, bit 4 for a label (look.c has the colours). The section on top, a lane
  * a part, the chain at the foot. What you played is bright; what was made up from it is faint. Part of strofa.c's unit. */
 #include "font.h"
-enum { SW = 120, INK_W = 6, FAINT = 8, LX = 9, LW = 110, LY = 27, LH = 14 };
+enum { SW = 120, INK_W = 6, FAINT = 8, MID = 16, LX = 9, LW = 110, LY = 27, LH = 14 };
 static u8 fb[SW * SW];
 static void dot(int x, int y, int c) { if (x >= 0 && y >= 0 && x < SW && y < SW) fb[y * SW + x] = (u8)c; }
 static void rect(int x, int y, int w, int h, int c) { for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) dot(x + i, y + j, c); }
-static int text(int x, int y, const char *s, int c) { for (; *s; s++, x += 6) if (*s >= 32 && *s < 125) for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[*s - 32][r] >> (4 - k) & 1) dot(x + k, y + r, c); return x; }
+#ifndef STROFA_FM1
+static struct { short x, y, n; } tx_[80]; static int txn;      /* what was written, for the tests: lint() */
+#define NOTED_(x_, y_, n_) do { if (txn < 80) { tx_[txn].x = (short)(x_); tx_[txn].y = (short)(y_); tx_[txn++].n = (short)(n_); } } while (0)
+#else
+#define NOTED_(x_, y_, n_) (void)0
+#endif
+static int text(int x, int y, const char *s, int c) { { int n_ = 0; while (s[n_]) n_++; if (n_) NOTED_(x, y, n_); } for (; *s; s++, x += 6) if (*s >= 32 && *s < 125) for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[*s - 32][r] >> (4 - k) & 1) dot(x + k, y + r, c); return x; }
+static void wiped(void) { memset(fb, 0, sizeof fb);
+#ifndef STROFA_FM1
+    txn = 0;
+#endif
+}
 static int wide(const char *s) { int n = 0; while (s[n]) n++; return n * 6 - 1; }
 static const char *pc_name(int n)
 {
@@ -21,14 +32,14 @@ static void copy_(char *d, const char *s, int n) { int i = 0; for (; s[i] && i <
 EXPORT(key_name) const char *key_name(void) { return pc_name(g.key); }
 EXPORT(draw) const u8 *draw(void)
 {
-    static const char NAME[PARTS + 1] = "DBPLC"; think(); memset(fb, 0, sizeof fb); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
+    static const char NAME[PARTS + 1] = "DBPLC"; think(); wiped(); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
     b[0] = (char)('A' + si); b[1] = 0; rect(0, 0, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[b[0] - 32][r] >> (4 - k) & 1) dot(2 + k, 1 + r, 0);
-    int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | FAINT);
+    int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | MID);
     if (run && song_ && g.how[item] >= I_BEATS && !get(V_ASTATE, 0)) { static const char *const HN[HOWS - I_BEATS] = {"BEATS", "GROOVE", "RIDE", "BREAK", "BUILD", "DROP", "OUT"}; text(38, 1, HN[g.how[item] - I_BEATS], g.how[item] == I_DROP ? 1 : INK_W); }
     const int as = get(V_ASTATE, 0); if (as) { char w[12] = "ANSWER 0"; w[7] = (char)('0' + (as - 1) % 10); if (as == 1) text(38, 1, "YOU", INK_W); else text(38, 1, w, answerer(call_p) + 1); }
-    if (started(si)) { char sn[4]; copy_(sn, SCALE_[g.scale].name, 4); const char *k = pc_name(g.key); int x = SW - 18 - wide(k) - 5; x = text(x, 1, k, INK_W); text(SW - 17, 1, sn, INK_W | FAINT); }
+    if (started(si)) { char sn[4]; copy_(sn, SCALE_[g.scale].name, 4); const char *k = pc_name(g.key); int x = SW - 18 - wide(k) - 5; x = text(x, 1, k, INK_W); text(SW - 17, 1, sn, INK_W | MID); }
     rect(0, 10, SW, 1, INK_W | FAINT);
-    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) text(x + 1, s->bars == 8 && i & 1 ? 19 : 12, chord_name(chord[si][i]), at >= 0 && at / 16 == i ? INK_W : INK_W | FAINT); for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
+    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) text(x + 1, s->bars == 8 && i & 1 ? 19 : 12, chord_name(chord[si][i]), at >= 0 && at / 16 == i ? INK_W : INK_W | MID); for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
     for (int p = 0; p < PARTS; p++) {
         int y = LY + p * LH, lo = 127, hi = 0, on = s->p[p].on && (at < 0 || heard(p, at)), c = p + 1; char l[2] = {NAME[p], 0}; if (p == g.part) { rect(0, y + 2, 7, 9, c); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[l[0] - 32][r] >> (4 - k) & 1) dot(1 + k, y + 3 + r, 0); } else text(1, y + 3, l, on ? c : c | FAINT);
         const ev_t *e = bk[si][p]; int en = bn[si][p]; static ev_t sh[NOTES]; int sn_ = 0;

@@ -37,7 +37,7 @@ EXPORT(song_size) int song_size(void) { return (int)sizeof g; }
 static int song_ok(const song_t *q)                          /* every number of it in its range */
 {
     int ok = q->an_on < 2 && q->an_by < PARTS && q->an_times < 10 && q->an_wait && q->an_wait < 5 && q->ver == 1 && q->slot <= 8 && q->an_vary <= 100 && q->key < 12 && q->scale < SCALES && q->tune < TUNES && knobs_ok(q) && q->cur < SECS && q->part < PARTS && q->bpm >= 40 && q->bpm <= 220 && q->nchain >= 1 && q->nchain <= CHAIN && q->s[0].used && q->swing < 50 && (!q->loop || q->loop == 1 || q->loop == 2 || q->loop == 4);
-    for (int i = 0; i < SECS && ok; i++) { const sec_t *s = &q->s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { const phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (f->n || !s->p[p].mine) && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
+    for (int i = 0; i < SECS && ok; i++) { const sec_t *s = &q->s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { const phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (f->n || !s->p[p].mine) && s->p[p].mine <= (p == DRUMS ? M_ALL : M_NOTES) && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
     for (int p = 0; p < PARTS && ok; p++) ok = q->sound[p] < sounds(p) && iabs(q->tone[p]) <= 50 && iabs(q->shape[p]) <= 50 && iabs(q->room[p]) <= 50 && q->level[p] <= 100;
     for (int i = 0; i < q->nchain && ok; i++) ok = q->chain[i] < SECS && q->s[q->chain[i]].used && q->how[i] < HOWS;
     return ok && q->s[q->cur].used;
@@ -80,7 +80,7 @@ EXPORT(add) int add(void)
     if (!f.n) return 0;
     f.bars = (u8)bars; sort(f.e, f.n); if (p != PADS && p != DRUMS) tight(&f);
     for (int i = 0; i < f.n; i++) if (f.e[i].at + f.e[i].len > bars * 16) f.e[i].len = (u8)(bars * 16 - f.e[i].at);
-    mark(); g.s[si].p[p].ph = f; g.s[si].p[p].mine = 1; g.s[si].p[p].on = 1; if (g.s[si].bars < bars) g.s[si].bars = (u8)bars; caps = 0; hush(); bake(); return f.n;
+    mark(); g.s[si].p[p].ph = f; if (g.s[si].p[p].mine < M_BEAT) g.s[si].p[p].mine = M_ALL; g.s[si].p[p].on = 1; if (g.s[si].bars < bars) g.s[si].bars = (u8)bars; caps = 0; hush(); bake(); return f.n;
 }
 
 #include "crow.c"
@@ -135,7 +135,7 @@ EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page 
     case V_CLOCK: mi_.clk = (u8)(x != 0); return; case V_KEYS: mi_.kin = (u8)lim(x, 0, KINS - 1); return; case V_KCH: mi_.kch = (u8)lim(x, 0, 16); return; case V_USB: usb_host = x != 0; return; case V_CWCLK: cw_clk = (u8)lim(x, 0, 4); return; case V_CWIN: if (a >= 0 && a < 2) cw_in[a] = (u8)lim(x, 0, INS - 1); return; case V_ZERO: cw_zero = (u8)lim(x, 24, 84); return; case V_GLIDE: cw_glide = (u8)lim(x, 0, 100); return;
     case V_ANS: g.an_on = (u8)(x != 0); if (!x) hush(); return; case V_ABY: g.an_by = (u8)lim(x, 0, PARTS - 1); hush(); return; case V_AVARY: g.an_vary = (u8)lim(x, 0, 100); return; case V_ATIMES: g.an_times = (u8)lim(x, 1, 9); return; case V_AWAIT: g.an_wait = (u8)lim(x, 1, 4); return;
     case V_LOOP: g.loop = (u8)(x >= 4 ? 4 : lim(x, 0, 2)); break;
-    case V_ON: s->p[a].on = (u8)(x != 0); return; case V_MINE: if (s->p[a].ph.n) s->p[a].mine = (u8)(x != 0); break;
+    case V_ON: s->p[a].on = (u8)(x != 0); return; case V_MINE: if (s->p[a].ph.n) s->p[a].mine = (u8)lim(x, M_SUGG, a == DRUMS ? M_ALL : M_NOTES); break;
     case V_STRAY: p->stray = (u8)lim(x, 0, 100); break; case V_BANK: s->bank = (u8)lim(x, 0, GEN_AB_N - 1); break; case V_X: s->x = (u8)lim(x, 0, 255); break; case V_Y: s->y = (u8)lim(x, 0, 255); break; case V_DENS: s->dens = (u8)lim(x, 0, 100); break; default: return; }
     bake();
 }
