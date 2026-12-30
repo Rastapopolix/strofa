@@ -20,6 +20,8 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #define ST_HOT                                               /* sound, run from its fast memory */
 #define ST_LOCK()                                            /* between these the sound's interrupt waits */
 #define ST_FREE()
+#define ST_FENCE()
+#define ST_SEND(st, a, b) web_send(st, a, b)
 #define ST_BLOCK 2048
 #define ST_UNDOS 40
 #define ST_BUILD "BROWSER"
@@ -48,6 +50,13 @@ static int pick(int n) { return (int)((rnd() >> 8) % (u32)n); }
 static int chance(int pct) { return pick(100) < pct; }
 static void seed(u32 a, u32 b, u32 c) { rng = (a * 0x9E3779B1u) ^ (b * 0x2C1B3C6Du + 77u) ^ (c * 0x85EBCA6Bu + 1u); if (!rng) rng = 1; for (int i = 0; i < 6; i++) rnd(); }
 
+#ifndef STROFA_FM1
+static void web_send(int st, int a, int b);
+#endif
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunused-function"
+#include "host.c"
+#pragma clang diagnostic pop
 #include "compose.c"
 #include "sound.c"
 #include "play.c"

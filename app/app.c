@@ -3,7 +3,8 @@
  *   python3 tessera/tools/build.py --app .
  * After Achuma's app.c. The platform keeps the boot, USB, the audio interrupt and the update entry; this file defines the app_* hooks and hands
  * the panel, the screen and the sound to src/strofa.c, the same code as the browser's. The songs (src/save.c) are kept in one
- * flash sector, STA_SECTOR, written only while stopped. No MIDI in or out yet, no USB host. */
+ * flash sector, STA_SECTOR, written only while stopped. MIDI: src/midi.c; what is on the USB
+ * port while it is a host: src/host.c. */
 #include "build_options.h"
 #ifndef MELODEE_CACHE_RAM
 #define MELODEE_CACHE_RAM 0
@@ -15,7 +16,9 @@
 #define MELODEE_OTA 1                                   /* always replaceable over USB */
 #define MELODEE_OTA_DRYRUN 0
 #define MELODEE_USB_AUDIO 1
-#define MELODEE_USB_HOST 0
+#define UH_NAME8_TEST 1
+#define UH_MULTI 1                                      /* several MIDI devices, on a hub */
+#define MELODEE_USB_HOST 1
 #define MELODEE_CDC 0
 #define MELODEE_UART 1
 #ifndef MELODEE_ID
@@ -95,6 +98,10 @@ static void crash_where(char *b, uint32_t audio, uint32_t stage, uint32_t page, 
 #define ST_HOT __attribute__((noinline, section(".audio_text"), aligned(16)))
 #define ST_LOCK() const uint32_t lock_ = irq_save()
 #define ST_FREE() irq_restore(lock_)
+#define ST_FENCE() RING_PUBLISH()
+#define ST_SEND(st, a, b) midi_out_event(((st) >= 0xF8 ? 15u : (uint32_t)(st) >> 4) | (uh.on ? (uint32_t)st_to_ << 4 : 0u) | (uint32_t)(st) << 8 | (uint32_t)(a) << 16 | (uint32_t)(b) << 24)      /* (USB; from the audio, as it wants) */
+static int uh_diag_line(uint32_t i, char *b);            /* usb_host.c */
+#define HOST_SCAN(i, b) uh_diag_line((uint32_t)(i), b)
 #define ST_BLOCK 128
 #define ST_UNDOS 8
 #define ST_BUILD MELODEE_VERSION
@@ -138,6 +145,43 @@ static void app_boot_cores(void) {}
 static void app_boot_start(void) {}
 static void app_boot_shown(void) {}
 static void app_loop_start(uint32_t ms) { (void)ms; }
+/* the ports 1-4 of src/host.c, as Soft Wax's sw_devs: a device is put back at the port it had, by its VID:PID (kept as a byte, st_pt_.id); a new one keeps the port it got */
+static uint8_t sta_hash(uint32_t id) { const uint32_t h = (id * 2654435761u) >> 24; return (uint8_t)(h ? h : 1u); }
+static void sta_ports(void)
+{
+    uint32_t p, q, s;
+    for (p = 0; p < UH_DEVS; p++) {
+        char b[9];
+        uint8_t h;
+        s = uh.on ? uh_port_slot(p) : UH_DEVS;
+        st_host_port((int)p, "");
+        if (s == UH_DEVS || !uh_mid[p]) continue;
+        h = sta_hash(uh_mid[p]);
+        if (h != st_pt_.id[p]) {
+            for (q = 0; q < UH_DEVS && !(q != p && st_pt_.id[q] == h); q++) {}
+            if (q < UH_DEVS && !(uh_mid[q] && uh_port_slot(q) != UH_DEVS && sta_hash(uh_mid[q]) == st_pt_.id[q])) { uh_port_swap(p, q); return; }   /* (the rest at the next look) */
+            st_pt_.id[p] = h;
+        }
+               b[0] = 0;
+        if (uh_d[s].name[0]) (void)uh_name8(b, uh_d[s].name);
+        st_host_port((int)p, b[0] ? b : "MIDI");
+    }
+}
+/* what the host found, for the screen (src/host.c): each MIDI device by name, or why there is nothing */
+static void sta_usb(void)
+{
+    static const uint8_t WHY[16] = {[UH_R_HUB] = 1, [UH_R_NOMIDI] = 2, [UH_R_LOW] = 3, [UH_R_RESET] = 4, [UH_R_ENABLE] = 4, [UH_R_DESC] = 4, [UH_R_ADDR] = 4, [UH_R_CFG] = 4, [UH_R_SETCFG] = 4, [UH_R_HUBFAIL] = 4, [UH_R_DEEP] = 4};
+    uint32_t s, p, why = 0;
+    int n = 0;
+    if (uh.on) {
+        for (s = 0; s < UH_DEVS; s++) if (uh_d[s].addr) st_host_dev(n++, uh_d[s].name);
+        why = WHY[uh_dg.root & 15u];
+        if (why == 4u && uh.tries < UH_ROOT_TRIES) why = 0; /* (it is asked again) */
+        for (s = 0; s < UH_HUBS; s++) for (p = 0; p < uh_dg.ports[s]; p++) if (WHY[uh_dg.res[s][p] & 15u] > why) why = WHY[uh_dg.res[s][p] & 15u];
+    }
+    st_host_is(n, 0, (int)why);
+}
+static void app_usb_host(void) { sta_ports(); uh.want = st_host_asks(); uh.msg = 0; sta_usb(); }
 static void app_usb_retried(uint32_t ms) { (void)ms; }
 static void app_usb_audio_switched(void) {}
 static void app_master(uint32_t k10) { sta_master = k10; pn.master = (uint16_t)k10; }
@@ -215,7 +259,21 @@ static void app_frame(uint32_t m)
 
 /* ---- the audio interrupt ---- */
 static void app_audio_half(void) {}
-static void sta_midi_in(void) { mi_r = mi_w; RING_PUBLISH(); midi_in_overflow = 0; }   /* (not listened to yet) */
+static void sta_midi_in(void)                           /* clock, Start, Continue, Stop and notes: USB or TRS */
+{
+    uint32_t left = 64u;
+    if (midi_in_overflow) { mi_r = mi_w; RING_PUBLISH(); midi_in_overflow = 0; st_midi_in(0xB0, 123, 0, 0); }      /* (some were lost: let go of all) */
+    while (mi_r != mi_w && left--) {
+        const uint32_t at = mi_r % MQ, q = midi_in_q[at], st = q >> 8 & 0xFFu, t = midi_in_time[at];
+        if (midi_render_timed && (int32_t)(t - midi_render_time) > 0) break;   /* (a later block's) */
+        mi_r++;
+        if (st == 0xF8u) st_clock_in(t, (float)FM1_TICKS_PER_US * 1000000.0f);
+        else if (st == 0xFAu || st == 0xFBu) st_start_in(st == 0xFBu);
+        else if (st == 0xFCu) st_stop_in();
+        else if (st >= 0x80u && st < 0xF0u) st_midi_in((int)st, (int)(q >> 16 & 0x7Fu), (int)(q >> 24 & 0x7Fu), midi_in_source[at] == 2u ? st_SRC_TRS : uh.on ? (int)(q >> 4 & 7u) : 0);
+        RING_PUBLISH();
+    }
+}
 static void app_audio_block(int32_t *out, uint32_t n, uint32_t t_out)
 {
     const float vol = (float)sta_master * (32767.0f / 1024.0f);

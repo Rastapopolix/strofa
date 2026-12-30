@@ -93,11 +93,13 @@ static void drum(int n, int vel)
     o->base *= tn; o->bend *= tn; o->da = 1.f - (1.f - o->da) / sh; o->dn = 1.f - (1.f - o->dn) / sh;       /* TONE: how high; SHAPE: how long */
 }
 static int as_drum(int n) { static const u8 D[12] = {36, 37, 38, 39, 42, 46, 42, 45, 39, 39, 49, 37}; return D[n % 12]; }      /* the drums under the keys: C kick, D snare, E and F the hats, G tom, A clap, B rim */
-static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up */
+static int out_note(int p, int n, int vel, float secs, int live);
+static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up. live: 1 a key, 2 by MIDI */
 {
+    if (out_note(part, n, vel, secs, live)) { lit[part] = 6; return 0; }
     if (part == DRUMS) { drum(live ? as_drum(n) : n, vel); return 0; }
     static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
-    if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && v[i].live == live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
+    if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && !v[i].live == !live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
     if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
     voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = hz((float)n); memset(o, 0, sizeof *o);
     o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = n; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;

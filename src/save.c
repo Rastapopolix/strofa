@@ -1,7 +1,7 @@
 /* The songs, kept: eight of them, packed into one image of SAVE_N bytes. Part of strofa.c's unit. Only what was played and what was set is in it: the rest is worked out
  * again (bake). The host (app/app.c: a flash sector; the browser: its own storage) reads the image in before save_open(), and writes it out when save_due() says so.
  *   0 "STR1"   4 the CRC-32 of all of it, this field as 0   8 a count of saves   12 parts: a tag, 0, a length (u16), then that many bytes; tag 0 ends it
- *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP      16 + i  song i:
+ *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP      2 MIDI  midi_set() has the order      16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1, stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
@@ -69,7 +69,7 @@ static void lines(void)                                      /* what the list sa
 static int image(int slot, song_t *q)                        /* the image again, with q in this place (0: empty). 0: it doesn't fit, and nothing has changed */
 {
     const u32 count = r32_(sv_im) == STR1 ? r32_(sv_im + 8) : 0u; int a; memset(sv_sc, 0, SAVE_N); w32_(sv_sc, STR1); w32_(sv_sc + 8, count + 1u); sv_n = 12;
-    a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); end_(a);
+    a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); end_(a); a = part_(2); for (int i = 0; i < MIDI_KEPT; i++) w_(*midi_set(i)); end_(a);
     for (int i = 0; i < SLOTS; i++) { int n; const u8 *d = kept_(16 + i, &n); if (i == slot) { if (q) { a = part_(16 + i); song_out(q); end_(a); } } else if (d) { a = part_(16 + i); for (int k = 0; k < n; k++) w_(d[k]); end_(a); } }
     if (sv_n > SAVE_N) return 0;
     w32_(sv_sc + 4, crc_(sv_sc, SAVE_N)); memcpy(sv_im, sv_sc, SAVE_N); lines(); return 1;
@@ -93,7 +93,7 @@ EXPORT(save_open) int save_open(int has)
 {
     sv_due = 0; sv_ask = 0.f; sv_host = has ? image_is() : SV_NONE; if (sv_host == SV_TORN) say("SAVED SONGS DAMAGED");
     if (sv_host != SV_OURS || r32_(sv_im) != STR1) { if (sv_host != SV_OTHER) memset(sv_im, 0, SAVE_N); lines(); return 0; }
-    lines(); int n; const u8 *d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2;
+    lines(); int n; const u8 *d = kept_(2, &n); if (d) midi_get(d, n); d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2;
     if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = 0; return 1;
 }
 EXPORT(save_due) int save_due(void) { return sv_due && !run && sv_quiet >= 1.5f; }      /* the image is to be written now: the FM-1's sound stops for it */
@@ -103,10 +103,11 @@ EXPORT(save_done) void save_done(int ok) { sv_due = 0; if (ok) sv_host = SV_OURS
 static int save_as(int i, int clear)
 {
     if (sv_host == SV_NONE) { say("CAN'T SAVE HERE"); return 0; }
-    if (i < 0) { if (g.slot) i = g.slot - 1; else { for (i = 0; i < SLOTS && filled(i); i++) {} if (i == SLOTS) { say("ALL 8 ARE USED"); return 0; } } }
-    if (sv_host == SV_OTHER) { if (sv_ask <= 0.f) { sv_ask = 15.f; sv_to = i; return 2; } i = sv_to; memset(sv_im, 0, SAVE_N); }
-    sv_ask = 0.f; if (!image(i, clear ? 0 : &g)) { say("NO ROOM: CLEAR ONE"); return 0; }
-    sv_host = SV_OURS; sv_to = clear ? -1 : i; if (!clear) { g.slot = (u8)(i + 1); dirty = 0; } sv_due = 1; if (run) sv_quiet = 0.f; say(run ? "SAVES ON STOP" : clear ? "CLEARED" : "SAVING"); return 1;
+    int bare = i < 0 && !g.slot && !clear; for (int q = 0; q < SECS && bare; q++) for (int p = 0; p < PARTS; p++) if (g.s[q].used && g.s[q].p[p].ph.n) bare = 0;      /* nothing played: only the FM-1's settings */
+    if (i < 0 && !bare) { if (g.slot) i = g.slot - 1; else { for (i = 0; i < SLOTS && filled(i); i++) {} if (i == SLOTS) { say("ALL 8 ARE USED"); return 0; } } }
+    if (sv_host == SV_OTHER) { if (sv_ask <= 0.f) { sv_ask = 15.f; sv_to = i; return 2; } i = sv_to; bare = i < 0; memset(sv_im, 0, SAVE_N); }
+    sv_ask = 0.f; if (!image(i, clear || bare ? 0 : &g)) { say("NO ROOM: CLEAR ONE"); return 0; }
+    sv_host = SV_OURS; sv_to = clear || bare ? -1 : i; if (bare) dirty = 0; else if (!clear) { g.slot = (u8)(i + 1); dirty = 0; } sv_due = 1; if (run) sv_quiet = 0.f; say(run ? "SAVES ON STOP" : clear ? "CLEARED" : "SAVING"); return 1;
 }
 EXPORT(song_save) int song_save(int i) { return save_as(i, 0); }
 EXPORT(song_clear) int song_clear(int i) { if (!filled(i)) return 0; if (g.slot == i + 1) { g.slot = 0; dirty = 1; } return save_as(i, 1); }

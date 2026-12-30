@@ -8,3 +8,4 @@ test: build/strofa.wasm
 	node tests/track.mjs
 	node tests/answer.mjs
 	node tests/songs.mjs
+	node tests/midi.mjs

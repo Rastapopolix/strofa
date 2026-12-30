@@ -2,7 +2,7 @@
 
 A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune, a bass line, chords or a beat; the other parts fit themselves to it.
 
-**State: a test build.** It has no MIDI yet. "Strofa" is Italian for a verse.
+**State: a test build.** "Strofa" is Italian for a verse.
 
 ## Try it
 
@@ -38,6 +38,10 @@ rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and 
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
 
+**MIDI** (`src/midi.c`, after Achuma's), all in the sound's interrupt: a clock in drives the steps, six pulses each, and is always followed; notes in sound at once and wait in a queue for the screen's loop
+to keep. Notes out go from `note()`, so whatever plays a part (the song, an answer, you) is sent. What came in by USB is not sent back there. `src/host.c` names the devices on a hub; it is the same file
+in Achuma, Carpincho, Insular and Ferric.
+
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
 ROOM are kept for each part.
 
@@ -59,7 +63,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: the part's MIDI; again: clock, USB | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 

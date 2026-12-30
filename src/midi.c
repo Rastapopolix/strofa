@@ -1,0 +1,80 @@
+/* MIDI, all of it in the sound's own time. Part of strofa.c's unit. The host gives ST_SEND(status, a, b), and calls clock_in, start_in, stop_in and midi_in from the
+ * sound's interrupt. After Achuma's.
+ *   In:  a clock is always followed, with Start, Continue and Stop. Notes play the part you are on, or the part whose channel they come on, and are kept as the keys' are.
+ *   Out: what a part plays, the song's, the answers' and yours, on its own channel, if PLAYS says so; the clock with Start and Stop, if CLOCK says so and none is followed. */
+enum { O_FM1, O_BOTH, O_MIDI, OUTS, KIN_OFF = 0, KIN_HERE, KIN_CHAN, KINS, OUT_N = 40, CLK_N = 24, IN_N = 64, SRC_KEYS = -1, SRC_USB = 0, SRC_TRS = 9 };      /* a source from 1 to 4: a device on the hub */
+static struct { u8 out[PARTS], chan[PARTS], dev[PARTS], clk, kin, kch; } mi_ = {{0, 0, 0, 0, 0}, {9, 0, 1, 2, 3}, {0, 0, 0, 0, 0}, 0, KIN_HERE, 0};      /* the settings: they are the FM-1's, not a song's. kch: the channel heard, 0 all */
+static u8 as_out[PARTS], as_ch[PARTS], as_dev[PARTS], to_; static int src_ = SRC_KEYS, usb_host;      /* as the sound has them; to_: the ports what goes out now is for, a bit each, 0 all */
+static struct { u8 on, p, ch, n, dev, live, key; int left; } mo_n[OUT_N];                 /* the notes out and not yet let go; key: which key of yours it was */
+static int was_run, again_; static float pulse_left;
+static u32 ct_[CLK_N]; static int cn_, pulse_, due_; static volatile int ext_; static float hold_;      /* a clock in: its pulses' times, how many, the place in the 16th; ext_: samples until it counts as gone; hold_: swing */
+static struct { float t; u8 n, vel, p; } mi_q[IN_N]; static volatile u32 mi_w, mi_r; static volatile int mi_went;      /* what was played by MIDI, for the screen's loop to keep */
+static u32 seen_in;
+
+static void send_(int dev, int st, int a, int b) { to_ = (u8)(dev ? 1 << (dev - 1) : 0); ST_SEND(st, a, b); to_ = 0; }
+static void let_(int i) { mo_n[i].on = 0; send_(mo_n[i].dev, 0x80 | mo_n[i].ch, mo_n[i].n, 0); }
+static void let_part(int p) { for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && (p < 0 || mo_n[i].p == p)) let_(i); }
+static int thru(int p) { return src_ == SRC_KEYS || src_ == SRC_TRS || (usb_host && src_ > 0 && as_dev[p] && as_dev[p] != src_); }      /* what came by USB does not go back where it came from */
+/* A note of a part's, on its way to be heard: sent, if the part plays by MIDI. 1: and not to sound here */
+static int out_note(int p, int n, int vel, float secs, int live)
+{
+    if (as_out[p] == O_FM1) return 0; if (live && !thru(p)) return as_out[p] == O_MIDI; const int ch = as_ch[p], dev = as_dev[p]; int at = 0, k = p == DRUMS && live ? as_drum(n) : n;
+    for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].ch == ch && mo_n[i].n == k && mo_n[i].dev == dev) let_(i);                 /* the same note again: let go first */
+    if (p == BASS || p == LEAD) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].p == p && !mo_n[i].live && !live) let_(i);      /* one line */
+    for (int i = 0; i < OUT_N; i++) { if (!mo_n[i].on) { at = i; break; } if (!mo_n[i].live && (mo_n[at].live || mo_n[i].left < mo_n[at].left)) at = i; }
+    if (mo_n[at].on) let_(at);
+    mo_n[at].on = 1; mo_n[at].p = (u8)p; mo_n[at].ch = (u8)ch; mo_n[at].n = (u8)k; mo_n[at].dev = (u8)dev; mo_n[at].live = (u8)(live && p != DRUMS); mo_n[at].key = (u8)n; mo_n[at].left = lim(secs < 0.f ? 0 : (int)(secs * rate), (int)(rate * .04f), 1 << 28);
+    send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
+}
+static void out_up(int n) { for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }
+static void midi_block(int n)                                /* at the start of each block: what has been turned, what has rung out, start and stop */
+{
+    for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p]) { let_part(p); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
+    for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live && (mo_n[i].left -= n) <= 0) let_(i);
+    if (ext_ && (ext_ -= n) <= 0) { ext_ = 0; due_ = 0; left_ = 0.f; }
+    if (run != was_run || (again_ && run)) { if (mi_.clk && !ext_) { if (was_run) ST_SEND(0xFC, 0, 0); if (run) ST_SEND(0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = run; pulse_left = 0.f; }
+    again_ = 0;
+}
+static void pulses_out(int m) { if (!run || !mi_.clk || ext_) return; while (pulse_left <= 0.f) { ST_SEND(0xF8, 0, 0); pulse_left += spb * (1.f / 6.f); } pulse_left -= (float)m; }      /* even, whatever the swing */
+/* a clock's pulse, at a time in a count of `per` a second (it may wrap). The tempo is measured over a beat, and let be while it hardly moves: the echo's time follows it */
+EXPORT(clock_in) void clock_in(u32 t, float per)
+{
+    if (cn_ && (float)(t - ct_[(cn_ - 1) % CLK_N]) > per * .3f) { cn_ = 0; if (!run) pulse_ = 0; }
+    ct_[cn_ % CLK_N] = t; cn_++; if (cn_ >= 1 << 20) cn_ -= CLK_N * 1000;
+    if (cn_ > 6) { int k = cn_ < CLK_N ? cn_ - 1 : CLK_N - 1; float s = (float)(t - ct_[(cn_ - 1 - k) % CLK_N]) * 6.f * rate / (per * (float)k), d = s - spb; if (s > rate * .04f && s < rate * .55f && (d > spb * .004f || d < spb * -.004f)) spb = s; }
+    ext_ = (int)(rate * .5f); if (run && pulse_ == 0) { due_ = 1; hold_ = steps_ & 1 ? spb * (float)g.swing * .01f : 0.f; } pulse_ = pulse_ == 5 ? 0 : pulse_ + 1;
+}
+static void start_(int whole, int from);
+EXPORT(start_in) void start_in(int again) { ext_ = (int)(rate * .5f); pulse_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
+EXPORT(stop_in) void stop_in(void) { if (run) { for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
+static int gm_(int n)                                        /* a drum as a drum machine sends it, as the key that plays it here */
+{
+    static const u8 K[25] = {60, 60, 61, 62, 63, 62, 67, 64, 67, 64, 67, 65, 67, 67, 70, 67, 70, 70, 70, 63, 64, 70, 64, 70, 64};      /* from 35 */
+    return n >= 35 && n < 60 ? K[n - 35] : n;
+}
+/* any message but a clock's: a note plays a part at once, and waits in mi_q to be kept with the time it was played */
+EXPORT(midi_in) void midi_in(int st, int a, int b, int src)
+{
+    const int ch = st & 15, on = (st & 0xF0) == 0x90 && b, off = (st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !b); int p = g.part; seen_in = (u32)st | (u32)a << 8 | (u32)b << 16;
+    if ((st & 0xF0) == 0xB0 && (a == 120 || a == 123)) { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2) v[i].left = 0.f; return; }
+    if ((!on && !off) || mi_.kin == KIN_OFF || a > 127) return;
+    if (mi_.kin == KIN_CHAN) { for (p = 0; p < PARTS && mi_.chan[p] != ch; p++) {} if (p == PARTS) return; } else if (mi_.kch && ch != mi_.kch - 1) return;
+    const int n = p == DRUMS ? gm_(a) : a; src_ = src;
+    if (on) note(p, n, b, -1.f, 2); else { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2 && v[i].left < 0.f && v[i].n == n) v[i].left = 0.f; out_up(n); }
+    src_ = SRC_KEYS; if (mi_w - mi_r < IN_N) { const u32 i = mi_w % IN_N; mi_q[i].t = now_(); mi_q[i].n = (u8)n; mi_q[i].vel = (u8)(on ? b : 0); mi_q[i].p = (u8)p; ST_FENCE(); mi_w++; }
+}
+static void taken(int n, int vel, float t); static void let_go(int n, float t);
+static void midi_keep(void)                                  /* the screen's loop: what came in is kept as if from the keys */
+{
+    if (mi_went) { mi_went = 0; hush(); }
+    while (mi_r != mi_w) { const u32 i = mi_r % IN_N; const int p = mi_q[i].p; if (p != g.part && mi_q[i].vel) g.part = (u8)p, caps = 0; if (mi_q[i].vel) taken(mi_q[i].n, mi_q[i].vel, mi_q[i].t); else let_go(mi_q[i].n, mi_q[i].t); ST_FENCE(); mi_r++; }
+}
+enum { MIDI_KEPT = 3 * PARTS + 3 + HOST_PORTS };             /* the settings as the image has them (save.c, part 2) */
+static u8 *midi_set(int i) { return i < PARTS ? &mi_.out[i] : i < 2 * PARTS ? &mi_.chan[i - PARTS] : i < 3 * PARTS ? &mi_.dev[i - 2 * PARTS] : i == 3 * PARTS ? &mi_.clk : i == 3 * PARTS + 1 ? &mi_.kin : i == 3 * PARTS + 2 ? &mi_.kch : &pt_.id[i - 3 * PARTS - 3]; }
+static void midi_get(const u8 *d, int n) { if (n < MIDI_KEPT) return; for (int i = 0; i < MIDI_KEPT; i++) *midi_set(i) = (u8)(i < PARTS ? lim(d[i], 0, OUTS - 1) : i < 2 * PARTS ? d[i] & 15 : i < 3 * PARTS ? lim(d[i], 0, HOST_PORTS) : i == 3 * PARTS ? d[i] & 1 : i == 3 * PARTS + 1 ? lim(d[i], 0, KINS - 1) : i == 3 * PARTS + 2 ? lim(d[i], 0, 16) : d[i]); }
+EXPORT(host_asks) int host_asks(void) { return usb_host; }
+#ifndef STROFA_FM1
+static u32 mo_q[256]; static u32 mo_w, mo_r;                 /* the browser takes what goes out from here */
+static void web_send(int st, int a, int b) { if (mo_w - mo_r < 256) mo_q[mo_w++ % 256] = (u32)st | (u32)a << 8 | (u32)b << 16 | (u32)to_ << 24; }
+EXPORT(midi_take) u32 midi_take(void) { return mo_r == mo_w ? 0u : mo_q[mo_r++ % 256]; }
+#endif
