@@ -9,7 +9,7 @@
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
-static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
+static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t ST_POOL; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
 static char line_[SLOTS][20];
 static const u32 STR1 = 0x31525453u;
 static u32 crc_(const u8 *p, int n) { u32 c = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { c ^= i >= 4 && i < 8 ? 0u : p[i]; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1u ? 0xEDB88320u : 0u); } return ~c; }

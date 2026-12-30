@@ -115,7 +115,7 @@ static void written(int si, int p, int go, int w, ev_t *to, int *n)      /* the 
 }
 static void bars_of(int si, int p, int go)                   /* into bk, bn */
 {
-    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk[si][p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0;
+    static ev_t first[BAKED] ST_POOL, other_[BAKED] ST_POOL; ev_t *to = bk[si][p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0;
     written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn[si][p] = (u8)n0; leaning(si, p, to, n0); return; }
     int n = 0;
     for (int b = 0; b < bars; b++) {
