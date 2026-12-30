@@ -61,3 +61,4 @@ footer .by { display: flex; flex-wrap: wrap; gap: 24px; } footer .by img { width
 .scr { background: #000; border: 2px solid var(--dim); padding: 6px; }
 .c1 { color: #ffd020; } .c2 { color: #88c0ff; } .c3 { color: #c096ff; } .c4 { color: #60ff80; } .c5 { color: #ff58b0; }
 :root.day .c1 { color: #643c08; } :root.day .c2 { color: #1e328c; } :root.day .c3 { color: #642882; } :root.day .c4 { color: #105422; } :root.day .c5 { color: #8c102e; }
+@media (min-width: 900px) { .three .wide { grid-column: span 2; } }

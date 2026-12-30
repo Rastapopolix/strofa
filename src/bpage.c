@@ -73,7 +73,7 @@ static int chord_turn(int o)                                 /* AUTO, then each 
     const int b = chord_bar(); u8 *q = &g.b.ch[g.cur * BARS + b]; if (kept_any(g.cur, b)) return 0; int k = 0; const int at = *q & CH_YOURS ? (*q & 127) - 1 : -1; if (at >= 0) for (int i = 0; i < sc.roots; i++) if (sc.rt[i] == at) k = i + 1;
     k = lim(k + o, 0, sc.roots); *q = k ? (u8)(CH_YOURS | (sc.rt[k - 1] + 1)) : 0; bake(); return 1;
 }
-static const char *const HOW_N[HOWS] = {"WHOLE", "INTRO", "OUTRO", "BEATS", "GROOV", "RIDE", "BREAK", "BUILD", "DROP", "OUT"}, *const KIND_N[4] = {"PLAYED", "CONTRAST", "LIFT", "BREAKDOWN"};
+static const char *const HOW_N[HOWS] = {"WHOLE", "INTRO", "OUTRO", "BEATS", "GROOV", "RIDE", "BREAK", "BUILD", "DROP", "OUT", "LIVE"}, *const KIND_N[4] = {"PLAYED", "CONTRAST", "LIFT", "BREAKDOWN"};
 static void song_pictures(void)
 {
     const int si = g.cur, here = run ? at_ / 16 : -1;
@@ -86,7 +86,8 @@ static void song_pictures(void)
         text(16, y, i ? KIND_N[g.s[i].kind & 3] : "FIRST", me ? INK_W : INK_W | MID); for (int k = 0; k < g.s[i].bars; k++) rect(76 + k * 5, y + 1, 4, 5, run && sec_now() == i && k == here ? INK_W : me ? INK_W | MID : INK_W | FAINT);
     }
     if (page_ == PG_ORD) for (int i = 0; i < CHAIN; i++) {
-        const int x = 1 + i % 8 * 15, y = 57 + i / 8 * 25, me = i == lim(ord_, 0, g.nchain - 1), now = run && song_ && item == i; if (i >= g.nchain) { dot(x + 6, y + 10, INK_W | FAINT); continue; }
-        static const u8 HI[HOWS] = {7, 3, 3, 3, 5, 6, 3, 5, 8, 3}; const char s[2] = {(char)('A' + g.chain[i]), 0}; rect(x, y, 13, 21, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 11, 19, 0); text(x + 4, y + 3, s, now ? 0 : INK_W); const int h = HI[g.how[i]]; rect(x + 3, y + 20 - h, 7, h, now ? 0 : INK_W | MID);
+        const int small = g.nchain > 16, x = 1 + i % 8 * 15, y = small ? 54 + i / 8 * 13 : 57 + i / 8 * 25, H = small ? 12 : 21, me = i == lim(ord_, 0, g.nchain - 1), now = run && song_ && item == i; if (i >= g.nchain) { if (small || i < 16) dot(x + 6, y + H / 2, INK_W | FAINT); continue; }
+        static const u8 HI[HOWS] = {7, 3, 3, 3, 5, 6, 3, 5, 8, 3, 0}; const char s[2] = {(char)('A' + g.chain[i]), 0}; rect(x, y, 13, H, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 11, H - 2, 0); text(x + 4, y + (small ? 2 : 3), s, now ? 0 : INK_W); if (small) continue;
+        if (g.how[i] == I_LIVE) { for (int p = 0; p < PARTS; p++) if (g.play[i] >> p & 1) rect(x + 2 + p * 2, y + 14, 1, 5, now ? 0 : p + 1); continue; } const int h = HI[g.how[i]]; rect(x + 3, y + 20 - h, 7, h, now ? 0 : INK_W | MID);      /* a performance's: a line a part heard in it */
     }
 }

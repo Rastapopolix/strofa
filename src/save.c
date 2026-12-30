@@ -5,7 +5,7 @@
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it.
- *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. 4, a length, then the bars one by one (bars.c): how many blocks; each its count | 128 if any note is off the grid, its notes in 24 bits (at, len - 1, n, vel's six, played), then the timings, four bits each; then a cell with something of its own: its number, 1 way | 2 bend | 4 block and flag, and those; 255; the chords that stay: where, which; 255. Older builds stop at the 255
+ *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. 4, a length, then the bars one by one (bars.c): how many blocks; each its count | 128 if any note is off the grid, its notes in 24 bits (at, len - 1, n, vel's six, played), then the timings, four bits each; then a cell with something of its own: its number, 1 way | 2 bend | 4 block and flag, and those; 255; the chords that stay: where, which; 255. 5, a length, then who is heard and which bars, two bytes for each of the chain's blocks kept from a performance (perform.c). Older builds stop at the 255
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
@@ -66,6 +66,7 @@ static void song_out(song_t *q)
     w_(255); if (q->live[0] | q->live[1] | q->live[2] | q->live[3]) { w_(1); w_(4); w_(0); for (int i = 0; i < 4; i++) w_(q->live[i]); }
     if (!perc_is0(q)) { w_(3); w_(PC_ALL); w_(0); for (int i = 0; i < PC_ALL - 1; i++) w_(q->perc[i / PC_SET][i % PC_SET]); w_(q->perc_miss); }
     bars_out(q);
+    { int k = 0; for (int i = 0; i < q->nchain; i++) k += q->how[i] == I_LIVE; if (k) { w_(5); w_(2 * k); w_(0); for (int i = 0; i < q->nchain; i++) if (q->how[i] == I_LIVE) { w_(q->play[i]); w_(q->span[i]); } } }
     int any = 0, all = 0, acc = 0, k_2 = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { any |= off_(&q->s[i].p[p].ph.e[k]); all++; }
     if (!any) return; const int by = (all + 1) / 2; w_(2); w_(by); w_(by >> 8);
     for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { const int x = off_(&q->s[i].p[p].ph.e[k]) & 15; if (k_2++ & 1) { w_(acc | x << 4); acc = 0; } else acc = x; }
@@ -93,6 +94,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
     while (whole && at + 3 <= n) {
         const int tag = R_; int l = R_; l |= R_ << 8; const int to = at + l; if (to > n) break;
         if (tag == 1 && l >= 4) for (int i = 0; i < 4; i++) q->live[i] = d[at + i];
+        if (tag == 5) { int j = 0; for (int i = 0; i < q->nchain; i++) if (q->how[i] == I_LIVE && j + 1 < l) { q->play[i] = d[at + j++]; q->span[i] = d[at + j++]; } }
         if (tag == 4) bars_in(d + at, l, &q->b);
         if (tag == 3 && l >= PC_ALL) { for (int i = 0; i < PC_ALL - 1; i++) q->perc[i / PC_SET][i % PC_SET] = d[at + i]; q->perc_miss = d[at + PC_ALL - 1]; }
         if (tag == 2) { int j = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++, j++) if (j / 2 < l) { const int x = d[at + j / 2] >> (j & 1) * 4 & 15; off_to(&q->s[i].p[p].ph.e[k], x > 7 ? x - 16 : x); } }
@@ -113,7 +115,7 @@ static void lines(void)                                      /* what the list sa
     sv_full = r32_(sv_im) == STR1 ? (end * 100 + SAVE_N / 2) / SAVE_N : 0;
     for (int i = 0; i < SLOTS; i++) {
         int n, k = 0, secs = 0; const u8 *d = kept_(16 + i, &n); char *o = line_[i]; o[0] = 0; if (!d) continue; if (!song_in(d, n, &sv_t)) { copy(o, "DAMAGED", 20); continue; }
-        for (int c = 0; c < sv_t.nchain; c++) secs += sv_t.s[sv_t.chain[c]].bars; secs = secs * 240 / sv_t.bpm; static const char *const K[12] = {"C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"};
+        for (int c = 0; c < sv_t.nchain; c++) secs += sv_t.how[c] == I_LIVE ? (sv_t.span[c] >> 3 & 7) + 1 : sv_t.s[sv_t.chain[c]].bars; secs = secs * 240 / sv_t.bpm; static const char *const K[12] = {"C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"};
         copy(o, K[sv_t.key], 4); while (o[k]) k++; if (sv_t.scale < SCALES && minor_(&SCALE_[sv_t.scale])) o[k++] = 'm'; while (k < 4) o[k++] = ' '; num(o + k, sv_t.bpm); while (o[k]) k++; while (k < 9) o[k++] = ' '; num(o + k, secs / 60); while (o[k]) k++; o[k++] = ':'; o[k++] = (char)('0' + secs % 60 / 10); o[k++] = (char)('0' + secs % 10); o[k] = 0;
     }
 }
@@ -135,7 +137,7 @@ static int image_is(void)                                    /* what the image i
 }
 static int song_open(int i)                                  /* what was there before is a step of undo. An empty place: a new song */
 {
-    int n; const u8 *d = kept_(16 + i, &n); if (run) go(0, 0, 0); if (!d) { fresh(); g.slot = (u8)(i + 1); return 0; }
+    int n; const u8 *d = kept_(16 + i, &n); if (run) go(0, 0, 0); pf_reset(); pf_rec = 0; if (!d) { fresh(); g.slot = (u8)(i + 1); return 0; }
     if (!song_in(d, n, &sv_t)) return -1;
     mark(); ST_LOCK(); g = sv_t; g.slot = (u8)(i + 1); item = 0; ST_FREE(); caps = 0; hush(); tempo_(); bake(); dirty = 0; return 1;
 }

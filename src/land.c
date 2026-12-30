@@ -13,7 +13,7 @@ static void land_page(float dt)
 {
     static const u8 STAR[12][2] = {{9, 18}, {24, 33}, {39, 15}, {52, 26}, {70, 14}, {88, 31}, {103, 17}, {113, 40}, {5, 47}, {110, 60}, {97, 45}, {16, 62}}; static const i8 SIDE[PARTS] = {0, -1, 1, -1, 1};
     const int si = sec_now(), len = g.s[si].bars * 16, soil = 96, go_ = started(si) || g.s[si].p[DRUMS].ph.n; int all = 0, been = 0; sway_t += dt;
-    for (int i = 0; i < g.nchain; i++) { if (song_ && i < item) been += g.s[g.chain[i]].bars * 16; all += g.s[g.chain[i]].bars * 16; } const float at = !run ? .72f : song_ ? (float)(been + at_) / (float)(all ? all : 1) : (float)at_ / (float)len;
+    for (int i = 0; i < g.nchain; i++) { if (song_ && i < item) been += item_len(i) * 16; all += item_len(i) * 16; } const float at = !run ? .72f : song_ ? (float)(been + at_ - (song_ ? item_at(item) : 0)) / (float)(all ? all : 1) : (float)at_ / (float)len;
     if (!day_) for (int i = 0; i < 12; i++) if (run || i & 1) dot(STAR[i][0], STAR[i][1], INK_W | (i % 3 ? FAINT : MID));
     { const int x = 8 + (int)(at * 104.f), y = 40 - (int)(22.f * turn1_(at * .5f)); disc_(x, y, day_ ? 6 : 7, INK_W, day_ ? 0 : 4); for (int j = 0; j < 4; j++) for (int k = -3 + j / 2; k <= 3 - j / 2; k += 2) dot(x + k + (run ? (int)(sway_t * 2.f + (float)j) % 3 - 1 : 0), soil + 3 + j * 3, INK_W | FAINT); }
     const float want = go_ ? g.s[si].bars == 2 ? 38.f : g.s[si].bars == 4 ? 54.f : 72.f : 9.f; const float k_ = dt * 3.f > 1.f ? 1.f : dt * 3.f; grown_[PARTS] += (want - grown_[PARTS]) * k_; const int tall = (int)(grown_[PARTS] + .5f);

@@ -37,12 +37,13 @@ static float wave_(int w, float x, u32 k)                    /* -1 to 1, at x (0
 }
 static void lfo_start(void) { for (int p = 0; p < PARTS; p++) for (int i = 0; i < 2; i++) { lph[p][i] = 0.f; lturn[p][i] = (u32)(p * 64 + i * 7); } }      /* PLAY: they begin together, the same way each time */
 static float wn_[PARTS]; static u32 wk_[PARTS];               /* DRIFT: where each part is on its way, and which way it is on */
+static i8 pf_k[4];                                           /* (perform.c) */
 static ST_HOT void turn_(int m)
 {
-    const float dr_ = (float)g.live[L_DRIFT] * .01f;
+    const float dr_ = (float)g.live[L_DRIFT] * .01f, sp_ = (float)pf_k[2] * .01f, di_ = (float)pf_k[3] * .003f; static const float SP[PARTS] = {.45f, .2f, 1.f, 1.f, 1.f};      /* PERFORM's ROOM and DIRT */
     for (int p = 0; p < PARTS; p++) {
-        const i8 *y = g.syn[p]; now_t *o = &nw[p]; float dr = (float)y[SY_DRIVE] * .01f; o->type = (u8)y[SY_TYPE]; o->cut = (float)y[SY_CUT] * 1.2f; o->q = (float)y[SY_RES] * .01f; o->filt = (u8)(y[SY_TYPE] || y[SY_CUT] || y[SY_RES] || y[SY_ENV]);
-        o->semi = o->tone = 0.f; o->pit = o->lev = 1.f; o->pan = (float)y[SY_PAN] * .01f; o->echo = (float)y[SY_ECHO] * .02f; o->verb = (float)y[SY_VERB] * .02f;
+        const i8 *y = g.syn[p]; now_t *o = &nw[p]; float dr = (float)y[SY_DRIVE] * .01f + di_; o->type = (u8)y[SY_TYPE]; o->cut = (float)y[SY_CUT] * 1.2f; o->q = (float)y[SY_RES] * .01f; o->filt = (u8)(y[SY_TYPE] || y[SY_CUT] || y[SY_RES] || y[SY_ENV]);
+        o->semi = o->tone = 0.f; o->pit = o->lev = 1.f; o->pan = (float)y[SY_PAN] * .01f; o->echo = (float)y[SY_ECHO] * .02f + sp_ * SP[p] * .6f; o->verb = (float)y[SY_VERB] * .02f + sp_ * SP[p] * .8f;
         for (int i = 0; i < 2; i++) {
             const i8 *l = y + SY_TO + 4 * i; if (!l[0]) continue;
             const int r = l[1] + 3; float x = lph[p][i] + (float)m / (r < RATE_HZ ? RATE_[r] * spb : rate / RATE_[r]); while (x >= 1.f) { x -= 1.f; lturn[p][i]++; } lph[p][i] = x;
