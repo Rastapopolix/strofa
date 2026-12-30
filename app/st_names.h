@@ -574,6 +574,33 @@
 #pragma push_macro("HELD")
 #undef HELD
 #define HELD st_HELD
+#pragma push_macro("HK_BAR")
+#undef HK_BAR
+#define HK_BAR st_HK_BAR
+#pragma push_macro("HK_N")
+#undef HK_N
+#define HK_N st_HK_N
+#pragma push_macro("HK_OFF")
+#undef HK_OFF
+#define HK_OFF st_HK_OFF
+#pragma push_macro("HK_ROUND")
+#undef HK_ROUND
+#define HK_ROUND st_HK_ROUND
+#pragma push_macro("HL_BY")
+#undef HL_BY
+#define HL_BY st_HL_BY
+#pragma push_macro("HL_HOLD")
+#undef HL_HOLD
+#define HL_HOLD st_HL_HOLD
+#pragma push_macro("HL_PULL")
+#undef HL_PULL
+#define HL_PULL st_HL_PULL
+#pragma push_macro("HL_WHEN")
+#undef HL_WHEN
+#define HL_WHEN st_HL_WHEN
+#pragma push_macro("HOLDS")
+#undef HOLDS
+#define HOLDS st_HOLDS
 #pragma push_macro("HOST_COLS")
 #undef HOST_COLS
 #define HOST_COLS st_HOST_COLS
@@ -852,6 +879,9 @@
 #pragma push_macro("L_TOUCH")
 #undef L_TOUCH
 #define L_TOUCH st_L_TOUCH
+#pragma push_macro("MAJ")
+#undef MAJ
+#define MAJ st_MAJ
 #pragma push_macro("MARK")
 #undef MARK
 #define MARK st_MARK
@@ -873,6 +903,9 @@
 #pragma push_macro("MIDI_KEPT")
 #undef MIDI_KEPT
 #define MIDI_KEPT st_MIDI_KEPT
+#pragma push_macro("MIN")
+#undef MIN
+#define MIN st_MIN
 #pragma push_macro("MINE")
 #undef MINE
 #define MINE st_MINE
@@ -1021,6 +1054,9 @@
 #pragma push_macro("PG_FILT")
 #undef PG_FILT
 #define PG_FILT st_PG_FILT
+#pragma push_macro("PG_HEAR")
+#undef PG_HEAR
+#define PG_HEAR st_PG_HEAR
 #pragma push_macro("PG_KEY")
 #undef PG_KEY
 #define PG_KEY st_PG_KEY
@@ -1555,9 +1591,15 @@
 #pragma push_macro("V_HAS")
 #undef V_HAS
 #define V_HAS st_V_HAS
+#pragma push_macro("V_HEAR")
+#undef V_HEAR
+#define V_HEAR st_V_HEAR
 #pragma push_macro("V_HELD")
 #undef V_HELD
 #define V_HELD st_V_HELD
+#pragma push_macro("V_HK")
+#undef V_HK
+#define V_HK st_V_HK
 #pragma push_macro("V_HOW")
 #undef V_HOW
 #define V_HOW st_V_HOW
@@ -2716,6 +2758,9 @@
 #pragma push_macro("hand_to")
 #undef hand_to
 #define hand_to st_hand_to
+#pragma push_macro("hark")
+#undef hark
+#define hark st_hark
 #pragma push_macro("head_")
 #undef head_
 #define head_ st_head_
@@ -2749,6 +2794,42 @@
 #pragma push_macro("hits_in")
 #undef hits_in
 #define hits_in st_hits_in
+#pragma push_macro("hk")
+#undef hk
+#define hk st_hk
+#pragma push_macro("hk_at")
+#undef hk_at
+#define hk_at st_hk_at
+#pragma push_macro("hk_bar")
+#undef hk_bar
+#define hk_bar st_hk_bar
+#pragma push_macro("hk_by")
+#undef hk_by
+#define hk_by st_hk_by
+#pragma push_macro("hk_chord")
+#undef hk_chord
+#define hk_chord st_hk_chord
+#pragma push_macro("hk_clear")
+#undef hk_clear
+#define hk_clear st_hk_clear
+#pragma push_macro("hk_done")
+#undef hk_done
+#define hk_done st_hk_done
+#pragma push_macro("hk_drop")
+#undef hk_drop
+#define hk_drop st_hk_drop
+#pragma push_macro("hk_here")
+#undef hk_here
+#define hk_here st_hk_here
+#pragma push_macro("hk_keep")
+#undef hk_keep
+#define hk_keep st_hk_keep
+#pragma push_macro("hk_new")
+#undef hk_new
+#define hk_new st_hk_new
+#pragma push_macro("hk_take")
+#undef hk_take
+#define hk_take st_hk_take
 #pragma push_macro("hold_")
 #undef hold_
 #define hold_ st_hold_
@@ -3913,6 +3994,9 @@
 #pragma push_macro("taken")
 #undef taken
 #define taken st_taken
+#pragma push_macro("taken_up")
+#undef taken_up
+#define taken_up st_taken_up
 #pragma push_macro("tame_")
 #undef tame_
 #define tame_ st_tame_

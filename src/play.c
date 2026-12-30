@@ -1,5 +1,5 @@
 /* Playing it: the clock, the chain, what is heard when; the keys, and keeping what they played; and every change to the song. Part of strofa.c's unit. */
-enum { UNDOS = 64, UNDO_N = 32768, CAPS = 256 };
+enum { UNDOS = 64, UNDO_N = 28672, CAPS = 256 };
 static u8 past[UNDO_N] ST_POOL; static u16 past_n[UNDOS]; static u8 past_slot[UNDOS]; static int undos;      /* the songs before, packed as they are saved, the oldest first; how long each is, and its place among the eight */
 static int packed_into(u8 *to, int room); static int song_in(const u8 *d, int n, song_t *q); static song_t sv_t ST_POOL;
 static int run, song_, item, at_, ended; static float left_, free_;
@@ -33,7 +33,7 @@ static void blank(int si, int kind)
 EXPORT(fresh) void fresh(void)
 {
     static const u8 LV[PARTS] = {80, 78, 70, 80, 60}; if (g.ver) mark(); memset(&g, 0, sizeof g); g.ver = 1; g.slot = 0; g.key = 0; g.scale = 1; g.part = LEAD; g.bpm = 96; g.an_vary = 40; g.an_times = 3; g.an_wait = 1; for (int p = 0; p < PARTS; p++) g.level[p] = LV[p];
-    { static const u8 LIVE[4] = {70, 40, 30, 20}; for (int i = 0; i < 4; i++) g.live[i] = LIVE[i]; } perc_new(&g); blank(0, K_OWN); g.nchain = 1; caps = 0; tempo_(); bake();
+    { static const u8 LIVE[4] = {70, 40, 30, 20}; for (int i = 0; i < 4; i++) g.live[i] = LIVE[i]; } perc_new(&g); { static const u8 HEAR[4] = {HK_OFF, 60, COUNTER, 1}; for (int i = 0; i < 4; i++) g.hear[i] = HEAR[i]; } blank(0, K_OWN); g.nchain = 1; caps = 0; tempo_(); bake();
 }
 EXPORT(init) void init(float sr)
 {
@@ -45,7 +45,7 @@ EXPORT(song) song_t *song(void) { return &g; }
 EXPORT(song_size) int song_size(void) { return (int)sizeof g; }
 static int song_ok(const song_t *q)                          /* every number of it in its range */
 {
-    int ok = q->live[0] <= 100 && q->live[1] <= 100 && q->live[2] <= 100 && q->live[3] <= 100 && q->an_on < 2 && q->an_by < PARTS && q->an_times < 10 && q->an_wait && q->an_wait < 5 && q->ver == 1 && q->slot <= 8 && q->an_vary <= 100 && q->key < 12 && q->scale < SCALES && q->tune < TUNES && knobs_ok(q) && perc_ok(q) && q->cur < SECS && q->part < PARTS && q->bpm >= 40 && q->bpm <= 220 && q->nchain >= 1 && q->nchain <= CHAIN && q->s[0].used && q->swing < 50 && (!q->loop || q->loop == 1 || q->loop == 2 || q->loop == 4);
+    int ok = q->live[0] <= 100 && q->live[1] <= 100 && q->live[2] <= 100 && q->live[3] <= 100 && q->an_on < 2 && q->an_by < PARTS && q->an_times < 10 && q->an_wait && q->an_wait < 5 && q->ver == 1 && q->slot <= 8 && q->an_vary <= 100 && q->key < 12 && q->scale < SCALES && q->tune < TUNES && knobs_ok(q) && perc_ok(q) && q->hear[0] <= HK_BAR && q->hear[1] <= 100 && q->hear[2] < PARTS && q->hear[3] < 5 && q->cur < SECS && q->part < PARTS && q->bpm >= 40 && q->bpm <= 220 && q->nchain >= 1 && q->nchain <= CHAIN && q->s[0].used && q->swing < 50 && (!q->loop || q->loop == 1 || q->loop == 2 || q->loop == 4);
     for (int i = 0; i < SECS && ok; i++) { const sec_t *s = &q->s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { const phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (f->n || !s->p[p].mine) && s->p[p].mine <= (p == DRUMS ? M_ALL : M_NOTES) && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
     for (int p = 0; p < PARTS && ok; p++) ok = q->sound[p] < sounds(p) && iabs(q->tone[p]) <= 50 && iabs(q->shape[p]) <= 50 && iabs(q->room[p]) <= 50 && q->level[p] <= 100;
     for (int i = 0; i < q->nchain && ok; i++) ok = q->chain[i] < SECS && q->s[q->chain[i]].used && q->how[i] < HOWS && q->span[i] < 64;
@@ -108,6 +108,7 @@ EXPORT(add_bar) int add_bar(int b)                           /* what you just pl
 #include "crow.c"
 #include "midi.c"
 #include "perform.c"
+#include "listen.c"
 /* ---- changes ---- */
 static int grow_(void) { sec_t *s = &g.s[g.cur]; if (s->bars >= 8) return 0; s->bars *= 2; bake(); return s->bars; }
 EXPORT(grow) int grow(void) { if (g.s[g.cur].bars >= 8) return 0; mark(); return grow_(); }
@@ -116,7 +117,7 @@ static int shrink_(void) { sec_t *s = &g.s[g.cur]; if (!shrinks()) return 0; s->
 EXPORT(shrink) int shrink(void) { if (!shrinks()) return 0; mark(); return shrink_(); }
 static int make(int kind) { for (int i = 1; i < SECS; i++) if (!g.s[i].used) { blank(i, kind); return i; } return 0; }
 EXPORT(next) int next(int kind) { int i = 1; while (i < SECS && g.s[i].used) i++; if (i == SECS) return 0; mark(); make(kind); if (g.nchain < CHAIN) { item_set(g.nchain, i, I_WHOLE, 0, 0); g.nchain++; } g.cur = (u8)i; bake(); if (!song_) begun = steps_ - (u32)(at_ % 16); return i; }
-EXPORT(drop) int drop(int i) { if (i < 1 || i >= SECS || !g.s[i].used) return 0; mark(); g.s[i].used = 0; bars_drop(i); int k = 0; for (int j = 0; j < g.nchain; j++) if (g.chain[j] != i) item_copy(k++, j); if (!k) { item_set(0, 0, 0, 0, 0); k = 1; } g.nchain = (u8)k; if (g.cur == i) g.cur = 0; bake(); return 1; }
+EXPORT(drop) int drop(int i) { if (i < 1 || i >= SECS || !g.s[i].used) return 0; mark(); g.s[i].used = 0; bars_drop(i); if (hk.si == i) hk_clear(); int k = 0; for (int j = 0; j < g.nchain; j++) if (g.chain[j] != i) item_copy(k++, j); if (!k) { item_set(0, 0, 0, 0, 0); k = 1; } g.nchain = (u8)k; if (g.cur == i) g.cur = 0; bake(); return 1; }
 EXPORT(other) void other(void) { part_t *p = &g.s[g.cur].p[g.part]; mark(); p->seed++; bake(); }      /* another suggestion; or, of your own phrase, another way to grow it */
 EXPORT(rechord) void rechord(void) { mark(); g.s[g.cur].cseed++; bake(); }
 EXPORT(shape) int shape(int k)                               /* the whole song at once. What isn't there yet is made; what is there stays */
@@ -136,7 +137,7 @@ EXPORT(shape) int shape(int k)                               /* the whole song a
 }
 EXPORT(link) int link(int si) { if (g.nchain == CHAIN || !g.s[si].used) return 0; mark(); item_set(g.nchain, si, I_WHOLE, 0, 0); g.nchain++; return 1; }
 EXPORT(unlink) int unlink_(int i) { if (g.nchain < 2 || i >= g.nchain) return 0; mark(); for (; i + 1 < g.nchain; i++) item_copy(i, i + 1); g.nchain--; if (item >= g.nchain) item = 0; return 1; }
-enum { V_KEY, V_SCALE, V_CUR, V_PART, V_BPM, V_SWING, V_SOUND, V_LEVEL, V_ON, V_MINE, V_STRAY, V_BANK, V_X, V_Y, V_DENS, V_BARS, V_KIND, V_USED, V_NCHAIN, V_CHAIN, V_HOW, V_CHORD, V_DIM, V_HAS, V_OWNKEY, V_ITEM, V_AT, V_RUN, V_SONG, V_SEC, V_LOOP, V_TONE, V_SHAPE, V_ROOM, V_ANS, V_ABY, V_AVARY, V_ATIMES, V_AWAIT, V_ASTATE, V_PLAYS, V_CHAN, V_TO, V_CLOCK, V_KEYS, V_KCH, V_USB, V_SYNC, V_CWCLK, V_CWIN, V_ZERO, V_GLIDE, V_TUNE, V_KNOB, V_LIVE, V_PERC, V_CSEED, V_WAY, V_BUSY, V_REACH, V_ENDS, V_LOCK, V_HELD, V_PF };      /* (from V_WAY: a is the bar, of this section's part) */
+enum { V_KEY, V_SCALE, V_CUR, V_PART, V_BPM, V_SWING, V_SOUND, V_LEVEL, V_ON, V_MINE, V_STRAY, V_BANK, V_X, V_Y, V_DENS, V_BARS, V_KIND, V_USED, V_NCHAIN, V_CHAIN, V_HOW, V_CHORD, V_DIM, V_HAS, V_OWNKEY, V_ITEM, V_AT, V_RUN, V_SONG, V_SEC, V_LOOP, V_TONE, V_SHAPE, V_ROOM, V_ANS, V_ABY, V_AVARY, V_ATIMES, V_AWAIT, V_ASTATE, V_PLAYS, V_CHAN, V_TO, V_CLOCK, V_KEYS, V_KCH, V_USB, V_SYNC, V_CWCLK, V_CWIN, V_ZERO, V_GLIDE, V_TUNE, V_KNOB, V_LIVE, V_PERC, V_CSEED, V_WAY, V_BUSY, V_REACH, V_ENDS, V_LOCK, V_HELD, V_PF, V_HEAR, V_HK };      /* (from V_WAY: a is the bar, of this section's part) */
 EXPORT(get) int get(int id, int a)
 {
     const sec_t *s = &g.s[g.cur]; const part_t *p = &s->p[g.part];
@@ -146,7 +147,7 @@ EXPORT(get) int get(int id, int a)
     case V_NCHAIN: return g.nchain; case V_CHAIN: return g.chain[a]; case V_HOW: return g.how[a]; case V_CHORD: return started(g.cur) ? chord[g.cur][a] : -1; case V_DIM: return dim(a); case V_OWNKEY: return g.own_key; case V_ITEM: return item; case V_AT: return at_; case V_RUN: return run; case V_SONG: return song_; case V_SEC: return sec_now(); case V_LOOP: return g.loop; case V_TONE: return g.tone[g.part]; case V_SHAPE: return g.shape[g.part]; case V_ROOM: return g.room[g.part];
     case V_PLAYS: return mi_.out[a]; case V_CHAN: return mi_.chan[a]; case V_TO: return mi_.dev[a]; case V_CLOCK: return mi_.clk; case V_KEYS: return mi_.kin; case V_KCH: return mi_.kch; case V_USB: return usb_host; case V_SYNC: return ext_ != 0; case V_CWCLK: return cw_clk; case V_CWIN: return cw_in[a & 1]; case V_ZERO: return cw_zero; case V_GLIDE: return cw_glide;
     case V_ANS: return g.an_on; case V_ABY: return g.an_by; case V_AVARY: return g.an_vary; case V_ATIMES: return g.an_times; case V_AWAIT: return g.an_wait; case V_ASTATE: return !g.an_on || !calln ? 0 : call_done ? 1 + ans_k : 1;      /* 0 nobody, 1 you, 2 on: which answer */
-    case V_CSEED: return s->cseed; case V_WAY: return g.b.way[cell_(g.cur, g.part, a & 7)]; case V_BUSY: return busy_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_REACH: return reach_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_ENDS: return ends_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_LOCK: return g.b.flag[cell_(g.cur, g.part, a & 7)]; case V_HELD: return g.b.used; case V_PF: return a >= 0 && a < 4 ? pf_k[a] : a == 4 ? pf_out : a == 5 ? pf_next : a == 6 ? pf_rec : a == 7 ? rbn : a >= 32 && a < 64 ? g.play[a - 32] : a >= 64 && a < 96 ? g.span[a - 64] : 0;
+    case V_CSEED: return s->cseed; case V_WAY: return g.b.way[cell_(g.cur, g.part, a & 7)]; case V_BUSY: return busy_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_REACH: return reach_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_ENDS: return ends_(g.b.bend[cell_(g.cur, g.part, a & 7)]); case V_LOCK: return g.b.flag[cell_(g.cur, g.part, a & 7)]; case V_HELD: return g.b.used; case V_HEAR: return a >= 0 && a < 4 ? g.hear[a] : 0; case V_HK: return a < 0 ? hk.on : a < BARS ? hk.n[a] : a < 2 * BARS ? hk.ch[a - BARS] : a == 16 ? hk.age : a == 17 ? hk_by(g.cur) : 0; case V_PF: return a >= 0 && a < 4 ? pf_k[a] : a == 4 ? pf_out : a == 5 ? pf_next : a == 6 ? pf_rec : a == 7 ? rbn : a >= 32 && a < 64 ? g.play[a - 32] : a >= 64 && a < 96 ? g.span[a - 64] : 0;
     default: return 0; }
 }
 EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page calls mark_() once, before a run of these) */
@@ -156,7 +157,7 @@ EXPORT(set) void set(int id, int a, int x)                   /* (undo: the page 
     case V_LIVE: if (a >= 0 && a < 4) g.live[a] = (u8)lim(x, 0, 100); return; case V_PERC: perc_set(a, x); return; case V_KEY: g.key = (u8)lim(x, 0, 11); g.own_key = 1; break; case V_SCALE: g.scale = (u8)lim(x, 0, SCALES - 1); g.own_key = 1; break; case V_TUNE: g.tune = (u8)lim(x, 0, TUNES - 1); tune_in(); return; case V_KNOB: if (a >= 0 && a < SYN + FXS && !none_(g.part, a)) *knob_at(&g, g.part, a) = (i8)lim(x, KNOB_[a].lo, KNOB_[a].hi); return; case V_OWNKEY: g.own_key = (u8)(x != 0); break;
     case V_CUR: if (x >= 0 && x < SECS && g.s[x].used) { g.cur = (u8)x; if (!song_) begun = steps_ - (u32)(at_ % 16); } return;
     case V_PART: g.part = (u8)lim(x, 0, PARTS - 1); caps = 0; return; case V_BPM: g.bpm = (u8)lim(x, 40, 220); tempo_(); return; case V_SWING: g.swing = (u8)lim(x, 0, 40); return; case V_SOUND: g.sound[g.part] = (u8)lim(x, 0, sounds(g.part) - 1); return; case V_LEVEL: g.level[g.part] = (u8)lim(x, 0, 100); return;
-    case V_CHAIN: if (a >= 0 && a < g.nchain && x >= 0 && x < SECS && g.s[x].used) g.chain[a] = (u8)x; return; case V_HOW: if (a >= 0 && a < g.nchain && x != I_LIVE) item_set(a, g.chain[a], lim(x, 0, I_OUT), 0, 0); return; case V_PF: if (a == PK_SWEEP) { pf_k[1] = (i8)lim(x, -50, 50); hand_to = (float)pf_k[1] * .88f; } else if (a >= 0 && a < 4) pf_k[a] = (i8)lim(x, a ? 0 : -50, a ? 100 : 50); return;
+    case V_CHAIN: if (a >= 0 && a < g.nchain && x >= 0 && x < SECS && g.s[x].used) g.chain[a] = (u8)x; return; case V_HOW: if (a >= 0 && a < g.nchain && x != I_LIVE) item_set(a, g.chain[a], lim(x, 0, I_OUT), 0, 0); return; case V_HEAR: { static const u8 TOP[4] = {HK_BAR, 100, COUNTER, 4}; if (a < 0 || a > 3) return; g.hear[a] = (u8)lim(x, 0, TOP[a]); if (hk.on) { if (!g.hear[HL_WHEN]) hk_drop(); else break; } return; } case V_PF: if (a == PK_SWEEP) { pf_k[1] = (i8)lim(x, -50, 50); hand_to = (float)pf_k[1] * .88f; } else if (a >= 0 && a < 4) pf_k[a] = (i8)lim(x, a ? 0 : -50, a ? 100 : 50); return;
     case V_TONE: g.tone[g.part] = (i8)lim(x, -50, 50); return; case V_SHAPE: g.shape[g.part] = (i8)lim(x, -50, 50); return; case V_ROOM: g.room[g.part] = (i8)lim(x, -50, 50); return;
     case V_PLAYS: if (a >= 0 && a < PARTS) { const int o = lim(x, 0, OUTS - 1); static const u8 M[PARTS] = {9, 0, 1, 2, 3}; if (uses_crow(o) != uses_crow(mi_.out[a]) || (uses_crow(o) && o != mi_.out[a])) mi_.chan[a] = (u8)(o == O_CROW ? a == DRUMS ? 0 : a == LEAD || a == PADS : uses_crow(o) ? 0 : M[a]); mi_.out[a] = (u8)o; } return; case V_CHAN: if (a >= 0 && a < PARTS) mi_.chan[a] = (u8)lim(x, 0, chan_top(a, mi_.out[a])); return; case V_TO: if (a >= 0 && a < PARTS) mi_.dev[a] = (u8)lim(x, 0, HOST_PORTS); return;
     case V_CLOCK: mi_.clk = (u8)(x != 0); return; case V_KEYS: mi_.kin = (u8)lim(x, 0, KINS - 1); return; case V_KCH: mi_.kch = (u8)lim(x, 0, 16); return; case V_USB: usb_host = x != 0; return; case V_CWCLK: cw_clk = (u8)lim(x, 0, 4); return; case V_CWIN: if (a >= 0 && a < 2) cw_in[a] = (u8)lim(x, 0, INS - 1); return; case V_ZERO: cw_zero = (u8)lim(x, 24, 84); return; case V_GLIDE: cw_glide = (u8)lim(x, 0, 100); return;
@@ -219,7 +220,7 @@ static void strike(int it, int si, int p, int i, int at, int lap, float in)
         if (how == N_REST && at % (p == DRUMS && nn == 36 ? 4 : 8)) return;      /* (never the strong beats) */
         if (how == N_REST) how = N_SAME;
         if (life && you_ > 0 && you_p != p) {                /* you are playing: room for you */
-            if (p == COUNTER && life >= 10 && you_p != DRUMS) return;
+            if (p == COUNTER && life >= 10 && you_p != DRUMS && !(hk_here(si) && hk_by(si) == p)) return;      /* (unless it is what takes you up) */
             if (p == BASS || p == LEAD) vel *= 1.f - (float)life * .0035f;
         }
     }
