@@ -10,3 +10,4 @@ test: build/strofa.wasm
 	node tests/songs.mjs
 	node tests/midi.mjs
 	node tests/gear.mjs
+	node tests/scales.mjs

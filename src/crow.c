@@ -41,7 +41,7 @@ static int line_out(const char *b, char *e)                              /* 0: n
     for (i = 0; i < n; i++) cq_[(cqw_ + i) & (CQ - 1)] = b[i];
     CROW_PUB(); cqw_ += n; for (i = 0; i < 19u && i + 1u < n; i++) mon_out[i] = b[i]; mon_out[i] = 0; return 1;
 }
-static int volts_(int nt, int zero) { int s = nt - zero; return (s * 1000 + (s < 0 ? -6 : 6)) / 12; }
+static int volts_(int nt, int zero) { int s = tun_[nt & 127] - zero * 1000; return (s + (s < 0 ? -6 : 6)) / 12; }
 /* output o fires a pulse, or an envelope of ms at v tenths of a volt; its action is sent when it changes */
 static char *fire_(char *d, int o, int env, int ms, int v)
 {

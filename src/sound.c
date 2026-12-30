@@ -4,6 +4,7 @@ enum { TAB = 1024, VOICES = 18, DRUMV = 8, BLOCK = ST_BLOCK };
 static float sine[TAB + 1], reed[TAB + 1], reed2[TAB + 1], bars_[TAB + 1], semi[140], rate = 44100.f, spb = 6615.f, out[BLOCK * 4];
 #define IN_LINE static inline __attribute__((always_inline))
 IN_LINE float sn(u32 p) { u32 i = p >> 22; float f = (float)((p >> 6) & 0xFFFF) * (1.f / 65536.f); return sine[i] + (sine[i + 1] - sine[i]) * f; }
+static float pitch_(int n) { const int t = tun_[n < 0 ? 0 : n > 127 ? 127 : n], i = lim((t + 500) / 1000, 0, 138); const float x = (float)(t - i * 1000) * 5.7762265e-5f; return semi[i] * (1.f + x + x * x * .5f); }      /* a key as the scale and TUNE have it */
 IN_LINE float tab(const float *w, u32 p) { u32 i = p >> 22; float f = (float)(int)((p >> 6) & 0xFFFF) * (1.f / 65536.f); return w[i] + (w[i + 1] - w[i]) * f; }
 IN_LINE float hz(float n) { if (n < 0.f) n = 0.f; if (n > 138.f) n = 138.f; int i = (int)n; return semi[i] + (semi[i + 1] - semi[i]) * (n - (float)i); }
 static u32 hs = 0x1234567u;
@@ -101,7 +102,7 @@ static voice_t *note(int part, int n, int vel, float secs, int live)      /* sec
     static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
     if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && !v[i].live == !live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
     if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
-    voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = hz((float)n); memset(o, 0, sizeof *o);
+    voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
     o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = n; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
     o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP) { o->a = a0; o->b = a0 * 3u; }
     if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len;

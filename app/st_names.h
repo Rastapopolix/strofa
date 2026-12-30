@@ -421,6 +421,9 @@
 #pragma push_macro("PG_SYNC")
 #undef PG_SYNC
 #define PG_SYNC st_PG_SYNC
+#pragma push_macro("PG_TUNE")
+#undef PG_TUNE
+#define PG_TUNE st_PG_TUNE
 #pragma push_macro("PHASE")
 #undef PHASE
 #define PHASE st_PHASE
@@ -435,15 +438,12 @@
 #pragma push_macro("SAW")
 #undef SAW
 #define SAW st_SAW
-#pragma push_macro("SC")
-#undef SC
-#define SC st_SC
 #pragma push_macro("SCALES")
 #undef SCALES
 #define SCALES st_SCALES
-#pragma push_macro("SCALE_N")
-#undef SCALE_N
-#define SCALE_N st_SCALE_N
+#pragma push_macro("SCALE_")
+#undef SCALE_
+#define SCALE_ st_SCALE_
 #pragma push_macro("SECS")
 #undef SECS
 #define SECS st_SECS
@@ -504,6 +504,57 @@
 #pragma push_macro("TAB")
 #undef TAB
 #define TAB st_TAB
+#pragma push_macro("TUNES")
+#undef TUNES
+#define TUNES st_TUNES
+#pragma push_macro("TUNE_")
+#undef TUNE_
+#define TUNE_ st_TUNE_
+#pragma push_macro("T_BP_ET")
+#undef T_BP_ET
+#define T_BP_ET st_T_BP_ET
+#pragma push_macro("T_BP_JI")
+#undef T_BP_JI
+#define T_BP_JI st_T_BP_JI
+#pragma push_macro("T_HARM16")
+#undef T_HARM16
+#define T_HARM16 st_T_HARM16
+#pragma push_macro("T_JI_12")
+#undef T_JI_12
+#define T_JI_12 st_T_JI_12
+#pragma push_macro("T_JI_7L")
+#undef T_JI_7L
+#define T_JI_7L st_T_JI_7L
+#pragma push_macro("T_KIRN3")
+#undef T_KIRN3
+#define T_KIRN3 st_T_KIRN3
+#pragma push_macro("T_MT_1_3")
+#undef T_MT_1_3
+#define T_MT_1_3 st_T_MT_1_3
+#pragma push_macro("T_MT_1_4")
+#undef T_MT_1_4
+#define T_MT_1_4 st_T_MT_1_4
+#pragma push_macro("T_MT_1_6")
+#undef T_MT_1_6
+#define T_MT_1_6 st_T_MT_1_6
+#pragma push_macro("T_PARTCH")
+#undef T_PARTCH
+#define T_PARTCH st_T_PARTCH
+#pragma push_macro("T_PYTH")
+#undef T_PYTH
+#define T_PYTH st_T_PYTH
+#pragma push_macro("T_SHRUTI")
+#undef T_SHRUTI
+#define T_SHRUTI st_T_SHRUTI
+#pragma push_macro("T_VALLOT")
+#undef T_VALLOT
+#define T_VALLOT st_T_VALLOT
+#pragma push_macro("T_WERCK3")
+#undef T_WERCK3
+#define T_WERCK3 st_T_WERCK3
+#pragma push_macro("T_YOUNG2")
+#undef T_YOUNG2
+#define T_YOUNG2 st_T_YOUNG2
 #pragma push_macro("UNDOS")
 #undef UNDOS
 #define UNDOS st_UNDOS
@@ -669,6 +720,9 @@
 #pragma push_macro("V_TONE")
 #undef V_TONE
 #define V_TONE st_V_TONE
+#pragma push_macro("V_TUNE")
+#undef V_TUNE
+#define V_TUNE st_V_TUNE
 #pragma push_macro("V_USB")
 #undef V_USB
 #define V_USB st_V_USB
@@ -864,6 +918,9 @@
 #pragma push_macro("copy")
 #undef copy
 #define copy st_copy
+#pragma push_macro("copy_")
+#undef copy_
+#define copy_ st_copy_
 #pragma push_macro("count")
 #undef count
 #define count st_count
@@ -1128,6 +1185,9 @@
 #pragma push_macro("g")
 #undef g
 #define g st_g
+#pragma push_macro("gap_")
+#undef gap_
+#define gap_ st_gap_
 #pragma push_macro("get")
 #undef get
 #define get st_get
@@ -1440,6 +1500,9 @@
 #pragma push_macro("midi_take")
 #undef midi_take
 #define midi_take st_midi_take
+#pragma push_macro("minor_")
+#undef minor_
+#define minor_ st_minor_
 #pragma push_macro("mix")
 #undef mix
 #define mix st_mix
@@ -1455,9 +1518,9 @@
 #pragma push_macro("mo_w")
 #undef mo_w
 #define mo_w st_mo_w
-#pragma push_macro("mod7")
-#undef mod7
-#define mod7 st_mod7
+#pragma push_macro("mod_")
+#undef mod_
+#define mod_ st_mod_
 #pragma push_macro("mon_in")
 #undef mon_in
 #define mon_in st_mon_in
@@ -1467,6 +1530,9 @@
 #pragma push_macro("moving")
 #undef moving
 #define moving st_moving
+#pragma push_macro("near_")
+#undef near_
+#define near_ st_near_
 #pragma push_macro("next")
 #undef next
 #define next st_next
@@ -1542,6 +1608,12 @@
 #pragma push_macro("pick")
 #undef pick
 #define pick st_pick
+#pragma push_macro("pitch_")
+#undef pitch_
+#define pitch_ st_pitch_
+#pragma push_macro("pitch_at")
+#undef pitch_at
+#define pitch_at st_pitch_at
 #pragma push_macro("pk")
 #undef pk
 #define pk st_pk
@@ -1677,6 +1749,24 @@
 #pragma push_macro("say_t")
 #undef say_t
 #define say_t st_say_t
+#pragma push_macro("sc")
+#undef sc
+#define sc st_sc
+#pragma push_macro("scale_in")
+#undef scale_in
+#define scale_in st_scale_in
+#pragma push_macro("scale_key")
+#undef scale_key
+#define scale_key st_scale_key
+#pragma push_macro("scale_t")
+#undef scale_t
+#define scale_t st_scale_t
+#pragma push_macro("scale_title")
+#undef scale_title
+#define scale_title st_scale_title
+#pragma push_macro("scales")
+#undef scales
+#define scales st_scales
 #pragma push_macro("scan_")
 #undef scan_
 #define scan_ st_scan_
@@ -1860,15 +1950,33 @@
 #pragma push_macro("tight")
 #undef tight
 #define tight st_tight
+#pragma push_macro("titled")
+#undef titled
+#define titled st_titled
 #pragma push_macro("to_")
 #undef to_
 #define to_ st_to_
 #pragma push_macro("to_chord")
 #undef to_chord
 #define to_chord st_to_chord
+#pragma push_macro("tone_")
+#undef tone_
+#define tone_ st_tone_
+#pragma push_macro("tun_")
+#undef tun_
+#define tun_ st_tun_
+#pragma push_macro("tune_in")
+#undef tune_in
+#define tune_in st_tune_in
 #pragma push_macro("tune_of")
 #undef tune_of
 #define tune_of st_tune_of
+#pragma push_macro("tune_t")
+#undef tune_t
+#define tune_t st_tune_t
+#pragma push_macro("tune_title")
+#undef tune_title
+#define tune_title st_tune_title
 #pragma push_macro("turn_into")
 #undef turn_into
 #define turn_into st_turn_into

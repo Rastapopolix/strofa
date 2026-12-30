@@ -25,7 +25,9 @@ breakdown), or play them. Chain them, or let a song shape do it.
 **How it decides** (`src/compose.c`)
 
 - *Key:* Krumhansl and Kessler's ratings, the last, first and lowest notes counting for more. Major or minor; the other scales by hand.
-- *Chords:* one a bar, the best run of seven over the whole section (Viterbi, two bars back so it doesn't swing between two). It weighs the notes in the bar, common
+- *Scale:* `src/scales.h`, made by `tools/scales.py` from Tessera's 77: 40 with steps of their own (SCALE), 37 ways to tune the keys (TUNE). `scale_in()` works out each step's chord: with seven
+  steps, thirds as ever; with 5, 6, 8 or 12, the scale's notes nearest a third and a fifth. `tune_in()` gives each key its pitch. Songs are saved with their numbers, so only add at the end.
+- *Chords:* one a bar, the best run of the scale's own over the whole section (Viterbi, two bars back so it doesn't swing between two). It weighs the notes in the bar, common
   moves, home at the start, a question half way, home at the end. B, C and D start away from home. Notes it made up count for .4 of played ones.
 - *Answer:* the head of the phrase kept, its tail moved along the scale, turned over or reversed; it doesn't end on the keynote. *Ending:* the tail walks home.
 - *Lift* is higher and busier, *contrast* is the second half first, turned over, with longer notes, *breakdown* is the notes on the half bars, held.
@@ -66,7 +68,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: tuning; the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 

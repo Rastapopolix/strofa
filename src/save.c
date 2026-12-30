@@ -6,7 +6,7 @@
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1, stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
-enum { SAVE_N = 3840, SLOTS = 8, SETS = 39 };                /* (a sector but its last 256 bytes: the update loader reads those) */
+enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
 static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
 static char line_[SLOTS][20];
@@ -20,7 +20,7 @@ static void end_(int at) { if (at <= SAVE_N) { sv_sc[at - 2] = (u8)(sv_n - at); 
 static u8 *song_set(song_t *q, int i)                        /* the settings, one by one, in the order they are kept */
 {
     u8 *const A[9] = {&q->ver, &q->key, &q->scale, &q->own_key, &q->cur, &q->part, &q->bpm, &q->swing, &q->loop}, *const B[5] = {q->sound, q->level, (u8 *)q->tone, (u8 *)q->shape, (u8 *)q->room}, *const C[5] = {&q->an_on, &q->an_by, &q->an_vary, &q->an_times, &q->an_wait};
-    return i < 9 ? A[i] : i < 34 ? B[(i - 9) / 5] + (i - 9) % 5 : C[i - 34];
+    return i == 39 ? &q->tune : i < 9 ? A[i] : i < 34 ? B[(i - 9) / 5] + (i - 9) % 5 : C[i - 34];
 }
 static void song_out(song_t *q)
 {
@@ -64,7 +64,7 @@ static void lines(void)                                      /* what the list sa
     for (int i = 0; i < SLOTS; i++) {
         int n, k = 0, secs = 0; const u8 *d = kept_(16 + i, &n); char *o = line_[i]; o[0] = 0; if (!d) continue; if (!song_in(d, n, &sv_t)) { copy(o, "DAMAGED", 20); continue; }
         for (int c = 0; c < sv_t.nchain; c++) secs += sv_t.s[sv_t.chain[c]].bars; secs = secs * 240 / sv_t.bpm; static const char *const K[12] = {"C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"};
-        copy(o, K[sv_t.key], 4); while (o[k]) k++; if (SC[sv_t.scale][2] == 3) o[k++] = 'm'; while (k < 4) o[k++] = ' '; num(o + k, sv_t.bpm); while (o[k]) k++; while (k < 9) o[k++] = ' '; num(o + k, secs / 60); while (o[k]) k++; o[k++] = ':'; o[k++] = (char)('0' + secs % 60 / 10); o[k++] = (char)('0' + secs % 10); o[k] = 0;
+        copy(o, K[sv_t.key], 4); while (o[k]) k++; if (sv_t.scale < SCALES && minor_(&SCALE_[sv_t.scale])) o[k++] = 'm'; while (k < 4) o[k++] = ' '; num(o + k, sv_t.bpm); while (o[k]) k++; while (k < 9) o[k++] = ' '; num(o + k, secs / 60); while (o[k]) k++; o[k++] = ':'; o[k++] = (char)('0' + secs % 60 / 10); o[k++] = (char)('0' + secs % 10); o[k] = 0;
     }
 }
 static int image(int slot, song_t *q)                        /* the image again, with q in this place (0: empty). 0: it doesn't fit, and nothing has changed */

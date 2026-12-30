@@ -10,13 +10,14 @@ static int wide(const char *s) { int n = 0; while (s[n]) n++; return n * 6 - 1; 
 static const char *pc_name(int n)
 {
     static const char *const S[12] = {"C","C#","D","D#","E","F","F#","G","G#","A","A#","B"}, *const F[12] = {"C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"};
-    static const u8 MAJ_OF[SCALES] = {0, 3, 10, 5, 8, 7}; int m = (g.key + MAJ_OF[g.scale]) % 12; return (m == 5 || m == 10 || m == 3 || m == 8 || m == 1 ? F : S)[n % 12];
+    int m = (g.key + SCALE_[g.scale].major) % 12; return (m == 5 || m == 10 || m == 3 || m == 8 || m == 1 ? F : S)[n % 12];
 }
 EXPORT(chord_name) const char *chord_name(int d)
 {
-    static char b[8]; int r = SC[g.scale][d], t = (SC[g.scale][(d + 2) % 7] - r + 12) % 12, k = 0; for (const char *s = pc_name(g.key + r); *s; s++) b[k++] = *s;
-    if (dim(d)) b[k++] = 'o'; else if (t == 3) b[k++] = 'm'; b[k] = 0; return b;
+    static char b[8]; d = lim(d, 0, sc.n - 1); const int t = gap_(d, sc.third[d]), f = gap_(d, sc.fifth[d]); int k = 0; for (const char *s = pc_name(g.key + sc.key[d]); *s; s++) b[k++] = *s;
+    if (f == 6) b[k++] = 'o'; else if (t == 3) b[k++] = 'm'; else if (t == 2 || t == 5) b[k++] = 's'; else if (t == 4 && f == 8) b[k++] = '+'; b[k] = 0; return b;
 }
+static void copy_(char *d, const char *s, int n) { int i = 0; for (; s[i] && i < n - 1; i++) d[i] = s[i]; d[i] = 0; }
 EXPORT(key_name) const char *key_name(void) { return pc_name(g.key); }
 EXPORT(draw) const u8 *draw(void)
 {
@@ -25,7 +26,7 @@ EXPORT(draw) const u8 *draw(void)
     int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | FAINT);
     if (run && song_ && g.how[item] >= I_BEATS && !get(V_ASTATE, 0)) { static const char *const HN[HOWS - I_BEATS] = {"BEATS", "GROOVE", "RIDE", "BREAK", "BUILD", "DROP", "OUT"}; text(38, 1, HN[g.how[item] - I_BEATS], g.how[item] == I_DROP ? 1 : INK_W); }
     const int as = get(V_ASTATE, 0); if (as) { char w[12] = "ANSWER 0"; w[7] = (char)('0' + (as - 1) % 10); if (as == 1) text(38, 1, "YOU", INK_W); else text(38, 1, w, answerer(call_p) + 1); }
-    if (started(si)) { static const char *const SN[SCALES] = {"MAJ","MIN","DOR","MIX","PHR","LYD"}; const char *k = pc_name(g.key); int x = SW - 18 - wide(k) - 5; x = text(x, 1, k, INK_W); text(SW - 17, 1, SN[g.scale], INK_W | FAINT); }
+    if (started(si)) { char sn[4]; copy_(sn, SCALE_[g.scale].name, 4); const char *k = pc_name(g.key); int x = SW - 18 - wide(k) - 5; x = text(x, 1, k, INK_W); text(SW - 17, 1, sn, INK_W | FAINT); }
     rect(0, 10, SW, 1, INK_W | FAINT);
     for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) text(x + 1, s->bars == 8 && i & 1 ? 19 : 12, chord_name(chord[si][i]), at >= 0 && at / 16 == i ? INK_W : INK_W | FAINT); for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
     for (int p = 0; p < PARTS; p++) {

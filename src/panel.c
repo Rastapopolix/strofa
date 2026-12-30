@@ -1,9 +1,9 @@
 /* The FM-1's panel: 14 buttons, 7 knobs, 27 keys, and what the screen shows of them. A first one, to try the idea with. Part of strofa.c's unit.
- * SELECT section, ALGORITHM part, PRESETS its sound; the four knobs by page: HOME (stray, level, keep, tempo), EDIT (the part's sound; the drums: their map, then their sound), GLO (key; again: the part's MIDI; again: clock and USB; crow; the faders. SELECT turns these), SAVE + ARP (ANSWER), SAVE + SEL (the songs).
+ * SELECT section, ALGORITHM part, PRESETS its sound; the four knobs by page: HOME (stray, level, keep, tempo), EDIT (the part's sound; the drums: their map, then their sound), GLO (key; again: the tuning; the part's MIDI; again: clock and USB; crow; the faders. SELECT turns these), SAVE + ARP (ANSWER), SAVE + SEL (the songs).
  * REC adds, SEQ grows, ARP another way, LFO other chords, ENV the part on or off, SEL mine or a suggestion, FX a new section, PLAY the section;
  * SAVE held: PLAY the song, OCT- undo, SEQ shorter, LFO how the chords go, ARP answers, REC keeps the answer. HOME held: the buttons, and how hard the FM-1 works. */
 enum { B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC, B_OCTD, B_OCTU, BUTTONS };
-enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PG_SOUND, PG_ANS, PG_SONGS, PG_MIDI, PG_SYNC, PG_CROW, PG_FADE, PAGES };
+enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PG_SOUND, PG_ANS, PG_SONGS, PG_MIDI, PG_SYNC, PG_CROW, PG_FADE, PG_TUNE, PAGES };
 enum { LOW_KEY = 53 };                                       /* the lowest key, an F */
 static int page_, save_, home_, help_, oct_, load_, load_top, used_; static float say_t, knob_t, home_t; static char say_[24], kn_[4][6], kv_[4][8]; static u8 led_[14 + 27], down_[27], knob_;
 static void copy(char *d, const char *s, int n) { int i = 0; for (; s[i] && i < n - 1; i++) d[i] = s[i]; d[i] = 0; }
@@ -12,12 +12,12 @@ static void num(char *d, int n) { char t[8]; int k = 0, m = n < 0 ? -n : n; do t
 #include "save.c"
 static const char *const PART_N[PARTS] = {"DRUMS", "BASS", "PADS", "LEAD", "COUNTER"};
 static const char *const BANK_N[GEN_AB_N] = {"ALL", "DUB", "REGGA", "TECHN", "HIPHP", "DNB", "HOUSE", "AMBNT", "BREAK", "ELCTR", "GARAG", "HALF", "DOWNT", "AFRO"};
-static const char *const SCALE_N[SCALES] = {"MAJOR", "MINOR", "DORIA", "MIXO", "PHRYG", "LYDIA"};
 static void knobs(void)                                      /* their names and values, on this page */
 {
     const sec_t *s = &g.s[g.cur]; const part_t *p = &s->p[g.part]; for (int i = 0; i < 4; i++) kn_[i][0] = kv_[i][0] = 0;
     if (page_ == PG_DRUM) { copy(kn_[0], "BANK", 6); copy(kn_[1], "X", 6); copy(kn_[2], "Y", 6); copy(kn_[3], "DENS", 6); copy(kv_[0], BANK_N[s->bank], 8); num(kv_[1], s->x); num(kv_[2], s->y); num(kv_[3], s->dens); }
-    else if (page_ == PG_KEY) { copy(kn_[0], "KEY", 6); copy(kn_[1], "SCALE", 6); copy(kn_[2], "FIND", 6); copy(kn_[3], "SWING", 6); copy(kv_[0], pc_name(g.key), 8); copy(kv_[1], SCALE_N[g.scale], 8); copy(kv_[2], g.own_key ? "NO" : "YES", 8); num(kv_[3], g.swing); }
+    else if (page_ == PG_KEY) { copy(kn_[0], "KEY", 6); copy(kn_[1], "SCALE", 6); copy(kn_[2], "FIND", 6); copy(kn_[3], "SWING", 6); copy(kv_[0], pc_name(g.key), 8); copy(kv_[1], SCALE_[g.scale].name, 8); copy(kv_[2], g.own_key ? "NO" : "YES", 8); num(kv_[3], g.swing); }
+    else if (page_ == PG_TUNE) { copy(kn_[0], "TUNE", 6); copy(kv_[0], TUNE_[g.tune].name, 8); }
     else if (page_ == PG_SOUND) { copy(kn_[0], "SOUND", 6); copy(kn_[1], "TONE", 6); copy(kn_[2], "SHAPE", 6); copy(kn_[3], "ROOM", 6); copy(kv_[0], SND[g.part][g.sound[g.part]].name, 6); num(kv_[1], g.tone[g.part]); num(kv_[2], g.shape[g.part]); num(kv_[3], g.room[g.part]); }
     else if (page_ == PG_ANS) { copy(kn_[0], "BY", 6); copy(kn_[1], "VARY", 6); copy(kn_[2], "TIMES", 6); copy(kn_[3], "WAIT", 6); copy(kv_[0], g.an_by ? PART_N[g.an_by] : "SAME", 6); num(kv_[1], g.an_vary); if (g.an_times > 8) copy(kv_[2], "LOOP", 8); else num(kv_[2], g.an_times); num(kv_[3], g.an_wait); }
     else if (page_ == PG_MIDI) { copy(kn_[0], "PLAYS", 6); copy(kn_[1], "CHAN", 6); copy(kn_[2], "TO", 6); copy(kn_[3], "KEYS", 6); static const char *const O[OUTS] = {"FM-1", "BOTH", "MIDI", "CROW", "JF", "W/"}, *const K[KINS] = {"OFF", "HERE", "CHANS"}; const int q = mi_.out[g.part]; copy(kv_[0], O[q], 8); copy(kv_[1], chan_name(g.part), 8); if (q == O_CROW) { copy(kn_[1], "OUTS", 6); copy(kn_[2], "GLIDE", 6); num(kv_[2], cw_glide); } else copy(kv_[2], q == O_BOTH || q == O_MIDI ? host_to4(mi_.dev[g.part]) : "-", 6); if (q > O_CROW) copy(kn_[1], "VOICE", 6); copy(kv_[3], K[mi_.kin], 8); }
@@ -26,6 +26,7 @@ static void knobs(void)                                      /* their names and 
     else { copy(kn_[0], "STRAY", 6); copy(kn_[1], "LEVEL", 6); copy(kn_[2], "KEEP", 6); copy(kn_[3], "TEMPO", 6); num(kv_[0], p->stray); num(kv_[1], g.level[g.part]); num(kv_[2], keep_); if (ext_) copy(kv_[3], "SYNC", 8); else num(kv_[3], g.bpm); }
 }
 static void turned(int k) { static int was = -1; int id = page_ * 8 + k + g.part * 64; if (knob_t <= 0.f || id != was) mark(); was = id; knob_ = (u8)k; knob_t = 1.6f; say_t = 0.f; }      /* a knob's turn is one step of UNDO */
+static void titled(const char *s) { say(s); for (int i = 0; say_[i]; i++) if (say_[i] >= 'a' && say_[i] <= 'z') say_[i] = (char)(say_[i] - 32); }
 static void sound_said(void) { say(SND[g.part][g.sound[g.part]].name); int k = 0; while (say_[k]) k++; copy(say_ + k, ", ", 3); copy(say_ + k + 2, engine_name(g.part, g.sound[g.part]), 9); }
 static const char *fd_name(int to)
 {
@@ -49,14 +50,14 @@ EXPORT(faders) int faders(float dt)                          /* each picture: wh
 }
 static void settle(int to)                                   /* one of GLO's pages, and its name */
 {
-    page_ = to; knob_t = 0.f; if (to == PG_MIDI) { say("MIDI: "); copy(say_ + 6, PART_N[g.part], 9); } else if (to == PG_KEY) say("KEY AND SWING"); else if (to == PG_SYNC) say(usb_host ? host_words() : "CLOCK AND USB"); else if (to == PG_CROW) say(!usb_host ? "CROW NEEDS USB HOST" : crow_here ? "CROW READY" : "NO CROW FOUND"); else say_t = 0.f;
+    page_ = to; knob_t = 0.f; if (to == PG_MIDI) { say("MIDI: "); copy(say_ + 6, PART_N[g.part], 9); } else if (to == PG_KEY) say("KEY AND SWING"); else if (to == PG_TUNE) say("HOW KEYS ARE TUNED"); else if (to == PG_SYNC) say(usb_host ? host_words() : "CLOCK AND USB"); else if (to == PG_CROW) say(!usb_host ? "CROW NEEDS USB HOST" : crow_here ? "CROW READY" : "NO CROW FOUND"); else say_t = 0.f;
 }
-static const u8 GLO_P[5] = {PG_KEY, PG_MIDI, PG_SYNC, PG_CROW, PG_FADE};
-static int glo_at(void) { for (int i = 0; i < 5; i++) if (page_ == GLO_P[i]) return i; return -1; }
+static const u8 GLO_P[6] = {PG_KEY, PG_TUNE, PG_MIDI, PG_SYNC, PG_CROW, PG_FADE};
+static int glo_at(void) { for (int i = 0; i < 6; i++) if (page_ == GLO_P[i]) return i; return -1; }
 EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGORITHM, 2 PRESETS, 3 to 6 the knobs */
 {
     sec_t *s = &g.s[g.cur]; const int o = d > 0 ? 1 : -1; if (help_) return;
-    if (i == 0 && glo_at() >= 0) { settle(GLO_P[lim(glo_at() + o, 0, 4)]); return; }
+    if (i == 0 && glo_at() >= 0) { settle(GLO_P[lim(glo_at() + o, 0, 5)]); return; }
     if (i == 0) { int c = g.cur; for (int k = 0; k < SECS; k++) { c = (c + o + SECS) % SECS; if (g.s[c].used) break; } if (run && song_) say("STOP THE SONG FIRST"); else set(V_CUR, 0, c); return; }
     if (i == 1) { set(V_PART, 0, (g.part + o + PARTS) % PARTS); if (page_ == PG_DRUM && g.part != DRUMS) page_ = PG_SOUND; say(PART_N[g.part]); return; }
     if (i == 2) { mark(); g.sound[g.part] = (u8)((g.sound[g.part] + o + sounds(g.part)) % sounds(g.part)); sound_said(); return; }
@@ -71,7 +72,8 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
     }
     turned(i); fd_knob = (u8)fader_of(i);
     if (page_ == PG_DRUM) set(i == 0 ? V_BANK : i == 1 ? V_X : i == 2 ? V_Y : V_DENS, 0, (i == 0 ? s->bank + o : i == 1 ? s->x + 3 * d : i == 2 ? s->y + 3 * d : s->dens + d));
-    else if (page_ == PG_KEY) { if (i == 0) set(V_KEY, 0, (g.key + o + 12) % 12); else if (i == 1) set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); else if (i == 2) set(V_OWNKEY, 0, o < 0); else set(V_SWING, 0, g.swing + d); }
+    else if (page_ == PG_KEY) { if (i == 0) set(V_KEY, 0, (g.key + o + 12) % 12); else if (i == 1) { set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); titled(SCALE_[g.scale].title); } else if (i == 2) set(V_OWNKEY, 0, o < 0); else set(V_SWING, 0, g.swing + d); }
+    else if (page_ == PG_TUNE) { if (i == 0) { set(V_TUNE, 0, (g.tune + o + TUNES) % TUNES); titled(TUNE_[g.tune].title); } }
     else if (page_ == PG_SOUND) { if (i == 0) set(V_SOUND, 0, (g.sound[g.part] + o + sounds(g.part)) % sounds(g.part)); else set(i == 1 ? V_TONE : i == 2 ? V_SHAPE : V_ROOM, 0, (i == 1 ? g.tone : i == 2 ? g.shape : g.room)[g.part] + d); }
     else if (page_ == PG_ANS) { if (i == 0) set(V_ABY, 0, g.an_by + o); else if (i == 1) set(V_AVARY, 0, g.an_vary + d); else if (i == 2) set(V_ATIMES, 0, g.an_times + o); else set(V_AWAIT, 0, g.an_wait + o); }
     else if (i == 0) set(V_STRAY, 0, s->p[g.part].stray + d); else if (i == 1) set(V_LEVEL, 0, g.level[g.part] + d); else if (i == 2) keep_ = o > 0 ? lim(keep_ * 2, 1, 8) : lim(keep_ / 2, 1, 8); else set(V_BPM, 0, g.bpm + d);
@@ -95,7 +97,7 @@ EXPORT(btn) void btn(int b, int on)
     case B_SEL: if (save_ || page_ == PG_SONGS) { page_ = page_ == PG_SONGS ? PG_SONG : PG_SONGS; break; } if (!p->ph.n) say("NOTHING OF YOURS YET"); else { mark(); set(V_MINE, g.part, !p->mine); say(p->mine ? "YOURS" : "A SUGGESTION"); } break;
     case B_FX: page_ = page_ == PG_NEW ? PG_SONG : PG_NEW; break;
     case B_EDIT: page_ = page_ == PG_SOUND ? PG_SONG : g.part == DRUMS && page_ != PG_DRUM ? PG_DRUM : PG_SOUND; break;
-    case B_GLO: { const int at = glo_at(); if (at == 4) page_ = PG_SONG; else settle(GLO_P[at + 1]); } break;
+    case B_GLO: { const int at = glo_at(); if (at == 5) page_ = PG_SONG; else settle(GLO_P[at + 1]); } break;
     case B_OCTD: if (save_) say(undo() ? "UNDONE" : "NOTHING TO UNDO"); else { oct_ = lim(oct_ - 1, -3, 3); say("OCTAVE "); num(say_ + 7, oct_); } break;
     case B_OCTU: oct_ = lim(oct_ + 1, -3, 3); say("OCTAVE "); num(say_ + 7, oct_); break;
     default: break;
