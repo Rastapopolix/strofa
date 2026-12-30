@@ -7,7 +7,7 @@ const paint = (c, px) => { c.width = c.height = 120; const x = c.getContext("2d"
 /* the install: beats, groove, ride, break, build, drop, drop, out, as the firmware's foot draws them */
 function way(c) {
   const H = (x) => { const b = Math.floor(x / 14), a = x % 14; return [22, 38, 50, 20, 12 + a * 4, 74, 74, 30 - a][b] ?? 0; };
-  c.redraw = () => { const p = c.prog, px = new Uint8Array(14400), at = p ? p.at * 112 : 0; for (let x = 0; x < 112; x++) { const h = H(x), on = x < at, k = Math.floor(x / 14); if (x % 14 === 13) continue; for (let y = 0; y < h; y++) px[(96 - y) * 120 + x + 4] = on ? (k === 5 || k === 6 ? 1 : 4) | (p.failed ? 8 : 0) : y === h - 1 || y === 0 || x % 14 === 0 || x % 14 === 12 ? 14 : 0; } paint(c, px); };
+  c.redraw = () => { const p = c.prog, px = new Uint8Array(14400), at = p ? p.at * 112 : 0; for (let x = 0; x < 112; x++) { const h = H(x), on = x < at, k = Math.floor(x / 14); if (x % 14 === 13) continue; for (let y = 0; y < h; y++) px[(96 - y) * 120 + x + 4] = on ? (k === 5 || k === 6 ? 1 : 3) | (p.failed ? 8 : 0) : y === h - 1 || y === 0 || x % 14 === 0 || x % 14 === 12 ? 14 : 0; } paint(c, px); };
   c.redraw();
 }
 function live(c, mod) {
