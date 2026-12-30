@@ -85,7 +85,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | | | | | OCT+ | octave; held: help on the page or on what is touched (SAVE held: the colours) |
 
 A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
-grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
+grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/boot.c` is the power-on, `src/mark.h` the maker's mark on ABOUT (made by `tools/mark.py` from `docs/img/mark.png` and `mark-day.png`). `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 

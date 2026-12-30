@@ -43,7 +43,7 @@ static card_t card(int id)                                   /* by its number: 0
 {
     if (menu_ && id == 10 + B_OCTD) return H_MENU[1]; if (menu_ && id == 10 + B_OCTU) return H_MENU[2];
     if (menu_ == ME_FADERS && (!id || (id > 3 && id < 8))) return H_FD[id ? id - 3 : 0];
-    if (menu_ && id < 8) { if (menu_ == ME_ABOUT) return !id ? ROW[ROW_ABOUT] : H_NONE; return !id || id == 5 ? ROW[row_] : id == 1 || id == 3 || id == 4 ? H_MENU[0] : H_NONE; }
+    if (menu_ && id < 8) { if (menu_ >= ME_ABOUT) return !id || id == 1 || id == 3 || id == 4 ? ROW[ROW_ABOUT] : H_NONE; return !id || id == 5 ? ROW[row_] : id == 1 || id == 3 || id == 4 ? H_MENU[0] : H_NONE; }
     if (!id) return (card_t){TITLE_[page_], H_PAGE[page_]}; if (id > 3 && id < 8 && page_ >= PG_FILT && page_ <= PG_MIX && none_(g.part, (page_ - PG_FILT) * 4 + id - 4)) return H_NONE;
     return id < 4 ? H_LEFT[id - 1] : id < 8 ? H_KNOB[page_][id - 4] : id == 8 ? H_KEYS[menu_ ? 0 : page_ == PG_NEW ? 1 : page_ == PG_SONGS ? 2 : 0] : H_BTN[id - 10];
 }

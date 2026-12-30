@@ -24,6 +24,15 @@
 #pragma push_macro("BLOCK")
 #undef BLOCK
 #define BLOCK st_BLOCK
+#pragma push_macro("BOOT_END")
+#undef BOOT_END
+#define BOOT_END st_BOOT_END
+#pragma push_macro("BOOT_GO")
+#undef BOOT_GO
+#define BOOT_GO st_BOOT_GO
+#pragma push_macro("BOOT_IN")
+#undef BOOT_IN
+#define BOOT_IN st_BOOT_IN
 #pragma push_macro("BUTTONS")
 #undef BUTTONS
 #define BUTTONS st_BUTTONS
@@ -519,6 +528,9 @@
 #pragma push_macro("L_TOUCH")
 #undef L_TOUCH
 #define L_TOUCH st_L_TOUCH
+#pragma push_macro("MARK")
+#undef MARK
+#define MARK st_MARK
 #pragma push_macro("ME_ABOUT")
 #undef ME_ABOUT
 #define ME_ABOUT st_ME_ABOUT
@@ -528,6 +540,9 @@
 #pragma push_macro("ME_LIST")
 #undef ME_LIST
 #define ME_LIST st_ME_LIST
+#pragma push_macro("ME_MARK")
+#undef ME_MARK
+#define ME_MARK st_ME_MARK
 #pragma push_macro("MID")
 #undef MID
 #define MID st_MID
@@ -921,6 +936,8 @@
 #pragma push_macro("TITLE_")
 #undef TITLE_
 #define TITLE_ st_TITLE_
+#pragma push_macro("TOUCHED")
+#undef TOUCHED
 #pragma push_macro("TO_CUT")
 #undef TO_CUT
 #define TO_CUT st_TO_CUT
@@ -1350,6 +1367,15 @@
 #define blank st_blank
 #pragma push_macro("bn")
 #undef bn
+#pragma push_macro("boot_at")
+#undef boot_at
+#define boot_at st_boot_at
+#pragma push_macro("boot_page")
+#undef boot_page
+#define boot_page st_boot_page
+#pragma push_macro("boot_t")
+#undef boot_t
+#define boot_t st_boot_t
 #pragma push_macro("br")
 #undef br
 #define br st_br
@@ -1604,6 +1630,9 @@
 #pragma push_macro("early_si")
 #undef early_si
 #define early_si st_early_si
+#pragma push_macro("ease_")
+#undef ease_
+#define ease_ st_ease_
 #pragma push_macro("ed_at")
 #undef ed_at
 #define ed_at st_ed_at
@@ -1649,6 +1678,9 @@
 #pragma push_macro("faders")
 #undef faders
 #define faders st_faders
+#pragma push_macro("fades")
+#undef fades
+#define fades st_fades
 #pragma push_macro("fall")
 #undef fall
 #define fall st_fall
@@ -2129,6 +2161,9 @@
 #pragma push_macro("mark_")
 #undef mark_
 #define mark_ st_mark_
+#pragma push_macro("mark_page")
+#undef mark_page
+#define mark_page st_mark_page
 #pragma push_macro("menu_")
 #undef menu_
 #define menu_ st_menu_

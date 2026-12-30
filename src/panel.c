@@ -5,7 +5,7 @@
  * chords go, ARP answers, REC keeps the answer, GLO day or night, OCT+ the colours. HOME tapped goes home, as it is let go; held, it is the settings. OCT- and OCT+ the octave; OCT+ held, help (help.c). */
 enum { B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC, B_OCTD, B_OCTU, BUTTONS };
 enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PG_SOUND, PG_ANS, PG_SONGS, PG_MIDI, PG_TUNE, PG_FILT, PG_AMP, PG_LFO1, PG_LFO2, PG_SEND, PG_ECHO, PG_VERB, PG_MIX, PG_FEEL, PG_LAND, PG_PC1, PG_PC2, PG_PC3, PG_PCM, PAGES };      /* from PG_FILT, synth.c's knobs, four a page */
-enum { LOW_KEY = 53, ME_LIST = 1, ME_FADERS, ME_ABOUT };                                       /* the lowest key, an F */
+enum { LOW_KEY = 53, ME_LIST = 1, ME_FADERS, ME_ABOUT, ME_MARK };                                       /* the lowest key, an F */
 static int menu_, row_, octu_, kf_[4]; static float octu_t;      /* the settings: 0 shut, else an ME_, and the row; OCT+ is down, and for how long; how far each knob is, 0 to 100, -1 a choice */
 static const char *const TITLE_[PAGES] = {"HOME", "MAP", "KEY", "NEW", "SOUND", "ANSWER", "SONGS", "MIDI", "TUNING", "FILTER", "ENVELOPE", "LFO 1", "LFO 2", "SENDS", "ECHO", "REVERB", "MIX", "FEEL", "LAND", "LAYER 1", "LAYER 2", "LAYER 3", "LAYERS"};
 static int page_, save_, home_, help_, oct_, load_, load_top, used_; static float say_t, knob_t, home_t; static char say_[24], kn_[4][6], kv_[4][8]; static u8 led_[14 + 27], down_[27], knob_;
@@ -71,11 +71,14 @@ static int ed_step(int at, int o) { do at += o; while (at >= 0 && at < ED_N && (
 static int glo_at(void) { for (int i = 0; i < 5; i++) if (page_ == GLO_P[i]) return i; return -1; }
 static void to_page(int p) { page_ = p; knob_t = say_t = 0.f; }
 #include "pages.c"
+#include "boot.c"
+#define TOUCHED() do { if (boot_t < 9.f) boot_t = 9.f; } while (0)
 EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGORITHM, 2 PRESETS, 3 to 6 the knobs */
 {
-    if (octu_) { help_ = i + 1; octu_t = 1.f; return; }
+    TOUCHED(); if (octu_) { help_ = i + 1; octu_t = 1.f; return; }
     if (menu_) {
         const int k = d > 0 ? 1 : -1; if (menu_ == ME_FADERS) { if (i == 0 || i == 2 || i == 3) fd_turn(0, k); else if (i > 3) { fd_turn(i - 3, k); dirty = 1; } }
+        else if (menu_ >= ME_ABOUT) { if (i == 0 || i == 2 || i == 3) { menu_ = k > 0 ? ME_MARK : ME_ABOUT; say_t = 0.f; } }
         else if (menu_ == ME_LIST && (i == 0 || i == 2 || i == 3)) { row_ = lim(row_ + k, 0, ROWS - 1); say_t = 0.f; } else if (menu_ == ME_LIST && i == 4) row_set(d); return;
     }
     sec_t *s = &g.s[g.cur]; const int o = d > 0 ? 1 : -1;
@@ -103,7 +106,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
 }
 EXPORT(btn) void btn(int b, int on)
 {
-    static int clr;
+    static int clr; TOUCHED();
     if (on && b != B_SAVE && sv_ask > 0.f) { sv_ask = 0.f; used_ = 1; say("LEFT AS IT WAS"); return; }
     if (octu_ && on && b != B_OCTU) { help_ = 10 + b; octu_t = 1.f; return; }      /* help: what this button does, and it does nothing */
     if (b == B_OCTU) {
@@ -135,7 +138,7 @@ EXPORT(btn) void btn(int b, int on)
 static int white(int k) { static const i8 W[12] = {-1, -1, -1, -1, -1, 0, -1, 1, -1, 2, -1, 3}; int n = LOW_KEY + k, o = n / 12 - 4; static const i8 C[12] = {4, -1, 5, -1, 6, 7, -1, 8, -1, 9, -1, 10}; return o ? (o - 1) * 7 + C[n % 12] : W[n % 12]; }      /* its number among the white keys, from 0; -1: a black one */
 EXPORT(key_) void key_(int k, int on)
 {
-    static const u8 KIND[4] = {K_CONTRAST, K_LIFT, K_BREAK, K_OWN}; if (k < 0 || k > 26) return;
+    static const u8 KIND[4] = {K_CONTRAST, K_LIFT, K_BREAK, K_OWN}; if (k < 0 || k > 26) return; TOUCHED();
     if (octu_ && on) { help_ = 8; octu_t = 1.f; return; }
     if (on && sv_ask > 0.f) { sv_ask = 0.f; used_ = 1; say("LEFT AS IT WAS"); return; }
     if (!menu_ && page_ == PG_SONGS && on) {                           /* a white key is a song: opened, or with SAVE held kept there */
@@ -185,6 +188,7 @@ EXPORT(panel) const u8 *panel(float dt)                      /* the screen */
     if (run) sv_quiet = 0.f; else sv_quiet += dt; if (sv_ask > 0.f) sv_ask -= dt; if (say_t > 0.f) say_t -= dt; if (knob_t > 0.f) knob_t -= dt; if (octu_) octu_t += dt;
     if (home_ && (home_t += dt) >= .4f) { home_ = 0; menu_ = menu_ ? 0 : ME_LIST; say_t = 0.f; }
     if (sv_ask > 0.f) { card_page(H_ASK, "SAVE", "SAVE: REPLACE IT"); return fb; }
+    if (boot_t * 100.f < BOOT_END) { boot_t += dt; if (boot_t * 100.f < BOOT_END && !run) { boot_page(); return fb; } boot_t = 9.f; }
     if (octu_ && octu_t >= .4f) { card_page(card(help_), "OCT+", help_ ? "LET GO TO GO BACK" : "TOUCH A CONTROL"); return fb; }
     if (menu_) { wiped(); menu_page(); return fb; }
     if (page_ != PG_SONG) { wiped(); if (page_ == PG_SONGS) songs_page(); else if (page_ == PG_NEW) new_page(); else { dt_ = dt; dial_page(); } return fb; }

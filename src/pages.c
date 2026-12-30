@@ -96,7 +96,7 @@ typedef struct { const char *name, *says; } card_t;
 static const card_t ROW[ROWS] = {{"COLOR", "A COLOR A PART, OR ONE INK FOR ALL. ALSO SAVE + OCT+."}, {"DAY OR NIGHT", "DARK INK ON PAPER, OR LIGHT ON BLACK. ALSO SAVE + GLO."}, {"MIDI CLOCK OUT", "CLOCK, START AND STOP, BY USB AND TRS. NOT WHILE IT FOLLOWS ANOTHER CLOCK."},
     {"KEYS HEARD ON", "THE MIDI CHANNEL YOUR KEYBOARD IS HEARD ON. ALL IS ANY OF THEM."}, {"USB HOST", "THE USB PORT RUNS YOUR GEAR: MIDI DEVICES, A CROW, A HUB. OFF AT EVERY POWER-ON."}, {"CROW CLOCK", "WHICH OF CROW'S OUTPUTS SENDS A PULSE A SIXTEENTH."},
     {"CROW IN 1", "CLOCK: A PULSE A SIXTEENTH. KEY: ITS VOLTS SET THE KEY. RESET: BACK TO THE START."}, {"CROW IN 2", "CLOCK: A PULSE A SIXTEENTH. KEY: ITS VOLTS SET THE KEY. RESET: BACK TO THE START."}, {"CROW 0 VOLTS", "THE NOTE AT 0 V ON CROW'S OUTPUTS."},
-    {"FADERS", "WHAT A 16N, OR ANYTHING THAT SENDS CCS, SETS. 24 LINKS."}, {"ABOUT", "WHICH BUILD THIS IS, HOW HARD THE FM-1 WORKS, AND WHO MADE IT."}};
+    {"FADERS", "WHAT A 16N, OR ANYTHING THAT SENDS CCS, SETS. 24 LINKS."}, {"ABOUT", "WHICH BUILD THIS IS, HOW HARD THE FM-1 WORKS, WHO MADE IT. KNOB 1: THE MAKER'S MARK."}};
 static const char *row_value(int r)
 {
     static const char *const I[INS] = {"OFF", "CLOCK", "KEY", "RESET"}; static char b[8];
@@ -112,12 +112,17 @@ static void row_set(int d)                                   /* that way; 0: the
 #undef NEXT_
 }
 static void bar_(int first, int vis, int n) { for (int i = 13; i < 107; i += 2) dot(118, i, INK_W | FAINT); const int h = 94 * vis / n; rect(118, 13 + (94 - h) * first / (n - vis), 2, h, INK_W | MID); }      /* where in a list */
+static void mark_page(void)                                  /* the maker's mark, by night or by day, in the pads' ink: the whole screen */
+{
+    static const u8 INK[4] = {0, 3, 3 | FAINT, INK_W}; for (int i = 0; i < SW * SW; i++) fb[i] = INK[MARK[day_][i >> 2] >> (6 - 2 * (i & 3)) & 3];
+}
 static void menu_page(void)
 {
+    if (menu_ == ME_MARK) { mark_page(); return; }
     if (menu_ == ME_ABOUT) {
-        static const char *const BY[4] = {"BY THEO DAINIS", "ON TESSERA'S", "PLATFORM, FROM", "MELODEE, FELUCCA"}; char b[8]; head_("ABOUT", -1, 0, 0); big_(16, "STROFA", INK_W); mid_(35, ST_BUILD, INK_W);
+        static const char *const BY[4] = {"BY THEO DAINIS", "ON TESSERA'S", "PLATFORM, FROM", "MELODEE, FELUCCA"}; char b[8]; head_("ABOUT", -1, 0, 2); big_(16, "STROFA", INK_W); mid_(35, ST_BUILD, INK_W);
         int x = text(16, 46, "LOAD ", INK_W | MID); num(b, load_); x = text(x, 46, b, INK_W); x = text(x, 46, "%", INK_W); x = text(x + 6, 46, "TOP ", INK_W | MID); num(b, load_top); x = text(x, 46, b, INK_W); text(x, 46, "%", INK_W);
-        dotted(57, INK_W | FAINT); for (int i = 0; i < 4; i++) mid_(61 + 9 * i, BY[i], i ? INK_W | MID : INK_W); mid_(99, "GPL-3.0", INK_W | MID); foot_("OCT-: BACK"); return;
+        dotted(57, INK_W | FAINT); for (int i = 0; i < 4; i++) mid_(61 + 9 * i, BY[i], i ? INK_W | MID : INK_W); mid_(99, "GPL-3.0", INK_W | MID); { static const char *const T[2] = {"ABOUT", "THE MARK"}; tabs_(T, 0, 2); } return;
     }
     if (menu_ == ME_FADERS) {
         const int top = lim(fd_at - 4, 0, FD_N - 7); char b[12]; static const char *const K[4] = {"LINK", "CC", "SETS", "FROM"}; head_("FADERS", -1, 0, 0); text(SW - wide(fd_whose()), 1, fd_whose(), INK_W | MID); for (int i = 0; i < 4; i++) text(15 + 30 * i - wide(K[i]) / 2, 13, K[i], INK_W | MID); dotted(22, INK_W | FAINT);
