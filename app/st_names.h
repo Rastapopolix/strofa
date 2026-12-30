@@ -1376,6 +1376,12 @@
 #pragma push_macro("boot_t")
 #undef boot_t
 #define boot_t st_boot_t
+#pragma push_macro("box_bad")
+#undef box_bad
+#define box_bad st_box_bad
+#pragma push_macro("boxes_bad")
+#undef boxes_bad
+#define boxes_bad st_boxes_bad
 #pragma push_macro("br")
 #undef br
 #define br st_br
@@ -2488,6 +2494,9 @@
 #pragma push_macro("row_")
 #undef row_
 #define row_ st_row_
+#pragma push_macro("row_fit")
+#undef row_fit
+#define row_fit st_row_fit
 #pragma push_macro("row_now")
 #undef row_now
 #define row_now st_row_now

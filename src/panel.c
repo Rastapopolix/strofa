@@ -206,3 +206,4 @@ EXPORT(row_now) int row_now(void) { return row_; }
 EXPORT(page_to) void page_to(int p) { page_ = lim(p, 0, PAGES - 1); }
 EXPORT(ask_fits) int ask_fits(void) { return card_page(H_ASK, "SAVE", "SAVE: REPLACE IT"); }
 #endif
+EXPORT(boxes_bad) int boxes_bad(void) { const int b = box_bad; box_bad = 0; return b; }

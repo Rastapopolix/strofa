@@ -930,6 +930,10 @@
 #pragma pop_macro("boot_page")
 #undef boot_t
 #pragma pop_macro("boot_t")
+#undef box_bad
+#pragma pop_macro("box_bad")
+#undef boxes_bad
+#pragma pop_macro("boxes_bad")
 #undef br
 #pragma pop_macro("br")
 #undef btn
@@ -1672,6 +1676,8 @@
 #pragma pop_macro("root_note")
 #undef row_
 #pragma pop_macro("row_")
+#undef row_fit
+#pragma pop_macro("row_fit")
 #undef row_now
 #pragma pop_macro("row_now")
 #undef row_set
