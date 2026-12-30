@@ -732,6 +732,8 @@
 #pragma pop_macro("T_YOUNG2")
 #undef UNDOS
 #pragma pop_macro("UNDOS")
+#undef UNDO_N
+#pragma pop_macro("UNDO_N")
 #undef U_AGAIN
 #pragma pop_macro("U_AGAIN")
 #undef U_ANSWER
@@ -1736,6 +1738,8 @@
 #pragma pop_macro("p0_")
 #undef p1_
 #pragma pop_macro("p1_")
+#undef packed_into
+#pragma pop_macro("packed_into")
 #undef pad_len
 #pragma pop_macro("pad_len")
 #undef page_
@@ -1756,6 +1760,12 @@
 #pragma pop_macro("part_t")
 #undef past
 #pragma pop_macro("past")
+#undef past_end
+#pragma pop_macro("past_end")
+#undef past_n
+#pragma pop_macro("past_n")
+#undef past_slot
+#pragma pop_macro("past_slot")
 #undef pc_at
 #pragma pop_macro("pc_at")
 #undef pc_name
@@ -2126,8 +2136,6 @@
 #pragma pop_macro("u8")
 #undef undo
 #pragma pop_macro("undo")
-#undef undo_at
-#pragma pop_macro("undo_at")
 #undef undos
 #pragma pop_macro("undos")
 #undef undos_left
@@ -2170,6 +2178,10 @@
 #pragma pop_macro("w32_")
 #undef w_
 #pragma pop_macro("w_")
+#undef w_max
+#pragma pop_macro("w_max")
+#undef w_to
+#pragma pop_macro("w_to")
 #undef was_crow
 #pragma pop_macro("was_crow")
 #undef was_run

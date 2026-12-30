@@ -104,7 +104,6 @@ static void crash_where(char *b, uint32_t audio, uint32_t stage, uint32_t page, 
 static int uh_diag_line(uint32_t i, char *b);            /* usb_host.c */
 #define HOST_SCAN(i, b) uh_diag_line((uint32_t)(i), b)
 #define ST_BLOCK 128
-#define ST_UNDOS 8
 #define ST_BUILD MELODEE_VERSION
 #include "st_names.h"                                   /* its short names, apart from the platform's */
 #include "../src/strofa.c"

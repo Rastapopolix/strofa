@@ -22,9 +22,10 @@ static void let_go_of(int c)                                 /* the cell has no 
     for (int i = 0; i < CELLS; i++) if (g.b.id[i] > id) g.b.id[i]--;
 }
 static int alike(const ev_t *a, const ev_t *b, int n) { for (int i = 0; i < n; i++) if (a[i].at != b[i].at || a[i].len != b[i].len || a[i].n != b[i].n || a[i].vel != b[i].vel || off_(&a[i]) != off_(&b[i])) return 0; return 1; }
-static int keep_bar(int c, const ev_t *e, int n, int flag)      /* these are its notes now (at within the bar). 0: there is no room, and nothing has changed */
+static int keep_bar(int c, ev_t *e, int n, int flag)      /* these are its notes now (at within the bar). 0: there is no room, and nothing has changed */
 {
-    if (n > BAR_N) n = BAR_N; int id = 1, at = 0; for (; at < g.b.used; at += 1 + g.b.pool[at].vel, id++) if (g.b.pool[at].vel == n && alike(e, &g.b.pool[at + 1], n)) break;
+    if (n > BAR_N) n = BAR_N; for (int i = 0; i < n; i++) if (e[i].len > 64) e[i].len = 64; int id = 1, at = 0;      /* (as long as it can be saved: four bars) */
+    for (; at < g.b.used; at += 1 + g.b.pool[at].vel, id++) if (g.b.pool[at].vel == n && alike(e, &g.b.pool[at + 1], n)) break;
     if (at >= g.b.used) { if (g.b.used + n + 1 > HELD) return 0; ev_t h; memset(&h, 0, sizeof h); h.vel = (u8)n; g.b.pool[at] = h; for (int i = 0; i < n; i++) g.b.pool[at + 1 + i] = e[i]; g.b.used = (u16)(g.b.used + n + 1); }
     if (g.b.id[c] != id) { const int was = g.b.id[c]; let_go_of(c); for (int i = 0; was && i < CELLS; i++) if (g.b.id[i] == was) { g.b.id[c] = (u8)id; break; }
         if (!g.b.id[c]) { id = 1; for (at = 0; at < g.b.used; at += 1 + g.b.pool[at].vel, id++) if (g.b.pool[at].vel == n && alike(e, &g.b.pool[at + 1], n)) break; g.b.id[c] = (u8)id; } }      /* (its old block may have gone from under it) */
@@ -115,7 +116,7 @@ static void written(int si, int p, int go, int w, ev_t *to, int *n)      /* the 
 }
 static void bars_of(int si, int p, int go)                   /* into bk, bn */
 {
-    static ev_t first[BAKED] ST_POOL, other_[BAKED] ST_POOL; ev_t *to = bk[si][p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0;
+    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk[si][p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0;
     written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn[si][p] = (u8)n0; leaning(si, p, to, n0); return; }
     int n = 0;
     for (int b = 0; b < bars; b++) {
@@ -153,7 +154,7 @@ static int lock_(int si, int p, int b, int on)               /* 0: no room */
     const int c = cell_(si, p, b); if (!on) { if (!(g.b.flag[c] & C_LOCK)) return 1; if (g.b.flag[c] & C_OWN) g.b.flag[c] = C_OWN; else let_go_of(c); chord_kept(si, b); return 1; }
     if (g.b.flag[c] & C_LOCK) return 1; ev_t a[BAR_N]; const int n = part_bar(si, p, b, a), own = g.b.flag[c] & C_OWN; if (!keep_bar(c, a, n, C_LOCK | own)) return 0; if (own) g.b.way[c] = g.b.bend[c] = 0; chord_kept(si, b); return 1;
 }
-static int yours_(int si, int p, int b, const ev_t *a, int n, int flag)      /* these notes are the bar now */
+static int yours_(int si, int p, int b, ev_t *a, int n, int flag)      /* these notes are the bar now */
 {
     const int c = cell_(si, p, b); if (!keep_bar(c, a, n, C_OWN | flag)) return 0; g.b.way[c] = g.b.bend[c] = 0; chord_kept(si, b); return 1;
 }

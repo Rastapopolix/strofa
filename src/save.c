@@ -9,15 +9,16 @@
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
-static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t ST_POOL; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
+static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
 static char line_[SLOTS][20];
 static const u32 STR1 = 0x31525453u;
 static u32 crc_(const u8 *p, int n) { u32 c = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { c ^= i >= 4 && i < 8 ? 0u : p[i]; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1u ? 0xEDB88320u : 0u); } return ~c; }
 static u32 r32_(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 static void w32_(u8 *p, u32 x) { for (int i = 0; i < 4; i++) p[i] = (u8)(x >> 8 * i); }
-static void w_(int x) { if (sv_n < SAVE_N) sv_sc[sv_n] = (u8)x; sv_n++; }      /* (past the end it only counts) */
+static u8 *w_to = sv_sc; static int w_max = SAVE_N;
+static void w_(int x) { if (sv_n < w_max) w_to[sv_n] = (u8)x; sv_n++; }      /* (past the end it only counts) */
 static int part_(int tag) { w_(tag); w_(0); w_(0); w_(0); return sv_n; }
-static void end_(int at) { if (at <= SAVE_N) { sv_sc[at - 2] = (u8)(sv_n - at); sv_sc[at - 1] = (u8)((sv_n - at) >> 8); } }
+static void end_(int at) { if (at <= w_max) { w_to[at - 2] = (u8)(sv_n - at); w_to[at - 1] = (u8)((sv_n - at) >> 8); } }
 static u8 *song_set(song_t *q, int i)                        /* the settings, one by one, in the order they are kept */
 {
     u8 *const A[9] = {&q->ver, &q->key, &q->scale, &q->own_key, &q->cur, &q->part, &q->bpm, &q->swing, &q->loop}, *const B[5] = {q->sound, q->level, (u8 *)q->tone, (u8 *)q->shape, (u8 *)q->room}, *const C[5] = {&q->an_on, &q->an_by, &q->an_vary, &q->an_times, &q->an_wait};
@@ -35,7 +36,7 @@ static void bars_out(const song_t *q)
         if (off) for (int i = 0; i < m; i += 2) w_((off_(&e[i]) & 15) | (i + 1 < m ? (off_(&e[i + 1]) & 15) << 4 : 0));
     }
     for (int i = 0; i < CELLS; i++) { const int k = (x->way[i] ? 1 : 0) | (x->bend[i] ? 2 : 0) | (x->id[i] ? 4 : 0); if (!k) continue; w_(i); w_(k); if (k & 1) w_(x->way[i]); if (k & 2) w_(x->bend[i]); if (k & 4) { w_(x->id[i]); w_(x->flag[i]); } }
-    w_(255); for (int i = 0; i < SECS * BARS; i++) if (x->ch[i]) { w_(i); w_(x->ch[i]); } w_(255); if (from <= SAVE_N) { sv_sc[from - 2] = (u8)(sv_n - from); sv_sc[from - 1] = (u8)((sv_n - from) >> 8); }
+    w_(255); for (int i = 0; i < SECS * BARS; i++) if (x->ch[i]) { w_(i); w_(x->ch[i]); } w_(255); end_(from);
 }
 static void bars_in(const u8 *d, int n, bars_t *x)           /* bars_ok() has the last word on it */
 {
@@ -69,6 +70,10 @@ static void song_out(song_t *q)
     if (!any) return; const int by = (all + 1) / 2; w_(2); w_(by); w_(by >> 8);
     for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { const int x = off_(&q->s[i].p[p].ph.e[k]) & 15; if (k_2++ & 1) { w_(acc | x << 4); acc = 0; } else acc = x; }
     if (k_2 & 1) w_(acc);
+}
+static int packed_into(u8 *to, int room)                     /* the song, for a step of undo: how long, 0 if it doesn't fit */
+{
+    w_to = to; w_max = room; sv_n = 0; song_out(&g); const int n = sv_n <= room ? sv_n : 0; w_to = sv_sc; w_max = SAVE_N; return n;
 }
 static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that is whole, every number of it in range */
 {

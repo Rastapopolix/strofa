@@ -1079,6 +1079,9 @@
 #pragma push_macro("UNDOS")
 #undef UNDOS
 #define UNDOS st_UNDOS
+#pragma push_macro("UNDO_N")
+#undef UNDO_N
+#define UNDO_N st_UNDO_N
 #pragma push_macro("U_AGAIN")
 #undef U_AGAIN
 #define U_AGAIN st_U_AGAIN
@@ -2582,6 +2585,9 @@
 #pragma push_macro("p1_")
 #undef p1_
 #define p1_ st_p1_
+#pragma push_macro("packed_into")
+#undef packed_into
+#define packed_into st_packed_into
 #pragma push_macro("pad_len")
 #undef pad_len
 #define pad_len st_pad_len
@@ -2612,6 +2618,15 @@
 #pragma push_macro("past")
 #undef past
 #define past st_past
+#pragma push_macro("past_end")
+#undef past_end
+#define past_end st_past_end
+#pragma push_macro("past_n")
+#undef past_n
+#define past_n st_past_n
+#pragma push_macro("past_slot")
+#undef past_slot
+#define past_slot st_past_slot
 #pragma push_macro("pc_at")
 #undef pc_at
 #define pc_at st_pc_at
@@ -3167,9 +3182,6 @@
 #pragma push_macro("undo")
 #undef undo
 #define undo st_undo
-#pragma push_macro("undo_at")
-#undef undo_at
-#define undo_at st_undo_at
 #pragma push_macro("undos")
 #undef undos
 #define undos st_undos
@@ -3233,6 +3245,12 @@
 #pragma push_macro("w_")
 #undef w_
 #define w_ st_w_
+#pragma push_macro("w_max")
+#undef w_max
+#define w_max st_w_max
+#pragma push_macro("w_to")
+#undef w_to
+#define w_to st_w_to
 #pragma push_macro("was_crow")
 #undef was_crow
 #define was_crow st_was_crow

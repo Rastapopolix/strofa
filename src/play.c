@@ -1,16 +1,24 @@
 /* Playing it: the clock, the chain, what is heard when; the keys, and keeping what they played; and every change to the song. Part of strofa.c's unit. */
-enum { UNDOS = ST_UNDOS, CAPS = 256 };
-static song_t past[UNDOS] ST_POOL; static int undos, undo_at;
+enum { UNDOS = 64, UNDO_N = 32768, CAPS = 256 };
+static u8 past[UNDO_N] ST_POOL; static u16 past_n[UNDOS]; static u8 past_slot[UNDOS]; static int undos;      /* the songs before, packed as they are saved, the oldest first; how long each is, and its place among the eight */
+static int packed_into(u8 *to, int room); static int song_in(const u8 *d, int n, song_t *q); static song_t sv_t ST_POOL;
 static int run, song_, item, at_, ended; static float left_, free_;
 static u32 steps_, begun;                                    /* sixteenths since PLAY; and when this section, or item, began */
 typedef struct { float t, len; u8 n, vel, open; } cap_t;
 static cap_t cap[CAPS] ST_POOL; static int caps, cap_run, keep_ = 2; static float late;
 
 static int dirty_(void); static void crow_boot(void); static void num(char *d, int n);
-static void mark(void) { (void)dirty_(); past[undo_at] = g; undo_at = (undo_at + 1) % UNDOS; if (undos < UNDOS) undos++; }
+static int past_end(int k) { int n = 0; for (int i = 0; i < k; i++) n += past_n[i]; return n; }
+static void mark(void)                                       /* this song is a step of undo. No room: the oldest goes */
+{
+    (void)dirty_(); for (;;) {
+        const int at = past_end(undos), n = undos < UNDOS ? packed_into(past + at, UNDO_N - at) : 0; if (n) { past_n[undos] = (u16)n; past_slot[undos++] = g.slot; return; } if (!undos) return;
+        const int f = past_n[0]; for (int i = f; i < at; i++) past[i - f] = past[i]; undos--; for (int i = 0; i < undos; i++) { past_n[i] = past_n[i + 1]; past_slot[i] = past_slot[i + 1]; }
+    }
+}
 static volatile int ext_;
 static void tempo_(void) { if (ext_) return; spb = rate * 15.f / (float)g.bpm; }
-EXPORT(undo) int undo(void) { if (!undos) return 0; undo_at = (undo_at + UNDOS - 1) % UNDOS; undos--; int c = g.cur, p = g.part; ST_LOCK(); g = past[undo_at]; if (item >= g.nchain) item = 0; ST_FREE(); if (g.s[c].used) g.cur = (u8)c; g.part = (u8)p; tempo_(); bake(); return 1; }
+EXPORT(undo) int undo(void) { if (!undos) return 0; undos--; if (!song_in(past + past_end(undos), past_n[undos], &sv_t)) return 0; sv_t.slot = past_slot[undos]; int c = g.cur, p = g.part; ST_LOCK(); g = sv_t; if (item >= g.nchain) item = 0; ST_FREE(); if (g.s[c].used) g.cur = (u8)c; g.part = (u8)p; tempo_(); bake(); return 1; }
 EXPORT(undos_left) int undos_left(void) { return undos; }
 EXPORT(mark_) void mark_(void) { mark(); }
 static int sec_now(void) { return run && song_ && g.nchain ? g.chain[item % g.nchain] : g.cur; }

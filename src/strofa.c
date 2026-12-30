@@ -23,7 +23,6 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #define ST_FENCE()
 #define ST_SEND(st, a, b) web_send(st, a, b)
 #define ST_BLOCK 2048
-#define ST_UNDOS 40
 #define ST_BUILD "BROWSER"
 #endif
 enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 16, SOUNDS = 13, KITS = 8, SYN = 20, FXS = 12, LAYERS = 3 };
