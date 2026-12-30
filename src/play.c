@@ -6,7 +6,8 @@ static u32 steps_, begun;                                    /* sixteenths since
 typedef struct { float t, len; u8 n, vel, open; } cap_t;
 static cap_t cap[CAPS] ST_POOL; static int caps, cap_run, keep_ = 2; static float late;
 
-static void mark(void) { past[undo_at] = g; undo_at = (undo_at + 1) % UNDOS; if (undos < UNDOS) undos++; }
+static int dirty_(void);
+static void mark(void) { (void)dirty_(); past[undo_at] = g; undo_at = (undo_at + 1) % UNDOS; if (undos < UNDOS) undos++; }
 static void tempo_(void) { spb = rate * 15.f / (float)g.bpm; }
 EXPORT(undo) int undo(void) { if (!undos) return 0; undo_at = (undo_at + UNDOS - 1) % UNDOS; undos--; int c = g.cur, p = g.part; ST_LOCK(); g = past[undo_at]; if (item >= g.nchain) item = 0; ST_FREE(); if (g.s[c].used) g.cur = (u8)c; g.part = (u8)p; tempo_(); bake(); return 1; }
 EXPORT(undos_left) int undos_left(void) { return undos; }
@@ -21,7 +22,7 @@ static void blank(int si, int kind)
 }
 EXPORT(fresh) void fresh(void)
 {
-    static const u8 LV[PARTS] = {80, 78, 70, 80, 60}; if (g.ver) mark(); memset(&g, 0, sizeof g); g.ver = 1; g.key = 0; g.scale = 1; g.part = LEAD; g.bpm = 96; g.an_vary = 40; g.an_times = 3; g.an_wait = 1; for (int p = 0; p < PARTS; p++) g.level[p] = LV[p];
+    static const u8 LV[PARTS] = {80, 78, 70, 80, 60}; if (g.ver) mark(); memset(&g, 0, sizeof g); g.ver = 1; g.slot = 0; g.key = 0; g.scale = 1; g.part = LEAD; g.bpm = 96; g.an_vary = 40; g.an_times = 3; g.an_wait = 1; for (int p = 0; p < PARTS; p++) g.level[p] = LV[p];
     blank(0, K_OWN); g.nchain = 1; caps = 0; tempo_(); bake();
 }
 EXPORT(init) void init(float sr)
@@ -32,14 +33,18 @@ EXPORT(init) void init(float sr)
 }
 EXPORT(song) song_t *song(void) { return &g; }
 EXPORT(song_size) int song_size(void) { return (int)sizeof g; }
+static int song_ok(const song_t *q)                          /* every number of it in its range */
+{
+    int ok = q->an_on < 2 && q->an_by < PARTS && q->an_times < 10 && q->an_wait && q->an_wait < 5 && q->ver == 1 && q->slot <= 8 && q->an_vary <= 100 && q->key < 12 && q->scale < SCALES && q->cur < SECS && q->part < PARTS && q->bpm >= 40 && q->bpm <= 220 && q->nchain >= 1 && q->nchain <= CHAIN && q->s[0].used && q->swing < 50 && (!q->loop || q->loop == 1 || q->loop == 2 || q->loop == 4);
+    for (int i = 0; i < SECS && ok; i++) { const sec_t *s = &q->s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { const phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (f->n || !s->p[p].mine) && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
+    for (int p = 0; p < PARTS && ok; p++) ok = q->sound[p] < sounds(p) && iabs(q->tone[p]) <= 50 && iabs(q->shape[p]) <= 50 && iabs(q->room[p]) <= 50 && q->level[p] <= 100;
+    for (int i = 0; i < q->nchain && ok; i++) ok = q->chain[i] < SECS && q->s[q->chain[i]].used && q->how[i] < HOWS;
+    return ok && q->s[q->cur].used;
+}
 EXPORT(loaded) int loaded(void)                              /* a song was put back from outside: whole, or not at all */
 {
     if (!g.an_times) { g.an_vary = 40; g.an_times = 3; g.an_wait = 1; }      /* a song from before ANSWER */
-    int ok = g.an_on < 2 && g.an_by < PARTS && g.an_vary <= 100 && g.an_times < 10 && g.an_wait && g.an_wait < 5 && g.ver == 1 && g.key < 12 && g.scale < SCALES && g.cur < SECS && g.part < PARTS && g.bpm >= 40 && g.bpm <= 220 && g.nchain >= 1 && g.nchain <= CHAIN && g.s[0].used && g.swing < 50 && (!g.loop || g.loop == 1 || g.loop == 2 || g.loop == 4);
-    for (int i = 0; i < SECS && ok; i++) { sec_t *s = &g.s[i]; if (!s->used) continue; ok = s->kind <= K_BREAK && (s->bars == 2 || s->bars == 4 || s->bars == 8) && s->bank < GEN_AB_N && s->dens <= 100; for (int p = 0; p < PARTS && ok; p++) { phrase_t *f = &s->p[p].ph; ok = f->n <= NOTES && (!f->n || f->bars == 1 || f->bars == 2 || f->bars == 4 || f->bars == 8) && f->bars <= s->bars && s->p[p].stray <= 100; for (int k = 0; k < f->n && ok; k++) ok = f->e[k].at < f->bars * 16 && f->e[k].len && f->e[k].n < 128; } }
-    for (int p = 0; p < PARTS && ok; p++) ok = g.sound[p] < sounds(p) && iabs(g.tone[p]) <= 50 && iabs(g.shape[p]) <= 50 && iabs(g.room[p]) <= 50 && g.level[p] <= 100;
-    for (int i = 0; i < g.nchain && ok; i++) ok = g.chain[i] < SECS && g.s[g.chain[i]].used && g.how[i] < HOWS;
-    if (!ok || !g.s[g.cur].used) { memset(&g, 0, sizeof g); fresh(); undos = 0; return 0; }
+    if (!song_ok(&g)) { memset(&g, 0, sizeof g); fresh(); undos = 0; return 0; }
     tempo_(); bake(); return 1;
 }
 

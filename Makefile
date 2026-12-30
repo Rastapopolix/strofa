@@ -7,3 +7,4 @@ test: build/strofa.wasm
 	node tests/test.mjs
 	node tests/track.mjs
 	node tests/answer.mjs
+	node tests/songs.mjs

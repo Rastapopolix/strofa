@@ -221,6 +221,9 @@
 #pragma push_macro("PG_SONG")
 #undef PG_SONG
 #define PG_SONG st_PG_SONG
+#pragma push_macro("PG_SONGS")
+#undef PG_SONGS
+#define PG_SONGS st_PG_SONGS
 #pragma push_macro("PG_SOUND")
 #undef PG_SOUND
 #define PG_SOUND st_PG_SOUND
@@ -230,6 +233,11 @@
 #pragma push_macro("RING")
 #undef RING
 #define RING st_RING
+#pragma push_macro("R_")
+#undef R_
+#pragma push_macro("SAVE_N")
+#undef SAVE_N
+#define SAVE_N st_SAVE_N
 #pragma push_macro("SAW")
 #undef SAW
 #define SAW st_SAW
@@ -245,9 +253,15 @@
 #pragma push_macro("SECS")
 #undef SECS
 #define SECS st_SECS
+#pragma push_macro("SETS")
+#undef SETS
+#define SETS st_SETS
 #pragma push_macro("SINES")
 #undef SINES
 #define SINES st_SINES
+#pragma push_macro("SLOTS")
+#undef SLOTS
+#define SLOTS st_SLOTS
 #pragma push_macro("SND")
 #undef SND
 #define SND st_SND
@@ -260,9 +274,24 @@
 #pragma push_macro("SQUARE")
 #undef SQUARE
 #define SQUARE st_SQUARE
+#pragma push_macro("STR1")
+#undef STR1
+#define STR1 st_STR1
 #pragma push_macro("STRING")
 #undef STRING
 #define STRING st_STRING
+#pragma push_macro("SV_NONE")
+#undef SV_NONE
+#define SV_NONE st_SV_NONE
+#pragma push_macro("SV_OTHER")
+#undef SV_OTHER
+#define SV_OTHER st_SV_OTHER
+#pragma push_macro("SV_OURS")
+#undef SV_OURS
+#define SV_OURS st_SV_OURS
+#pragma push_macro("SV_TORN")
+#undef SV_TORN
+#define SV_TORN st_SV_TORN
 #pragma push_macro("SW")
 #undef SW
 #define SW st_SW
@@ -554,12 +583,21 @@
 #pragma push_macro("cq")
 #undef cq
 #define cq st_cq
+#pragma push_macro("crc_")
+#undef crc_
+#define crc_ st_crc_
 #pragma push_macro("deg_of")
 #undef deg_of
 #define deg_of st_deg_of
 #pragma push_macro("dim")
 #undef dim
 #define dim st_dim
+#pragma push_macro("dirty")
+#undef dirty
+#define dirty st_dirty
+#pragma push_macro("dirty_")
+#undef dirty_
+#define dirty_ st_dirty_
 #pragma push_macro("dot")
 #undef dot
 #define dot st_dot
@@ -599,6 +637,9 @@
 #pragma push_macro("enc")
 #undef enc
 #define enc st_enc
+#pragma push_macro("end_")
+#undef end_
+#define end_ st_end_
 #pragma push_macro("ended")
 #undef ended
 #define ended st_ended
@@ -617,6 +658,9 @@
 #pragma push_macro("fb")
 #undef fb
 #define fb st_fb
+#pragma push_macro("filled")
+#undef filled
+#define filled st_filled
 #pragma push_macro("find_chords")
 #undef find_chords
 #define find_chords st_find_chords
@@ -686,6 +730,12 @@
 #pragma push_macro("iabs")
 #undef iabs
 #define iabs st_iabs
+#pragma push_macro("image")
+#undef image
+#define image st_image
+#pragma push_macro("image_is")
+#undef image_is
+#define image_is st_image_is
 #pragma push_macro("in_chord")
 #undef in_chord
 #define in_chord st_in_chord
@@ -710,6 +760,9 @@
 #pragma push_macro("keep_answer_")
 #undef keep_answer_
 #define keep_answer_ st_keep_answer_
+#pragma push_macro("kept_")
+#undef kept_
+#define kept_ st_kept_
 #pragma push_macro("key_")
 #undef key_
 #define key_ st_key_
@@ -761,6 +814,12 @@
 #pragma push_macro("lim_f")
 #undef lim_f
 #define lim_f st_lim_f
+#pragma push_macro("line_")
+#undef line_
+#define line_ st_line_
+#pragma push_macro("lines")
+#undef lines
+#define lines st_lines
 #pragma push_macro("link")
 #undef link
 #define link st_link
@@ -851,6 +910,9 @@
 #pragma push_macro("panel")
 #undef panel
 #define panel st_panel
+#pragma push_macro("part_")
+#undef part_
+#define part_ st_part_
 #pragma push_macro("part_t")
 #undef part_t
 #define part_t st_part_t
@@ -872,6 +934,9 @@
 #pragma push_macro("put")
 #undef put
 #define put st_put
+#pragma push_macro("r32_")
+#undef r32_
+#define r32_ st_r32_
 #pragma push_macro("rate")
 #undef rate
 #define rate st_rate
@@ -953,6 +1018,24 @@
 #pragma push_macro("save_")
 #undef save_
 #define save_ st_save_
+#pragma push_macro("save_as")
+#undef save_as
+#define save_as st_save_as
+#pragma push_macro("save_buf")
+#undef save_buf
+#define save_buf st_save_buf
+#pragma push_macro("save_done")
+#undef save_done
+#define save_done st_save_done
+#pragma push_macro("save_due")
+#undef save_due
+#define save_due st_save_due
+#pragma push_macro("save_open")
+#undef save_open
+#define save_open st_save_open
+#pragma push_macro("save_wants")
+#undef save_wants
+#define save_wants st_save_wants
 #pragma push_macro("saw")
 #undef saw
 #define saw st_saw
@@ -1001,12 +1084,42 @@
 #pragma push_macro("song_")
 #undef song_
 #define song_ st_song_
+#pragma push_macro("song_clear")
+#undef song_clear
+#define song_clear st_song_clear
+#pragma push_macro("song_in")
+#undef song_in
+#define song_in st_song_in
+#pragma push_macro("song_line")
+#undef song_line
+#define song_line st_song_line
+#pragma push_macro("song_load")
+#undef song_load
+#define song_load st_song_load
+#pragma push_macro("song_ok")
+#undef song_ok
+#define song_ok st_song_ok
+#pragma push_macro("song_open")
+#undef song_open
+#define song_open st_song_open
+#pragma push_macro("song_out")
+#undef song_out
+#define song_out st_song_out
+#pragma push_macro("song_save")
+#undef song_save
+#define song_save st_song_save
+#pragma push_macro("song_set")
+#undef song_set
+#define song_set st_song_set
 #pragma push_macro("song_size")
 #undef song_size
 #define song_size st_song_size
 #pragma push_macro("song_t")
 #undef song_t
 #define song_t st_song_t
+#pragma push_macro("songs_full")
+#undef songs_full
+#define songs_full st_songs_full
 #pragma push_macro("sort")
 #undef sort
 #define sort st_sort
@@ -1028,6 +1141,36 @@
 #pragma push_macro("steps_")
 #undef steps_
 #define steps_ st_steps_
+#pragma push_macro("sv_ask")
+#undef sv_ask
+#define sv_ask st_sv_ask
+#pragma push_macro("sv_due")
+#undef sv_due
+#define sv_due st_sv_due
+#pragma push_macro("sv_full")
+#undef sv_full
+#define sv_full st_sv_full
+#pragma push_macro("sv_host")
+#undef sv_host
+#define sv_host st_sv_host
+#pragma push_macro("sv_im")
+#undef sv_im
+#define sv_im st_sv_im
+#pragma push_macro("sv_n")
+#undef sv_n
+#define sv_n st_sv_n
+#pragma push_macro("sv_quiet")
+#undef sv_quiet
+#define sv_quiet st_sv_quiet
+#pragma push_macro("sv_sc")
+#undef sv_sc
+#define sv_sc st_sv_sc
+#pragma push_macro("sv_t")
+#undef sv_t
+#define sv_t st_sv_t
+#pragma push_macro("sv_to")
+#undef sv_to
+#define sv_to st_sv_to
 #pragma push_macro("sweep_")
 #undef sweep_
 #define sweep_ st_sweep_
@@ -1121,6 +1264,12 @@
 #pragma push_macro("vp")
 #undef vp
 #define vp st_vp
+#pragma push_macro("w32_")
+#undef w32_
+#define w32_ st_w32_
+#pragma push_macro("w_")
+#undef w_
+#define w_ st_w_
 #pragma push_macro("white")
 #undef white
 #define white st_white

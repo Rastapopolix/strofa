@@ -2,8 +2,8 @@
  * Strofa: the FM-1 firmware's unity build, on Tessera's platform (Theo Dainis; Felucca's, by Leo Kuroshita, under it):
  *   python3 tessera/tools/build.py --app .
  * After Achuma's app.c. The platform keeps the boot, USB, the audio interrupt and the update entry; this file defines the app_* hooks and hands
- * the panel, the screen and the sound to src/strofa.c, the same code as the browser's. A first test build: it saves nothing, and writes to no flash
- * but the update entry's; no MIDI in or out, no USB host. */
+ * the panel, the screen and the sound to src/strofa.c, the same code as the browser's. The songs (src/save.c) are kept in one
+ * flash sector, STA_SECTOR, written only while stopped. No MIDI in or out yet, no USB host. */
 #include "build_options.h"
 #ifndef MELODEE_CACHE_RAM
 #define MELODEE_CACHE_RAM 0
@@ -30,6 +30,11 @@
 #define APP_USB_STR4 {22, 3, 'S', 0, 't', 0, 'r', 0, 'o', 0, 'f', 0, 'a', 0, ' ', 0, 'O', 0, 'u', 0, 't', 0}
 #define TESS_BIG_SCREEN 0
 #include <stdint.h>
+/* the songs' flash sector, and with it what the flash driver may write (before the HAL, whose files are compiled with this). Never anything in the app area
+ * [0x4000, 0x93000): the bootloader checks all of it. Reel, Rinse, Insular, Achuma, Carpincho, Ferric and Tessera MIDI's slot D use this sector too, so what
+ * is there is looked at first, and never written over without the player's yes (save.c, SV_OTHER) */
+#define STA_SECTOR 0xF9000u
+#define FL_RANGE_OK(off, n) (FL_STORE_OK(off, n) || FL_IN(off, n, FL_OTA_LO, FL_OTA_HI) || FL_IN(off, n, STA_SECTOR, STA_SECTOR + 0x1000u))
 #include "fm1_time.h"
 #include "fm1_sys.h"
 #include "fm1_power.h"
@@ -55,7 +60,20 @@
 #define MIDI_TICKS_PER_MS (1000u * FM1_TICKS_PER_US)
 #include "usb.c"
 #include "midi_uart.c"
-static void app_sysex_byte(uint8_t b) { (void)b; }
+/* F0 7D 'S' 'T' ..: the songs' backup (sta_sysex). Collected here (the USB interrupt), handled in the main loop, one at a time */
+static uint8_t sta_sx[80], sta_sx_at, sta_sx_on;
+static volatile uint8_t sta_sx_n;                       /* a whole message waits: its length (0: none) */
+static void app_sysex_byte(uint8_t b)
+{
+    if (b >= 0xF8u) return;                             /* (realtime, anywhere) */
+    if (b == 0xF0u) { sta_sx_on = !sta_sx_n; sta_sx_at = 0; return; }
+    if (!sta_sx_on) return;
+    if (b == 0xF7u) {
+        sta_sx_on = 0;
+        if (sta_sx_at > 3u && sta_sx[0] == 0x7Du && sta_sx[1] == 'S' && sta_sx[2] == 'T') { RING_PUBLISH(); sta_sx_n = sta_sx_at; }
+    } else if (b & 0x80u || sta_sx_at >= sizeof sta_sx) sta_sx_on = 0;
+    else sta_sx[sta_sx_at++] = b;
+}
 static int app_sysex_short(const uint8_t *m, uint32_t n) { (void)m; (void)n; return 0; }
 static void hexs(char *b, uint32_t v)
 {
@@ -89,6 +107,8 @@ static void crash_where(char *b, uint32_t audio, uint32_t stage, uint32_t page, 
 #include "device.c"
 typedef char sta_block_fits[(uint32_t)CTL <= (uint32_t)ST_BLOCK ? 1 : -1];
 
+static int sta_open(void);                              /* the sector, the backup (after the flash driver) */
+static void sta_songs(void);
 static uint32_t sta_master = 1024u;
 static uint16_t sta_ink[128];                            /* what each byte of the screen is now, for the panel */
 static void sta_inks(void)                               /* Tessera's MOSAIC inks, a part each, and white; faint: 42 in 100 */
@@ -111,6 +131,7 @@ static void app_boot_state(void)
     st_ring = (short *)(void *)_resource_start;
     memset(st_ring, 0, st_WET * sizeof(short));
     st_init(44100.0f);
+    (void)sta_open();
     sta_inks();
 }
 static void app_boot_cores(void) {}
@@ -128,7 +149,7 @@ static void app_uboot_screen(const char *what, uint32_t wake)
     lcd_fill(0, 0, 240, 240, T_BG);
     draw_text_box(0, 110, 240, &AF_M, what, T_THEME, 1);
 }
-static void app_service(uint32_t ms) { (void)ms; }
+static void app_service(uint32_t ms) { (void)ms; sta_songs(); }
 static void app_service_after(uint32_t ms) { (void)ms; }
 static void app_quiet(void) { st_go(0, 0, 0); }               /* (an update begins) */
 static void app_redraw(void) { gfx_forget(); }
@@ -223,9 +244,115 @@ static uint32_t app_audio_done(uint32_t all)
 #include "fm1_flash.h"
 #include "storage_hw.c"
 static uint8_t flash_ok;
+static int sta_put(const uint8_t *im)                   /* the image into the sector, read back; 1: right. The sound stops for the erase (0.05 - 0.3 s) */
+{
+    uint8_t b[128];
+    uint32_t tries, i, j, took, f;
+    int rc;
+    if (!flash_ok) return 0;
+    for (tries = 0; tries < 2u; tries++) {
+        fm1_wdt_feed();
+        f = irq_save();
+        audio_silence();
+        fm1__led_lines(0);
+        rc = FL_FAR(fl_erase4k_ram)(STA_SECTOR, &took);
+        irq_restore(f);
+        if (rc || fl_write(STA_SECTOR, im, st_SAVE_N)) continue;
+        for (i = 0; i < (uint32_t)st_SAVE_N; i += sizeof b) {
+            if (st_read(STA_SECTOR + i, b, sizeof b)) break;
+            for (j = 0; j < sizeof b && b[j] == im[i + j]; j++) {}
+            if (j < sizeof b) break;
+        }
+        if (i >= (uint32_t)st_SAVE_N) return 1;
+    }
+    return 0;
+}
+static int sta_open(void) { return st_save_open(flash_ok && !st_read(STA_SECTOR, st_sv_im, st_SAVE_N)); }
+
+/* ---- the backup (the install page; any SysEx tool): F0 7D 'S' 'T' cmd .. F7, after Reel's (presets.c) ----
+ * The page asks, the FM-1 answers, one message at a time; a chunk's number and a count are two bytes, the high seven bits first:
+ *   01             the songs, please  -> 10 nh nl (n chunks follow; 0: nothing saved yet), then 11 ih il data each
+ *   02 ih il data  chunk i of one to restore  -> 12 ih il
+ *   03 [1]         written, if it is whole and sound -> 13 r (0 written, and playing from now on; 1 not whole or not sound, nothing written;
+ *                  2 the flash refused it; 3 no flash; 4 another firmware's data is there: 03 01 writes over it)
+ * A chunk: 56 bytes, packed 7 bits a byte, the lowest first: 64 bytes. A backup file is the restore's own messages */
+#define STA_BK 56u
+#define STA_BK_N 69u
+typedef char sta_bk_fits[STA_BK * STA_BK_N >= st_SAVE_N && STA_BK * (STA_BK_N - 1u) < st_SAVE_N ? 1 : -1];
+static uint8_t sta_bk[STA_BK * STA_BK_N], sta_got[(STA_BK_N + 7u) / 8u];
+static uint32_t sta_bk_out = STA_BK_N;                    /* the next chunk to send (STA_BK_N: none) */
+static void sta_send(uint32_t cmd, const uint8_t *d, uint32_t n)
+{
+    uint8_t m[80];
+    uint32_t i, k = 5;
+    m[0] = 0xF0; m[1] = 0x7D; m[2] = 'S'; m[3] = 'T'; m[4] = (uint8_t)cmd;
+    for (i = 0; i < n && k < sizeof m - 1u; i++) m[k++] = d[i] & 0x7Fu;
+    m[k++] = 0xF7;
+    (void)ota_wire_send(m, k);
+}
+static int sta_sound(const uint8_t *im)                 /* is it Strofa's, and whole? */
+{
+    if (im[0] != 'S' || im[1] != 'T' || im[2] != 'R' || im[3] != '1') return 0;
+    return st_r32_(im + 4) == st_crc_(im, st_SAVE_N);
+}
+static uint32_t sta_restore(int over)
+{
+    uint32_t i;
+    if (!flash_ok) return 3;
+    for (i = 0; i < STA_BK_N; i++) if (!(sta_got[i >> 3] >> (i & 7u) & 1u)) return 1;
+    if (!sta_sound(sta_bk)) return 1;
+    if (st_sv_host == st_SV_OTHER && !over) return 4;
+    st_go(0, 0, 0);
+    if (!sta_put(sta_bk)) return 2;
+    if (!sta_open()) st_fresh();                        /* no song was open in it: a new one */
+    return 0;
+}
+static void sta_songs(void)                            /* each turn of the main loop */
+{
+    uint32_t n = sta_sx_n, i, acc = 0, nb = 0, k = 0;
+    if (st_save_due()) st_save_done(sta_put(st_sv_im));
+    if (n) {
+        const uint8_t *m = sta_sx + 3;                  /* (after 7D 'S' 'T') */
+        if (m[0] == 0x01u) {
+            uint8_t r[2] = {0, 0};
+            memset(sta_bk, 0, sizeof sta_bk);
+            sta_bk_out = STA_BK_N;
+            if (flash_ok && !st_read(STA_SECTOR, sta_bk, st_SAVE_N) && sta_sound(sta_bk)) { r[1] = STA_BK_N; sta_bk_out = 0; }
+            sta_send(0x10u, r, 2);
+        } else if (m[0] == 0x02u && n == 3u + 3u + 64u && !m[1] && m[2] < STA_BK_N) {
+            uint8_t a[2];
+            const uint32_t c = m[2];
+            if (!c) memset(sta_got, 0, sizeof sta_got);
+            sta_bk_out = STA_BK_N;                       /* (a backup going out stops) */
+            for (i = 0; i < 64u && k < STA_BK; i++) {
+                acc |= (uint32_t)(m[3 + i] & 0x7Fu) << nb; nb += 7u;
+                if (nb >= 8u) { sta_bk[c * STA_BK + k++] = (uint8_t)acc; acc >>= 8; nb -= 8u; }
+            }
+            sta_got[c >> 3] |= (uint8_t)(1u << (c & 7u));
+            a[0] = 0; a[1] = (uint8_t)c;
+            sta_send(0x12u, a, 2);
+        } else if (m[0] == 0x03u) {
+            uint8_t r = (uint8_t)sta_restore(n > 4u && m[1] == 1u);
+            if (r != 4u) memset(sta_got, 0, sizeof sta_got);
+            sta_send(0x13u, &r, 1);
+        }
+        RING_PUBLISH();
+        sta_sx_n = 0;
+    }
+    while (sta_bk_out < STA_BK_N && so_w - so_r + 24u <= SXQ) {   /* 24 packets a chunk: as there is room, never waiting */
+        uint8_t d[2u + 64u];
+        acc = nb = 0; k = 2;
+        d[0] = 0; d[1] = (uint8_t)sta_bk_out;
+        for (i = 0; i < STA_BK; i++) {
+            acc |= (uint32_t)sta_bk[sta_bk_out * STA_BK + i] << nb; nb += 8u;
+            while (nb >= 7u) { d[k++] = (uint8_t)(acc & 0x7Fu); acc >>= 7; nb -= 7u; }
+        }
+        sta_send(0x11u, d, k); sta_bk_out++;
+    }
+}
 #include "ota.c"
 #include "ota_hw.c"
-static void app_boot_storage(void)                      /* only what an interrupted update left */
+static void app_boot_storage(void)                      /* only what an interrupted update left; the songs: sta_open, after st_init */
 {
     uint32_t f = irq_save(), jid = FL_FAR(fl_jedec_ram)();
     flash_ok = jid == 0x856014u || jid == 0xB36014u;
