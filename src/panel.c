@@ -1,6 +1,6 @@
 /* The FM-1's panel: 14 buttons, 7 knobs, 27 keys, and what the screen shows of them. A first one, to try the idea with. Part of strofa.c's unit.
  * SELECT section, ALGORITHM part, PRESETS its sound; the four knobs by page: HOME (stray, level, keep, tempo), EDIT (the part's sound; the drums: their map first; then synth.c's pages. SELECT turns these), GLO (key; again: the tuning; the part's MIDI; again: clock and USB; crow; the faders. SELECT turns these too), SAVE + ARP (ANSWER), SAVE + SEL (the songs).
- * REC adds, SEQ grows, ARP another way, LFO other chords, ENV the part on or off, SEL mine or a suggestion, FX a new section, PLAY the section;
+ * REC adds, SEQ grows, ARP another way, LFO other chords, ENV the part on or off, SEL all mine, only its rhythm, only its notes, or a suggestion, FX a new section, PLAY the section;
  * SAVE held: PLAY the song, OCT- undo, SEQ shorter, LFO how the chords go, ARP answers, REC keeps the answer. HOME held: the buttons, and how hard the FM-1 works. */
 enum { B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC, B_OCTD, B_OCTU, BUTTONS };
 enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PG_SOUND, PG_ANS, PG_SONGS, PG_MIDI, PG_SYNC, PG_CROW, PG_FADE, PG_TUNE, PG_FILT, PG_AMP, PG_LFO1, PG_LFO2, PG_SEND, PG_ECHO, PG_VERB, PG_MIX, PAGES };      /* from PG_FILT, synth.c's knobs, four a page */
@@ -109,12 +109,12 @@ EXPORT(btn) void btn(int b, int on)
     switch (b) {
     case B_PLAY: if (save_) go(!(run && song_), 1, 0); else go(!run, 0, 0); break;
     case B_REC: if (page_ == PG_SONGS && !save_) { if (!g.slot || !filled(g.slot - 1)) say("NOTHING KEPT HERE"); else if (!clr) { clr = 1; say("REC AGAIN: CLEAR IT"); } else { clr = 0; song_clear(g.slot - 1); } break; }
-        if (save_) { say(keep_answer() ? "THE ANSWER IS KEPT" : "NO ANSWER TO KEEP"); if (!run && any_mine(&g.s[g.cur])) go(1, 0, 0); break; } { int n = add(); if (n) { say("KEPT AS THE "); copy(say_ + 12, PART_N[g.part], 9); if (!run) go(1, 0, 0); } else say("PLAY SOMETHING FIRST"); } break;
+        if (save_) { say(keep_answer() ? "THE ANSWER IS KEPT" : "NO ANSWER TO KEEP"); if (!run && any_mine(&g.s[g.cur])) go(1, 0, 0); break; } { int n = add(); if (n) { if (g.s[sec_now()].p[g.part].mine > M_ALL) say(g.s[sec_now()].p[g.part].mine == M_BEAT ? "KEPT: YOUR RHYTHM" : "KEPT: YOUR NOTES"); else { say("KEPT AS THE "); copy(say_ + 12, PART_N[g.part], 9); } if (!run) go(1, 0, 0); } else say("PLAY SOMETHING FIRST"); } break;
     case B_SEQ: if (save_) say(shrink() ? "SHORTER" : "AS SHORT AS IT GOES"); else say(grow() ? "GROWN" : "8 BARS IS THE MOST"); break;
     case B_ARP: if (save_) { if (g.an_on && page_ == PG_ANS) { set(V_ANS, 0, 0); page_ = PG_SONG; say("ANSWER OFF"); } else { set(V_ANS, 0, 1); page_ = PG_ANS; say("PLAY, THEN PAUSE"); } break; } other(); say("ANOTHER WAY"); break;
     case B_LFO: if (save_) { mark(); set(V_LOOP, 0, g.loop == 4 ? 0 : g.loop ? g.loop * 2 : 1); say(!g.loop ? "CHORDS COME HOME" : g.loop == 1 ? "ONE CHORD, HELD" : g.loop == 2 ? "CHORDS LOOP: 2 BARS" : "CHORDS LOOP: 4 BARS"); } else { rechord(); say("OTHER CHORDS"); } break;
     case B_ENV: mark(); p->on = !p->on; say(PART_N[g.part]); { int k = 0; while (say_[k]) k++; copy(say_ + k, p->on ? " ON" : " OFF", 5); } break;
-    case B_SEL: if (save_ || page_ == PG_SONGS) { page_ = page_ == PG_SONGS ? PG_SONG : PG_SONGS; break; } if (!p->ph.n) say("NOTHING OF YOURS YET"); else { mark(); set(V_MINE, g.part, !p->mine); say(p->mine ? "YOURS" : "A SUGGESTION"); } break;
+    case B_SEL: if (save_ || page_ == PG_SONGS) { page_ = page_ == PG_SONGS ? PG_SONG : PG_SONGS; break; } if (!p->ph.n) say("NOTHING OF YOURS YET"); else { static const char *const W[4] = {"A SUGGESTION", "ALL YOURS", "YOUR RHYTHM", "YOUR NOTES"}; mark(); set(V_MINE, g.part, g.part == DRUMS ? !p->mine : (p->mine + 1) & 3); say(W[p->mine]); } break;
     case B_FX: page_ = page_ == PG_NEW ? PG_SONG : PG_NEW; break;
     case B_EDIT: { const int at = ed_step(ed_at(), 1); if (at > 9) page_ = PG_SONG; else ed_go(at); } break;
     case B_GLO: { const int at = glo_at(); if (at == 5) page_ = PG_SONG; else settle(GLO_P[at + 1]); } break;
@@ -151,7 +151,7 @@ EXPORT(panel) const u8 *panel(float dt)                      /* the screen, with
 {
     draw(); { const char *w = host_news(usb_host); if (w) say(w); } { const int f = faders(dt); if (f) { if (f != FD_MOVED) { used_ = 1; dirty = 1; } if (page_ != PG_FADE || f != FD_MOVED) say(fd_say); } } if (run) sv_quiet = 0.f; else sv_quiet += dt; if (sv_ask > 0.f) sv_ask -= dt; if (say_t > 0.f) say_t -= dt; if (knob_t > 0.f) knob_t -= dt; if (home_) { home_t += dt; if (home_t > .5f) help_ = 1; }
     if (help_) {
-        static const char *const H[15][2] = {{"REC", "KEEP MY PLAYING"}, {"PLAY", "THIS SECTION"}, {"SEQ", "GROW IT"}, {"ARP", "ANOTHER WAY"}, {"LFO", "OTHER CHORDS"}, {"ENV", "PART ON OR OFF"}, {"SEL", "MINE OR NOT"}, {"FX", "SECTION OR SONG"}, {"EDIT", "ITS SOUND"}, {"GLO", "KEY, MIDI, GEAR"}, {"SAVE", "KEEPS THE SONG"}, {"", "PLAY ALL, SEL SONGS"}, {"", "OCT- UNDO, SEQ LESS"}, {"", "ARP ANSWER, LFO LOOP"}, {0, 0}};
+        static const char *const H[15][2] = {{"REC", "KEEP MY PLAYING"}, {"PLAY", "THIS SECTION"}, {"SEQ", "GROW IT"}, {"ARP", "ANOTHER WAY"}, {"LFO", "OTHER CHORDS"}, {"ENV", "PART ON OR OFF"}, {"SEL", "MINE, HOW MUCH"}, {"FX", "SECTION OR SONG"}, {"EDIT", "ITS SOUND"}, {"GLO", "KEY, MIDI, GEAR"}, {"SAVE", "KEEPS THE SONG"}, {"", "PLAY ALL, SEL SONGS"}, {"", "OCT- UNDO, SEQ LESS"}, {"", "ARP ANSWER, LFO LOOP"}, {0, 0}};
         memset(fb, 0, sizeof fb); for (int i = 0; H[i][0]; i++) { text(0, i * 8, H[i][0], 4); text(H[i][0][0] ? 30 : 0, i * 8, H[i][1], INK_W); }
         char b[8]; int x = text(0, 112, "LOAD ", INK_W | FAINT); num(b, load_); x = text(x, 112, b, INK_W); x = text(x, 112, "%", INK_W); x = text(x + 6, 112, "TOP ", INK_W | FAINT); num(b, load_top); x = text(x, 112, b, INK_W); text(x, 112, "%", INK_W); return fb;
     }

@@ -19,6 +19,7 @@ breakdown), or play them. Chain them, or let a song shape do it.
 
 - What you played is never written over. `song_t` holds phrases, seeds and settings only; every other note is worked out again by `bake()`. So undo is a copy of the
   song, and "use a suggestion" gives your phrase back.
+- *Half a phrase* (`mine`, SEL): only its rhythm (`own_line`, `own_bass` and `own_pads` take it in place of theirs; it has no say in the key or the chords), or only its notes (`on_a_beat`).
 - STRAY, one a part: 0 is what you played, note for note. (Drums: past 8, the last beat of the section is a fill.)
 - Until something with pitch is played, only the drums sound.
 
@@ -70,7 +71,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 
 | REC | ADD (SAVE held: keep the answer) | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
-| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
+| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | all mine, my rhythm, my notes, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
 | EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; again: tuning; the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
 

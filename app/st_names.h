@@ -18,6 +18,9 @@
 #pragma push_macro("BASS")
 #undef BASS
 #define BASS st_BASS
+#pragma push_macro("BASS_R")
+#undef BASS_R
+#define BASS_R st_BASS_R
 #pragma push_macro("BLOCK")
 #undef BLOCK
 #define BLOCK st_BLOCK
@@ -378,6 +381,9 @@
 #pragma push_macro("LH")
 #undef LH
 #define LH st_LH
+#pragma push_macro("LINE_R")
+#undef LINE_R
+#define LINE_R st_LINE_R
 #pragma push_macro("LOW_KEY")
 #undef LOW_KEY
 #define LOW_KEY st_LOW_KEY
@@ -399,6 +405,18 @@
 #pragma push_macro("MODAL")
 #undef MODAL
 #define MODAL st_MODAL
+#pragma push_macro("M_ALL")
+#undef M_ALL
+#define M_ALL st_M_ALL
+#pragma push_macro("M_BEAT")
+#undef M_BEAT
+#define M_BEAT st_M_BEAT
+#pragma push_macro("M_NOTES")
+#undef M_NOTES
+#define M_NOTES st_M_NOTES
+#pragma push_macro("M_SUGG")
+#undef M_SUGG
+#define M_SUGG st_M_SUGG
 #pragma push_macro("NOTES")
 #undef NOTES
 #define NOTES st_NOTES
@@ -983,6 +1001,9 @@
 #pragma push_macro("any_mine")
 #undef any_mine
 #define any_mine st_any_mine
+#pragma push_macro("any_notes")
+#undef any_notes
+#define any_notes st_any_notes
 #pragma push_macro("ao")
 #undef ao
 #define ao st_ao
@@ -1022,6 +1043,9 @@
 #pragma push_macro("bars_")
 #undef bars_
 #define bars_ st_bars_
+#pragma push_macro("beat_")
+#undef beat_
+#define beat_ st_beat_
 #pragma push_macro("beat_back")
 #undef beat_back
 #define beat_back st_beat_back
@@ -1805,6 +1829,9 @@
 #pragma push_macro("oct_")
 #undef oct_
 #define oct_ st_oct_
+#pragma push_macro("on_a_beat")
+#undef on_a_beat
+#define on_a_beat st_on_a_beat
 #pragma push_macro("open_")
 #undef open_
 #define open_ st_open_
@@ -1829,12 +1856,15 @@
 #pragma push_macro("own_drums")
 #undef own_drums
 #define own_drums st_own_drums
-#pragma push_macro("own_lead")
-#undef own_lead
-#define own_lead st_own_lead
+#pragma push_macro("own_line")
+#undef own_line
+#define own_line st_own_line
 #pragma push_macro("own_pads")
 #undef own_pads
 #define own_pads st_own_pads
+#pragma push_macro("pad_len")
+#undef pad_len
+#define pad_len st_pad_len
 #pragma push_macro("page_")
 #undef page_
 #define page_ st_page_

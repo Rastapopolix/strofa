@@ -12,6 +12,8 @@
 #pragma pop_macro("BARS")
 #undef BASS
 #pragma pop_macro("BASS")
+#undef BASS_R
+#pragma pop_macro("BASS_R")
 #undef BLOCK
 #pragma pop_macro("BLOCK")
 #undef BUTTONS
@@ -256,6 +258,8 @@
 #pragma pop_macro("LFO_")
 #undef LH
 #pragma pop_macro("LH")
+#undef LINE_R
+#pragma pop_macro("LINE_R")
 #undef LOW_KEY
 #pragma pop_macro("LOW_KEY")
 #undef LW
@@ -270,6 +274,14 @@
 #pragma pop_macro("MINE")
 #undef MODAL
 #pragma pop_macro("MODAL")
+#undef M_ALL
+#pragma pop_macro("M_ALL")
+#undef M_BEAT
+#pragma pop_macro("M_BEAT")
+#undef M_NOTES
+#pragma pop_macro("M_NOTES")
+#undef M_SUGG
+#pragma pop_macro("M_SUGG")
 #undef NOTES
 #pragma pop_macro("NOTES")
 #undef ORGAN
@@ -660,6 +672,8 @@
 #pragma pop_macro("answers_out")
 #undef any_mine
 #pragma pop_macro("any_mine")
+#undef any_notes
+#pragma pop_macro("any_notes")
 #undef ao
 #pragma pop_macro("ao")
 #undef ap
@@ -686,6 +700,8 @@
 #pragma pop_macro("baked_t")
 #undef bars_
 #pragma pop_macro("bars_")
+#undef beat_
+#pragma pop_macro("beat_")
 #undef beat_back
 #pragma pop_macro("beat_back")
 #undef begun
@@ -1210,6 +1226,8 @@
 #pragma pop_macro("nw")
 #undef oct_
 #pragma pop_macro("oct_")
+#undef on_a_beat
+#pragma pop_macro("on_a_beat")
 #undef open_
 #pragma pop_macro("open_")
 #undef other
@@ -1226,10 +1244,12 @@
 #pragma pop_macro("own_counter")
 #undef own_drums
 #pragma pop_macro("own_drums")
-#undef own_lead
-#pragma pop_macro("own_lead")
+#undef own_line
+#pragma pop_macro("own_line")
 #undef own_pads
 #pragma pop_macro("own_pads")
+#undef pad_len
+#pragma pop_macro("pad_len")
 #undef page_
 #pragma pop_macro("page_")
 #undef panel
