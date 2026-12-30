@@ -3,7 +3,7 @@ export const V=Object.fromEntries('KEY SCALE CUR PART BPM SWING SOUND LEVEL ON M
 export const P={D:0,B:1,H:2,L:3,C:4},SR=44100;
 const mod=new WebAssembly.Module(fs.readFileSync(new URL('../build/strofa.wasm',import.meta.url)));
 // live: FEEL TOUCH LIFE DRIFT. At nought, as nearly every test wants them, Strofa plays what is written
-export function boot(live=[0,0,0,0]){const e=new WebAssembly.Instance(mod).exports;e.init(SR);e.fresh();live.forEach((x,i)=>e.set(V.LIVE,i,x));
+export function boot(live=[0,0,0,0]){const e=new WebAssembly.Instance(mod).exports;e.init(SR);e.fresh();e.boot_at(9999);live.forEach((x,i)=>e.set(V.LIVE,i,x));
  const str=p=>{const m=new Uint8Array(e.memory.buffer);let s='';while(m[p])s+=String.fromCharCode(m[p++]);return s};
  const ev=(s,p)=>{const m=new Uint8Array(e.memory.buffer),a=e.notes(s,p),r=[];for(let i=0;i<e.count(s,p);i++)r.push({at:m[a+4*i]&127,len:m[a+4*i+1]&127,n:m[a+4*i+2]&127,off:((m[a+4*i]>>7<<3|m[a+4*i+1]>>7<<2|m[a+4*i+2]>>7<<1|m[a+4*i+3]&1)+8&15)-8,mine:m[a+4*i+3]>>7,vel:m[a+4*i+3]&127});return r};
  const run=secs=>{const o=[];for(let n=Math.round(secs*SR);n>0;n-=512){const p=e.mix(512);o.push(new Float32Array(e.memory.buffer,p,1024).slice())}return o};

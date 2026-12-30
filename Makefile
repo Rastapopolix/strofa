@@ -15,4 +15,5 @@ test: build/strofa.wasm
 	node tests/halves.mjs
 	node tests/feel.mjs
 	node tests/panel.mjs
+	node tests/boot.mjs
 	node tests/ui.mjs
