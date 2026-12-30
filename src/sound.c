@@ -92,18 +92,20 @@ static void drum(int n, int vel)
     case 49: o->noise = .30f * a; o->dn = fall(.55f); o->cut = .4f; o->tone = 2.f; break;
     default: o->noise = .26f * a; o->dn = fall(k[6]); o->cut = k[7]; o->tone = 2.f; break;
     }
+    { const float t = (float)g.live[L_TOUCH] * .01f; static u32 hits; hits += 3u; if (t > 0.f) { const float r = 1.f + dice_(hits) * t * .16f; o->amp *= r; o->noise *= r; o->cut *= 1.f + dice_(hits + 1u) * t * .2f; o->base *= 1.f + dice_(hits + 2u) * t * .012f; } }
     o->base *= tn; o->bend *= tn; o->da = 1.f - (1.f - o->da) / sh; o->dn = 1.f - (1.f - o->dn) / sh;       /* TONE: how high; SHAPE: how long */
 }
 static int as_drum(int n) { static const u8 D[12] = {36, 37, 38, 39, 42, 46, 42, 45, 39, 39, 49, 37}; return D[n % 12]; }      /* the drums under the keys: C kick, D snare, E and F the hats, G tom, A clap, B rim */
-static int out_note(int p, int n, int vel, float secs, int live);
+static int out_note(int p, int n, int vel, float secs, int live); static void heard_play(int p);
 static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up. live: 1 a key, 2 by MIDI */
 {
+    if (live) heard_play(part);
     if (out_note(part, n, vel, secs, live)) { lit[part] = 6; return 0; }
     if (part == DRUMS) { drum(live ? as_drum(n) : n, vel); return 0; }
     static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
     if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && !v[i].live == !live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
     if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
-    voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
+    float bright = 1.f; voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
     o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = n; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
     o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP) { o->a = a0; o->b = a0 * 3u; }
     if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len;
@@ -111,7 +113,9 @@ static voice_t *note(int part, int n, int vel, float secs, int live)      /* sec
         if (q >= 0.f) v[wired[w]].on = 0; wired[w] = (u8)at; o->on_wire = w; }      /* all in use: the faintest string is taken */
     o->amp = (.25f + .75f * (float)vel * (1.f / 127.f)) * s->gain; o->open = 1.f; { const i8 *y = g.syn[part]; const float ya = (float)y[SY_ATK] * .02f, yr = (float)y[SY_REL] * .02f, yd = y[SY_DEC] ? two_to((float)y[SY_DEC] * .96f) : 1.f, su = s->sus + (float)y[SY_SUS] * .02f; float a_ = s->att * (sh > 1.f ? sh : 1.f), r_ = s->rel * sh; if (ya < 0.f) a_ *= two_to(ya * 50.f); else a_ += ya * ya * 2.5f; if (yr < 0.f) r_ *= two_to(yr * 50.f); else r_ += yr * yr * 4.f; if (a_ < .001f) a_ = .001f; if (r_ < .004f) r_ = .004f;      /* the envelope as AMP has it: quicker than the sound, or seconds more */
         o->att = 1.f / (a_ * rate); o->da = fall(s->dec * sh * yd); o->sus = su < 0.f ? 0.f : su > 1.f ? 1.f : su; o->dr = fall(r_); o->df = fall(s->fdec * yd); }
-    o->ix = s->index * (.6f + .5f * (float)vel * (1.f / 127.f)) * (n > 84 ? .5f : 1.f); o->dix = s->idec > 0.f ? fall(s->idec) : 1.f; return o;
+    { const float t = (float)g.live[L_TOUCH] * .01f; if (t > 0.f) {      /* no two alike */
+        const u32 r = (u32)age * 5u; const float cents = 1.f + dice_(r) * t * .0032f; o->ia = (u32)((float)o->ia * cents); o->ib = (u32)((float)o->ib * (1.f + (cents - 1.f) * .6f)); o->ic = (u32)((float)o->ic * cents); o->open *= 1.f + dice_(r + 1u) * t * .3f; o->amp *= 1.f + dice_(r + 2u) * t * .12f; o->att *= 1.f + dice_(r + 3u) * t * .45f; bright = 1.f + dice_(r + 4u) * t * .3f; } }
+    o->ix = bright * s->index * (.6f + .5f * (float)vel * (1.f / 127.f)) * (n > 84 ? .5f : 1.f); o->dix = s->idec > 0.f ? fall(s->idec) : 1.f; return o;
 }
 IN_LINE float sweep_w(float at, int fine) { float w = fine ? 2.f * sn((u32)(hz(at) / rate * 2147483648.f)) : 2.f * sine[lim((int)(hz(at) / rate * .5f * (float)TAB), 1, 150)]; return w > .85f ? .85f : w; }      /* a cutoff, as a pitch, for the filters. fine: without the table's steps of 86 Hz, for a filter that is swept or rings */
 static ST_HOT void drums_out(int i0, int m, float lev)

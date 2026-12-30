@@ -77,9 +77,14 @@ static void picture(int c)
         for (int n = 0; n < 12; n++) { const int off = lim((tun_[60 + n] - (60 + n) * 1000) * 18 / 500, -18, 18), x = 1 + n * 10; rect(x, off > 0 ? 86 - off : 86, 8, iabs(off) + 1, INK_W | FAINT); rect(x, 85 - off, 8, 3, n == g.key ? INK_W : c); } break; }
     case PG_ANS: { const int a = get(V_ASTATE, 0), q = answerer(calln ? call_p : p), w = calln ? call_p : p; text(1, 54, "YOU", a == 1 ? INK_W : INK_W | MID); lane_(w, 63, 16); dotted(82, INK_W | FAINT); text(1, 85, PART_N[q], a > 1 ? INK_W : INK_W | MID); lane_(q, 94, 14); if (!g.an_on) text(SW - 17, 54, "OFF", INK_W | MID); break; }
     case PG_MIDI: { static const char *const O[OUTS] = {"FM-1", "BOTH", "MIDI", "CROW", "JF", "W/"}; for (int i = 0; i < PARTS; i++) { const int Y = 54 + 11 * i, was = g.part, o = mi_.out[i]; (void)was; if (i == p) { rect(0, Y - 1, 9, 9, i + 1); text(2, Y, P1_[i], 0); } else text(2, Y, P1_[i], i + 1); text(18, Y, O[o], i == p ? INK_W : INK_W | MID); if (o != O_FM1) text(54, Y, chan_name(i), i == p ? INK_W : INK_W | MID); if (o == O_BOTH || o == O_MIDI) text(84, Y, host_to4(mi_.dev[i]), i == p ? INK_W : INK_W | MID); } break; }
+    case PG_FEEL: {                                          /* the first bar, the grid dotted: where each note of the part falls, as FEEL has it. Yours are bright */
+        const int si_ = sec_now(); for (int k = 0; k < 16; k++) for (int j = 54; j < 106; j += k % 4 ? 6 : 2) dot(4 + k * 7, j, INK_W | FAINT); int any = 0;
+        for (int i = 0; i < bn[si_][p]; i++) { const ev_t e = bk[si_][p][i]; if (e.at >= 16) continue; const int o = off_(&e), x = 4 + e.at * 7 + near0_((float)(o * g.live[L_FEEL]) * (7.f / 1600.f)), m = e.vel & MINE; any |= o; rect(x, 58 + (i & 3) * 11, 2, 9, run && (at_ & 15) == e.at ? INK_W : m ? c : c | MID); }
+        if (!any && bn[si_][p]) { rect(20, 98, 80, 9, 0); mid_(99, "ON THE GRID", INK_W | MID); } break; }
     default: break;
     }
 }
+#include "land.c"
 /* ---- the settings, HOME held: Tessera's list, of what is set once and left alone ---- */
 enum { ROW_LOOK, ROW_DAY, ROW_CLOCK, ROW_KCH, ROW_USB, ROW_CWCLK, ROW_IN1, ROW_IN2, ROW_ZERO, ROW_FADERS, ROW_ABOUT, ROWS };
 typedef struct { const char *name, *says; } card_t;
