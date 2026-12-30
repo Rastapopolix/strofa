@@ -27,7 +27,7 @@ int main(void)
     memset((void *)0x10000, 0xFF, 0x200000);
     app_boot_settings(); app_boot_state(); app_master(1024);
     ok("the identity is Strofa's", !strcmp(MELODEE_ID, "FM-1_787"));
-    run_(400); for (i = 0; i < 240 * 240; i++) lit += scr[i] != 0; ok("the screen is drawn", blits > 4 && lit > 2000); ok("and silence", peak < 1e-4f);
+    run_(400); ok("the power-on plays", st_boot_t > .3f && st_boot_t < 2.3f && blits > 4); run_(2200); ok("and is over", st_boot_t > 2.3f); for (i = 0; i < 240 * 240; i++) lit += scr[i] != 0; ok("the screen is drawn", blits > 4 && lit > 2000); ok("and silence", peak < 1e-4f);
     for (i = 0; i < 7; i++) { static const unsigned K[7] = {4, 7, 11, 9, 7, 6, 4}; key(K[i], i == 6 ? 900 : 440); } ok("the keys sound", peak > .05f);
     press(st_B_REC); ok("REC keeps the tune", st_g.s[0].p[st_LEAD].ph.n == 7 && st_run); ok("in its key", st_g.key == 9 && st_g.scale == 1);
     press(st_B_SEQ); press(st_B_SEQ); ok("SEQ grows it", st_g.s[0].bars == 8);

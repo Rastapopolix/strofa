@@ -39,7 +39,7 @@ const fm = fm1($("fm"), { screen: "The FM-1's screen", names: { btn: ["A NEW SEC
 const cv = fm.canvas; cv.width = cv.height = 120; const g = cv.getContext("2d"), im = g.createImageData(120, 120);
 $("theme").onclick = () => { if (x) x.set_day(x.is_day() ? 0 : 1); };
 try {
-  x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("@@WASM@@"), (c) => c.charCodeAt()))).exports; window._x = x; x.init(44100); x.fresh(); songs();
+  x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("@@WASM@@"), (c) => c.charCodeAt()))).exports; window._x = x; x.init(44100); x.fresh(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) x.boot_at(9999); songs();
   let t0 = performance.now();
   const paint = (p) => { const m = x.colours(), b = new Uint8Array(x.memory.buffer, p, 14400), L = new Uint8Array(x.memory.buffer, m, 96), d = im.data; for (let i = 0; i < 14400; i++) { const c = (b[i] & 31) * 3; d[i * 4] = L[c]; d[i * 4 + 1] = L[c + 1]; d[i * 4 + 2] = L[c + 2]; d[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); };
   const frame = (t) => { requestAnimationFrame(frame); if (t - t0 < 32) return; const dt = Math.min(t - t0, 100) / 1000; t0 = t;

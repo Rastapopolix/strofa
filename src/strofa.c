@@ -67,5 +67,6 @@ static void web_send(int st, int a, int b);
 #include "play.c"
 #include "look.c"
 #include "screen.c"
+#include "mark.h"
 #include "panel.c"
 static int dirty_(void) { return dirty = 1; }
