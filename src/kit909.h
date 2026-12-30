@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * Made by tools/kits.py from Tessera's firmware/src/x0x/ (at e5bd1109): change it there. Tessera has it from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew
  * Cieplak; all GPL-3.0. The hats and the cymbal are Tessera's own (Melodee's): made here, not the recordings of the real one. */
+static void *volatile far_at;
+#define FAR_(f) (far_at = (void *)(f), (__typeof__(&(f)))far_at)
 static const float D9_TANH[514] ST_TABLE = {
     0.00000000f, 0.01562373f, 0.03123983f, 0.04684070f, 0.06241875f, 0.07796644f, 0.09347630f, 0.10894093f, 0.12435300f, 0.13970530f, 0.15499073f, 0.17020231f,
     0.18533320f, 0.20037672f, 0.21532634f, 0.23017571f, 0.24491866f, 0.25954921f, 0.27406159f, 0.28845021f, 0.30270973f, 0.31683500f, 0.33082112f, 0.34466340f,
@@ -646,7 +648,7 @@ static ST_LOOP void d9_render_bd(d9_bt_t *v, const float *nz, const d9_bus_t *bu
         else
             v->bd_df *= v->bd_mult;
         if (v->amp_hold_left > 0 && --v->amp_hold_left == 0)
-            d9_env_exp(&v->amp, 0.00001f, v->decay * 0.001f * D9_SR);
+            FAR_(d9_env_exp)(&v->amp, 0.00001f, v->decay * 0.001f * D9_SR);
         const float amp = d9_env_tick(&v->amp);
 
         v->ph += d9_inc(f);
@@ -698,7 +700,7 @@ static ST_LOOP void d9_render_sd(d9_bt_t *v, const float *nz, const d9_bus_t *bu
 
         if (v->snappy > 0.0f && !v->noise_gated) {
             if (v->noise_hold > 0 && --v->noise_hold == 0)
-                d9_env_exp(&v->noise_env, 0.00001f,
+                FAR_(d9_env_exp)(&v->noise_env, 0.00001f,
                            (v->noise_decay > 0.0f ? v->noise_decay : 120.0f) * 0.7f * 0.001f * D9_SR);
             float env = d9_env_tick(&v->noise_env);
             if (v->noise_hold <= 0) {
@@ -792,10 +794,10 @@ static ST_LOOP void d9_render_clap(d9_clap_t *v, const float *nz, const d9_bus_t
         if (v->pulse_index < 4) {
             if (v->next_pulse <= 0.0f) {
                 d9_env_set(&v->burst, amp[v->pulse_index]);
-                d9_env_exp(&v->burst, 0.00001f, v->burst_decay * D9_MS);
+                FAR_(d9_env_exp)(&v->burst, 0.00001f, v->burst_decay * D9_MS);
                 if (v->pulse_index == 3) {
                     d9_env_set(&v->tail, v->tail_level);
-                    d9_env_exp(&v->tail, 0.00001f, v->tail_decay * D9_MS);
+                    FAR_(d9_env_exp)(&v->tail, 0.00001f, v->tail_decay * D9_MS);
                 }
                 v->pulse_index++;
                 v->next_pulse = v->spread * D9_MS;
@@ -840,12 +842,12 @@ static void drum909_render_voice(drum909_t *d, int voice, const float *nz, float
 {
     d9_bus_t bus = {0}; bus.dry = dry;
     switch (voice) {
-    case D9_BD: d9_render_bd(&d->bt[0], nz, &bus, n); break;
-    case D9_SD: d9_render_sd(&d->bt[1], nz, &bus, n); break;
-    case D9_LT: case D9_MT: case D9_HT: d9_render_tom(&d->tom[voice-D9_LT], &d->bt[voice], nz, &bus, n); break;
-    case D9_RS: d9_render_rim(&d->rim, nz, &bus, n); break;
-    case D9_CP: d9_render_clap(&d->clap, nz, &bus, n); break;
-    default: if (voice >= D9_CH && voice <= D9_RD) d9_render_smp(&d->smp[voice-D9_CH], &bus, n); break;
+    case D9_BD: FAR_(d9_render_bd)(&d->bt[0], nz, &bus, n); break;
+    case D9_SD: FAR_(d9_render_sd)(&d->bt[1], nz, &bus, n); break;
+    case D9_LT: case D9_MT: case D9_HT: FAR_(d9_render_tom)(&d->tom[voice-D9_LT], &d->bt[voice], nz, &bus, n); break;
+    case D9_RS: FAR_(d9_render_rim)(&d->rim, nz, &bus, n); break;
+    case D9_CP: FAR_(d9_render_clap)(&d->clap, nz, &bus, n); break;
+    default: if (voice >= D9_CH && voice <= D9_RD) FAR_(d9_render_smp)(&d->smp[voice-D9_CH], &bus, n); break;
     }
 }
 

@@ -58,11 +58,13 @@ i = c.index("typedef struct {\n    float *dry;"); c = c[:i] + "typedef struct { 
 c = re.sub(r"d9_warm\(&(v->click_lp|t->noise_bp), nz(?: \+ m)?\)", r"d9_biquad_reset(&\1)", c)
 c = c[:c.index("static float *d9_dry_r;")] + c[c.index("static void drum909_render_voice("):c.index("static void d9_render(drum909_t")]
 c = c.replace("static void d9_render_", "static ST_LOOP void d9_render_")
+# (the loops are in another memory than the rest: a call from one to the other goes by its whole address)
+i = c.index("/* Kick (er99_bt_render"); j = c.index("static void drum909_render_voice("); c = c[:i] + c[i:j].replace("d9_env_exp(", "FAR_(d9_env_exp)(") + re.sub(r"(d9_render_\w+)\(", r"FAR_(\1)(", c[j:])
 o = types(h.join([d, ""]) + c)
 o = re.sub(r"static inline (?:__attribute__\(\(always_inline\)\) )?", "IN_LINE ", o).replace("D9_INLINE ", "IN_LINE ").replace("D9_NOINLINE ", "static __attribute__((noinline)) "); o = re.sub(r"#if defined\(__GNUC__\).*?#endif\n", "", o, count=1, flags=re.S)
 o = re.sub(r"^void drum909_", "static void drum909_", o, flags=re.M)
 o = f"""/* SPDX-License-Identifier: GPL-3.0-only
  * Made by tools/kits.py from Tessera's firmware/src/x0x/ (at {at}): change it there. Tessera has it from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew
  * Cieplak; all GPL-3.0. The hats and the cymbal are Tessera's own (Melodee's): made here, not the recordings of the real one. */
-""" + table("float", "D9_TANH", [f"{math.tanh(i / 64):.8f}f" for i in range(514)], 12) + o
+""" + "static void *volatile far_at;\n#define FAR_(f) (far_at = (void *)(f), (__typeof__(&(f)))far_at)\n" + table("float", "D9_TANH", [f"{math.tanh(i / 64):.8f}f" for i in range(514)], 12) + o
 (R / "src/kit909.h").write_text(o)

@@ -314,6 +314,8 @@
 #pragma pop_macro("EV_")
 #undef FAINT
 #pragma pop_macro("FAINT")
+#undef FAR_
+#pragma pop_macro("FAR_")
 #undef FD_0
 #pragma pop_macro("FD_0")
 #undef FD_KEPT
@@ -1698,6 +1700,8 @@
 #pragma pop_macro("fades")
 #undef fall
 #pragma pop_macro("fall")
+#undef far_at
+#pragma pop_macro("far_at")
 #undef fb
 #pragma pop_macro("fb")
 #undef fd_at

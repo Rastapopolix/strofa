@@ -405,6 +405,8 @@
 #pragma push_macro("FAINT")
 #undef FAINT
 #define FAINT st_FAINT
+#pragma push_macro("FAR_")
+#undef FAR_
 #pragma push_macro("FD_0")
 #undef FD_0
 #define FD_0 st_FD_0
@@ -2459,6 +2461,9 @@
 #pragma push_macro("fall")
 #undef fall
 #define fall st_fall
+#pragma push_macro("far_at")
+#undef far_at
+#define far_at st_far_at
 #pragma push_macro("fb")
 #undef fb
 #define fb st_fb
