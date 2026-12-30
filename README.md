@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" width="96" height="96" alt="">
+
 # Strofa
 
 A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune, a bass line, chords or a beat; the other parts fit themselves to it.
@@ -38,6 +40,10 @@ breakdown), or play them. Chain them, or let a song shape do it.
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
 rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
 
+**Feel** (`src/feel.c`; GLO's FEEL page): a note's timing is kept in the four bits its record had to spare, in sixteenths of a sixteenth, so it costs no memory: read it with `off_()`, set it with `off_to()`, and build notes with
+`EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. What LIFE changes is worked out from
+the round's number (`new_this()`), so nothing is kept and a song plays the same way every time. In a saved song the four knobs and the timing come after the 255 that ends it, where older builds stop reading.
+
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
 
@@ -73,7 +79,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | all mine, my rhythm, my notes, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
+| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays; feel; the pine (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
 | | | | | OCT+ | octave; held: help on the page or on what is touched (SAVE held: the colours) |
 
 A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's

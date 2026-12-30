@@ -31,11 +31,12 @@ enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section wa
 enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
 enum { M_SUGG, M_ALL, M_BEAT, M_NOTES };
 enum { MINE = 0x80 };                                        /* in a baked note's vel: exactly as it was played */
-typedef struct { u8 at, len, n, vel; } ev_t;                 /* sixteenths from the start; a MIDI note; 1..127 */
+typedef struct { u8 at : 7, ta : 1, len : 7, tb : 1, n : 7, tc : 1, vel; } ev_t;      /* sixteenths from the start; a MIDI note; 1..127. ta, tb, tc and vel's lowest bit: how far off the grid it was played (feel.c, off_) */
+#define EV_(a_, l_, n_, v_) {.at = (u8)(a_) & 127u, .len = (u8)(l_) & 127u, .n = (u8)(n_) & 127u, .vel = (u8)(v_)}
 typedef struct { u8 n, bars; ev_t e[NOTES]; } phrase_t;
 typedef struct { u8 mine, on, stray, seed; phrase_t ph; } part_t;       /* mine: what of ph is played: M_SUGG nothing (it is kept all the same), M_ALL, M_BEAT its rhythm on notes made up, M_NOTES its notes on a rhythm made up. An odd one's notes are yours */
 typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
-typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; i8 tone[PARTS], shape[PARTS], room[PARTS]; u8 an_on, an_by, an_vary, an_times, an_wait, slot, tune; i8 syn[PARTS][SYN], fx[FXS]; } song_t;      /* loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
+typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; i8 tone[PARTS], shape[PARTS], room[PARTS]; u8 an_on, an_by, an_vary, an_times, an_wait, slot, tune; i8 syn[PARTS][SYN], fx[FXS]; u8 live[4]; } song_t;      /* live: FEEL, TOUCH, LIFE, DRIFT, 0 to 100 (feel.c). loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
 static song_t g;                                             /* the whole song: the one thing that is saved, and undone. slot: which of the eight it is, from 1; 0, none yet */
 typedef struct { ev_t e[SECS][PARTS][BAKED]; u8 n[SECS][PARTS], c[SECS][BARS]; } baked_t;
 static baked_t two_[2] ST_POOL; static baked_t *bw = &two_[1], *volatile br = &two_[0];      /* worked out from it: one being written, one being played. They change places when a new one is whole */
@@ -60,6 +61,7 @@ static void web_send(int st, int a, int b);
 #include "gear.h"
 #include "faders.c"
 #pragma clang diagnostic pop
+#include "feel.c"
 #include "compose.c"
 #include "sound.c"
 #include "play.c"

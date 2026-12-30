@@ -4,7 +4,8 @@
  *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP, the colours, day      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V      4 FADERS  fd_out()
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
- *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
+ *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it.
+ *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. Older builds stop at the 255
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
@@ -36,7 +37,11 @@ static void song_out(song_t *q)
             if (nb) w_((int)acc);
         }
     }
-    w_(255);
+    w_(255); if (q->live[0] | q->live[1] | q->live[2] | q->live[3]) { w_(1); w_(4); w_(0); for (int i = 0; i < 4; i++) w_(q->live[i]); }
+    int any = 0, all = 0, acc = 0, k_2 = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { any |= off_(&q->s[i].p[p].ph.e[k]); all++; }
+    if (!any) return; const int by = (all + 1) / 2; w_(2); w_(by); w_(by >> 8);
+    for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { const int x = off_(&q->s[i].p[p].ph.e[k]) & 15; if (k_2++ & 1) { w_(acc | x << 4); acc = 0; } else acc = x; }
+    if (k_2 & 1) w_(acc);
 }
 static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that is whole, every number of it in range */
 {
@@ -48,11 +53,19 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
         int i = R_; if (i >= SECS) return 0; sec_t *s = &q->s[i]; s->used = 1; s->kind = (u8)R_; s->bars = (u8)R_; s->cseed = (u8)R_; s->bank = (u8)R_; s->x = (u8)R_; s->y = (u8)R_; s->dens = (u8)R_;
         for (int p = 0; p < PARTS; p++) {
             part_t *a = &s->p[p]; int f = R_; a->mine = (u8)(f & 1 ? 1 + (f >> 2 & 3) : 0); a->on = f >> 1 & 1; a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
-            for (int k = 0; k < a->ph.n; k++) { u8 b[4]; for (int j = 0; j < 4; j++) { while (nb < 7) { acc |= (u32)R_ << nb; nb += 8; } b[j] = (u8)(acc & 127u); acc >>= 7; nb -= 7; } a->ph.e[k] = (ev_t){b[0], (u8)(b[1] + 1), b[2], b[3]}; }
+            for (int k = 0; k < a->ph.n; k++) { u8 b[4]; for (int j = 0; j < 4; j++) { while (nb < 7) { acc |= (u32)R_ << nb; nb += 8; } b[j] = (u8)(acc & 127u); acc >>= 7; nb -= 7; } a->ph.e[k] = (ev_t)EV_(b[0], lim(b[1] + 1, 1, 127), b[2], b[3]); }
         }
     }
+    const int whole = at < n; if (whole) at++;
+    for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) off_to(&q->s[i].p[p].ph.e[k], 0);
+    while (whole && at + 3 <= n) {
+        const int tag = R_; int l = R_; l |= R_ << 8; const int to = at + l; if (to > n) break;
+        if (tag == 1 && l >= 4) for (int i = 0; i < 4; i++) q->live[i] = d[at + i];
+        if (tag == 2) { int j = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++, j++) if (j / 2 < l) { const int x = d[at + j / 2] >> (j & 1) * 4 & 15; off_to(&q->s[i].p[p].ph.e[k], x > 7 ? x - 16 : x); } }
+        at = to;
+    }
 #undef R_
-    return at < n && song_ok(q);
+    return whole && song_ok(q);
 }
 static const u8 *kept_(int tag, int *n)                      /* a part of the image */
 {

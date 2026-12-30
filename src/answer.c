@@ -1,5 +1,6 @@
 /* ANSWER, after Tessera's (itself after Zen-1's call and response; the idea only): play a phrase, pause, and a part answers it. Here the answers are written as Strofa grows a
  * phrase: the head kept, the tail turned away, and the last one comes home. think() writes them, from the screen's loop; the sound's interrupt only plays them. Part of strofa.c's unit. */
+static void later(int p, int n, int vel, float secs, float in);
 static cap_t call_[NOTES]; static int calln, call_p, call_done, ans_k; static u32 calls;
 static phrase_t cq, ao;                                      /* the call on the grid; the answer playing, or the last one */
 static ev_t said[NOTES]; static float said_t0; static volatile int saidn, said_i;
@@ -43,7 +44,7 @@ static void reply(void)                                      /* the next answer,
         for (int i = 0; i < ao.n; i++) ao.e[i].n = (u8)lim(ao.e[i].n + by, 24, 100);
     }
     const int soft = loops ? 90 : lim(96 - 9 * ans_k, 45, 100); ans_k++;
-    ST_LOCK(); for (int i = 0; i < ao.n; i++) { said[i] = ao.e[i]; said[i].vel = (u8)lim(ao.e[i].vel * soft / 100, 1, 127); } said_i = 0; saidn = ao.n; ST_FREE();
+    ST_LOCK(); for (int i = 0; i < ao.n; i++) { said[i] = ao.e[i]; said[i].vel = (u8)lim(ao.e[i].vel * soft / 100, 1, 127); off_to(&said[i], off_(&ao.e[i])); } said_i = 0; saidn = ao.n; ST_FREE();
 }
 static void think(void)                                      /* some thirty times a second */
 {
@@ -55,7 +56,7 @@ static void think(void)                                      /* some thirty time
         for (int i = 0; i < calln; i++) {
             int at = (int)(call_[i].t - t0 + .5f), n = dr ? as_drum(call_[i].n) : call_[i].n, dup = 0; if (at < 0) at = 0; if (at > 63) break; if (at > far) far = at;
             for (int k = 0; k < cq.n; k++) if (cq.e[k].at == at && (cq.e[k].n == n || (call_p != PADS && !dr))) { dup = 1; if (!dr) cq.e[k].n = (u8)n; }
-            if (!dup) cq.e[cq.n++] = (ev_t){(u8)at, (u8)(dr ? 1 : lim((int)(call_[i].len + .5f), 1, 16)), (u8)n, call_[i].vel};
+            if (!dup) { cq.e[cq.n] = (ev_t)EV_((u8)at, (u8)(dr ? 1 : lim((int)(call_[i].len + .5f), 1, 16)), (u8)n, call_[i].vel); off_to(&cq.e[cq.n++], run ? (int)((call_[i].t - t0 - (float)at) * 16.f) : 0); }
         }
         cq.bars = (u8)(far < 16 ? 1 : far < 32 ? 2 : 4); sort(cq.e, cq.n); if (!dr && call_p != PADS) tight(&cq);
         for (int i = 0; i < cq.n; i++) if (cq.e[i].at + cq.e[i].len > cq.bars * 16) cq.e[i].len = (u8)(cq.bars * 16 - cq.e[i].at);
@@ -69,7 +70,7 @@ static void think(void)                                      /* some thirty time
 }
 static ST_HOT void answers_out(void)                         /* from the interrupt: what is due */
 {
-    while (said_i < saidn) { const ev_t *e = &said[said_i]; const float t = said_t0 + (float)e->at; if (run ? !(t < (float)steps_) : t > free_) break; note(answerer(call_p), e->n, e->vel, (float)e->len * spb / rate * .9f, 0); said_i++; }
+    while (said_i < saidn) { const ev_t *e = &said[said_i]; const float t = said_t0 + (float)e->at; if (run ? !(t < (float)steps_) : t > free_) break; { const int o = off_(e); const float in = run && o > 0 ? (float)o * (float)g.live[L_FEEL] * spb * 6.25e-4f : 0.f; later(answerer(call_p), e->n, e->vel, (float)e->len * spb / rate * .9f, in); } said_i++; }
 }
 /* The answer kept: beside the call in its own part, or in the part that gave it, the call then kept too, so that they take turns */
 static int keep_answer(void)

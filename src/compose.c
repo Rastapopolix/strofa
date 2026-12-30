@@ -85,7 +85,7 @@ static int hit(const sec_t *s, int step, int part) { int d = thin(s, part), l = 
 
 /* ---- writing notes ---- */
 static ev_t *W; static int wn;                               /* where bake() is writing, and how many so far */
-static void put(int at, int len, int n, int vel) { if (wn < BAKED && at >= 0 && at < BARS * 16 && len > 0) W[wn++] = (ev_t){(u8)at, (u8)lim(len, 1, 127), (u8)lim(n, 0, 127), (u8)vel}; }
+static void put(int at, int len, int n, int vel) { if (wn < BAKED && at >= 0 && at < BARS * 16 && len > 0) W[wn++] = (ev_t)EV_((u8)at, (u8)lim(len, 1, 127), (u8)lim(n, 0, 127), (u8)vel); }
 static void sort(ev_t *e, int n) { for (int i = 1; i < n; i++) { ev_t t = e[i]; int j = i; while (j && (e[j - 1].at > t.at || (e[j - 1].at == t.at && e[j - 1].n > t.n))) { e[j] = e[j - 1]; j--; } e[j] = t; } }
 static void tight(phrase_t *f) { sort(f->e, f->n); for (int i = 0; i + 1 < f->n; i++) if (f->e[i + 1].at > f->e[i].at && f->e[i].at + f->e[i].len > f->e[i + 1].at) f->e[i].len = (u8)(f->e[i + 1].at - f->e[i].at); }      /* one line: a note ends where the next starts */
 static int chord_at(int s, int at) { return chord[s][(at >> 4) % BARS]; }
@@ -139,7 +139,7 @@ static void turn_into(const phrase_t *f, phrase_t *o, int kind, u32 sd)
         for (int i = 0; i < f->n; i++) { o->e[i].n = (u8)note_of(d[i] + up); o->e[i].vel = (u8)lim(o->e[i].vel + 12, 1, 127); }
         for (int i = 0; i < o->n && o->n < NOTES - 1; i++) if (o->e[i].len >= 4 && chance(60)) { ev_t e = o->e[i]; int h = e.len >= 8 ? 4 : 2; e.at = (u8)(e.at + e.len - h); e.len = (u8)h; o->e[i].len = (u8)(o->e[i].len - h); e.n = (u8)note_of(deg_of(e.n, 0) + (chance(70) ? 1 : 2)); for (int j = o->n; j > i + 1; j--) o->e[j] = o->e[j - 1]; o->e[i + 1] = e; o->n++; i++; }
     } else if (kind == K_CONTRAST) {                         /* its second half first, turned over, with fewer and longer notes */
-        int half = all / 2, k = 0, ax = d[0]; phrase_t t = {0, f->bars, {{0,0,0,0}}};
+        int half = all / 2, k = 0, ax = d[0]; phrase_t t; memset(&t, 0, sizeof t); t.bars = f->bars;
         for (int i = 0; i < f->n; i++) { ev_t e = f->e[i]; e.at = (u8)((e.at + half) % all); if (e.at % 4 && e.at % 4 != 2) continue; if (e.at % 4 && chance(45)) continue; e.n = (u8)note_of(2 * ax - d[i] + 2); t.e[t.n++] = e; }
         if (!t.n) t.e[t.n++] = f->e[0]; sort(t.e, t.n);
         for (int i = 0; i < t.n; i++) { int to = i + 1 < t.n ? t.e[i + 1].at : all; if (to <= t.e[i].at) continue; t.e[i].len = (u8)lim(to - t.e[i].at, 1, 10); while (t.e[i].n < 55) t.e[i].n += 12; while (t.e[i].n > 84) t.e[i].n -= 12; o->e[k++] = t.e[i]; }
@@ -168,7 +168,7 @@ static void on_a_beat(int si, int p, phrase_t *o)            /* the part's notes
         const int w = a->seed % 4, hits = w ? w == 3 ? 3 : 2 : 1, every = n <= bars * hits ? 0 : n <= bars * 4 ? 4 : n <= bars * 8 ? 2 : 1;      /* (too many for that: evenly, so that all of them fit) */
         for (int b = 0, i = 0; b < bars; b++) for (int k = 0, h = 0; k < 16; k++) {
             int l = every ? k % every ? 0 : every : pad_len(w, k); if (!l) continue; 
-            for (int j = g0[i]; j < g0[i + 1] && o->n < NOTES; j++) o->e[o->n++] = (ev_t){(u8)(b * 16 + k), (u8)l, f->e[j].n, (u8)(k ? 70 : 84)};
+            for (int j = g0[i]; j < g0[i + 1] && o->n < NOTES; j++) o->e[o->n++] = (ev_t)EV_((u8)(b * 16 + k), (u8)l, f->e[j].n, (u8)(k ? 70 : 84));
             if (++h == hits || n > bars) { i = (i + 1) % n; if (n <= bars) break; }
         }
         return;
@@ -176,7 +176,7 @@ static void on_a_beat(int si, int p, phrase_t *o)            /* the part's notes
     const char *r = p == BASS ? BASS_R[how ? how : 3] : LINE_R[how], *q = p == BASS ? r : LINE_R[(how + a->seed / 6 + 1) % 6]; int each = 0; for (int k = 0; k < 16; k++) each += (r[k] == 'x') + (q[k] == 'x');
     int bars = 2, dense = 0; if (n > each && s->bars >= 4) { bars = 4; each *= 2; } if (n > each) dense = n > bars * 8 ? 1 : 2;
     u8 at[65]; int m = 0; for (int k = 0; k < bars * 16; k++) if (dense ? k % dense == 0 : (k / 16 & 1 ? q : r)[k & 15] == 'x') at[m++] = (u8)k;
-    at[m] = (u8)(bars * 16); o->bars = (u8)bars; for (int i = 0; i < m; i++) for (int j = g0[i % n]; j < g0[i % n + 1] && o->n < NOTES; j++) o->e[o->n++] = (ev_t){at[i], (u8)lim(at[i + 1] - at[i], 1, 6), f->e[j].n, (u8)(at[i] % 8 ? 80 : 98)};
+    at[m] = (u8)(bars * 16); o->bars = (u8)bars; for (int i = 0; i < m; i++) for (int j = g0[i % n]; j < g0[i % n + 1] && o->n < NOTES; j++) o->e[o->n++] = (ev_t)EV_(at[i], (u8)lim(at[i + 1] - at[i], 1, 6), f->e[j].n, (u8)(at[i] % 8 ? 80 : 98));
 }
 
 /* ---- the chords: of each bar's seven, the run that suits the notes in it, moves well, and starts and ends where it should ---- */
@@ -249,7 +249,7 @@ static void find_chords(int si, const ev_t *tune, int nt)
 static void own_line(int si, int part, phrase_t *o, const phrase_t *beat)      /* no tune was played: two bars of one, on the chords. beat: its rhythm, if that was; its notes come next to each other, on the chord where it counts */
 {
     const part_t *p = &g.s[si].p[part]; const char *const *R = LINE_R; const int all = beat && beat->bars > 2 ? beat->bars * 16 : 32, low = part == COUNTER ? 52 : 60, top = part == COUNTER ? 72 : 81; seed(p->seed + (part == COUNTER ? 51u : 11u), (u32)si, g.s[si].cseed); const char *r = R[pick(6)], *q = chance(60) ? r : R[pick(6)]; int d = 5 * sc.n + tone_(chord[si][0], pick(3)), n = 0, l = 0, vl = 0; if (note_of(d) > top - 5) d -= sc.n;
-    for (int at = 0; at < all && n < NOTES; at++) { if (beat ? !(l = beat_(beat, at, &vl)) : (at < 16 ? r : q)[at & 15] != 'x' || (at > 27)) continue; int c = chord_at(si, at); if (at) d += chance(70) ? chance(50) ? 1 : -1 : chance(50) ? 2 : -2; if (note_of(d) > top) d -= 3; if (note_of(d) < low) d += 3; if (at % 4 == 0) d = to_chord(d, c, chance(50)); o->e[n++] = (ev_t){(u8)at, (u8)(beat ? l : 2), (u8)note_of(d), (u8)(beat ? vl : at % 8 ? 78 : 96)}; }
+    for (int at = 0; at < all && n < NOTES; at++) { if (beat ? !(l = beat_(beat, at, &vl)) : (at < 16 ? r : q)[at & 15] != 'x' || (at > 27)) continue; int c = chord_at(si, at); if (at) d += chance(70) ? chance(50) ? 1 : -1 : chance(50) ? 2 : -2; if (note_of(d) > top) d -= 3; if (note_of(d) < low) d += 3; if (at % 4 == 0) d = to_chord(d, c, chance(50)); o->e[n++] = (ev_t)EV_((u8)at, (u8)(beat ? l : 2), (u8)note_of(d), (u8)(beat ? vl : at % 8 ? 78 : 96)); }
     o->n = (u8)n; o->bars = (u8)(all / 16); if (beat) return; for (int i = 0; i < n; i++) o->e[i].len = (u8)lim((i + 1 < n ? o->e[i + 1].at : 32) - o->e[i].at, 1, 6);
 }
 static int root_note(int c, int was) { int n = note_of(c) % 12 + 24, b = n, bd = 99; for (; n < 47; n += 12) if (n >= 29) { int e = iabs(n - was) + (n > 43 ? 4 : 0); if (e < bd) { bd = e; b = n; } } return b; }
@@ -374,6 +374,7 @@ static void bake_one(int si)
         }
         sort(W, wn); bn[si][p] = (u8)wn;
     }
+    lean(si); for (int p = 0; p < PARTS; p++) leaning(si, p, bk[si][p], bn[si][p]);
 }
 static void bake(void) { if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
 #undef bk

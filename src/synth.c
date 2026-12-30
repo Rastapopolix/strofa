@@ -36,8 +36,10 @@ static float wave_(int w, float x, u32 k)                    /* -1 to 1, at x (0
     case 5: return dice_(k); default: { const float a = dice_(k), b = dice_(k + 1u); return a + (b - a) * x * x * (3.f - x - x); } }
 }
 static void lfo_start(void) { for (int p = 0; p < PARTS; p++) for (int i = 0; i < 2; i++) { lph[p][i] = 0.f; lturn[p][i] = (u32)(p * 64 + i * 7); } }      /* PLAY: they begin together, the same way each time */
+static float wn_[PARTS]; static u32 wk_[PARTS];               /* DRIFT: where each part is on its way, and which way it is on */
 static ST_HOT void turn_(int m)
 {
+    const float dr_ = (float)g.live[L_DRIFT] * .01f;
     for (int p = 0; p < PARTS; p++) {
         const i8 *y = g.syn[p]; now_t *o = &nw[p]; float dr = (float)y[SY_DRIVE] * .01f; o->type = (u8)y[SY_TYPE]; o->cut = (float)y[SY_CUT] * 1.2f; o->q = (float)y[SY_RES] * .01f; o->filt = (u8)(y[SY_TYPE] || y[SY_CUT] || y[SY_RES] || y[SY_ENV]);
         o->semi = o->tone = 0.f; o->pit = o->lev = 1.f; o->pan = (float)y[SY_PAN] * .01f; o->echo = (float)y[SY_ECHO] * .02f; o->verb = (float)y[SY_VERB] * .02f;
@@ -48,6 +50,7 @@ static ST_HOT void turn_(int m)
             switch (l[0]) { case TO_CUT: o->cut += a * 48.f; o->filt = 1; break; case TO_RES: o->q += a; o->filt = 1; break; case TO_PITCH: o->semi += a * (d < 0.f ? -d : d) * 12.f; break; case TO_TONE: o->tone += a * 50.f; break;
             case TO_LEVEL: o->lev *= 1.f - (d < 0.f ? -d : d) * .5f * (1.f - (d < 0.f ? -z : z)); break; case TO_PAN: o->pan += a * .5f; break; case TO_DRIVE: dr += a; break; case TO_ECHO: o->echo += a; break; default: o->verb += a; break; }
         }
+        if (dr_ > 0.f) { wn_[p] += (float)m / (rate * (13.f + 3.f * (float)p)); while (wn_[p] >= 1.f) { wn_[p] -= 1.f; wk_[p]++; } const u32 k = wk_[p] + (u32)p * 997u; o->tone += wave_(6, wn_[p], k) * dr_ * 26.f; const float w = wave_(6, wn_[p], k + 5003u) * dr_; o->verb += w * .35f; o->echo += wave_(6, wn_[p], k + 9001u) * dr_ * .2f; o->lev *= 1.f + w * .12f; }
         if (o->semi != 0.f) o->pit = two_to(o->semi); o->q = o->q < 0.f ? 0.f : o->q > 1.f ? 1.f : o->q; o->drive = dr < .005f ? 0.f : 1.f + dr * dr * 30.f + dr * 2.f; o->ease = 1.f / (1.f + dr * .8f);
     }
 }

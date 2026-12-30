@@ -1,0 +1,42 @@
+// FEEL, TOUCH, LIFE, DRIFT (src/feel.c): your timing kept, and lent; rounds that differ, but never in what you played; room for you; and at nought, nothing of it
+import assert from'node:assert';import{boot,V,P,TUNES,SR}from'./lib.mjs';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// what goes out, by MIDI: note, when (in samples), how loud
+const rig=live=>{const b=boot(live),{e}=b;let now=0;const log=[];b.step=(n=64)=>{e.mix(n);for(let q;q=e.midi_take()>>>0;){const s=q&255;if((s&0xF0)===0x90)log.push({t:now,ch:s&15,n:q>>8&127,v:q>>16&127})}now+=n};b.go=s=>{for(let i=0;i<s*SR/64;i++)b.step()};b.log=log;b.at=()=>now;b.out=()=>{for(let p=0;p<5;p++)e.set(V.PLAYS,p,2);b.step()};return b};
+const CH=[9,0,1,2,3];
+// a tune played to the drums, some notes late and some early
+const OFF=[.2,-.25,.12,-.12,.25,0,-.2,.1],TUNE=[62,65,67,65,62,60,64,69];
+const played=(live,off=OFF)=>{const b=rig(live),{e}=b;e.set(V.PART,0,3);e.keep(2);e.go(1,0,0);const s=b.spb()*SR;const t0=b.at();TUNE.forEach((n,i)=>{const at=(i*4+off[i])*s;while(b.at()-t0<Math.max(0,at))b.step(16);e.down(n,90+i);while(b.at()-t0<at+s*1.5)b.step(16);e.up(n)});while(b.at()-t0<31.6*s)b.step(16);assert.equal(e.add(),8);e.go(0,0,0);b.go(.2);b.out();b.log.length=0;return b};
+{ // kept to a sixteenth of a sixteenth, on the right step
+ const b=played([100,0,0,0]),x=b.ev(0,3).filter(q=>q.mine);assert.deepEqual(x.map(q=>q.at),[0,4,8,12,16,20,24,28]);x.forEach((q,i)=>assert(Math.abs(q.off/16-OFF[i])<.09,`note ${i}: ${q.off/16}, played ${OFF[i]}`));
+ const hear=(f,laps)=>{b.e.set(V.LIVE,0,f);b.log.length=0;const t0=b.at();b.e.go(1,0,0);b.go(b.spb()*32*laps-.05);b.e.go(0,0,0);b.go(.3);return b.log.filter(m=>m.ch===CH[3]).map(m=>(m.t-t0)/SR/b.spb())};
+ for(const f of[100,50,0]){const h=hear(f,2);assert(h.length>=16);x.forEach((q,i)=>{const w=q.at+q.off/16*f/100,want=i||w>0?w:0;assert(Math.abs(h[i]-want)<.03,`FEEL ${f}, note ${i}: ${h[i]} ${want}`);const again=q.at+32+q.off/16*f/100;assert(h.some(t=>Math.abs(t-again)<.03),`the second time, note ${i}`)})}
+ // the others lean with it, less far
+ const lead=b.ev(0,3),bass=b.ev(0,1);assert(bass.some(q=>q.off),'the bass leans');for(const q of bass){const m=lead.filter(z=>z.mine&&z.at%16===q.at%16);if(m.length){const w=m.reduce((s,z)=>s+z.off,0)/m.length*.75;assert(Math.abs(q.off-w)<=1.01,`${q.at}: ${q.off} ${w}`)}}
+ // saved and opened; a song with none of it is as it was
+ const im=z=>new Uint8Array(z.memory.buffer,z.save_buf(),3840);im(b.e).fill(255);b.e.save_open(1);b.e.set(V.LIVE,2,55);assert.equal(b.e.song_save(0),1);const c=boot();im(c.e).set(im(b.e));assert.equal(c.e.save_open(1),1);assert(same(c.ev(0,3),b.ev(0,3)));assert(same(c.ev(0,1),b.ev(0,1)));assert.equal(c.e.get(V.LIVE,2),55)}
+{ // on the grid is on the grid; and played to no beat at all, it is drawn in
+ const b=rig([100,0,0,0]);b.e.set(V.PART,0,3);TUNE.forEach((n,i)=>b.e.sample(+!i,i*4,2,n));b.e.add();for(let p=0;p<5;p++)assert(b.ev(0,p).every(q=>!q.off));const c=rig([100,0,0,0]),{e}=c;e.set(V.PART,0,3);let r=5;const rnd=()=>(r=(r*1103515245+12345)&0x7fffffff)/0x7fffffff;for(let i=0;i<12;i++){e.down(60+i%5,90);c.go(.1);e.up(60+i%5);c.go(.1+rnd()*.5)}e.add();const o=c.ev(0,3).map(q=>q.off);assert(o.length&&Math.sqrt(o.reduce((s,x)=>s+x*x,0)/o.length)<=5,o.join())}
+const rounds=(live,laps,f=()=>{})=>{const b=rig(live),{e}=b;b.play(P.L,TUNES.riff);b.play(P.B,[[38,4],[0,2],[38,2],[41,4],[36,4]]);while(e.grow());f(b);b.out();b.log.length=0;const t0=b.at();e.go(1,0,0);const len=b.spb()*128;b.go(len*laps-.02);const L=Array.from({length:laps},(_,i)=>b.log.filter(m=>Math.floor((m.t-t0)/SR/len+.002)===i).map(m=>({ch:m.ch,n:m.n,v:m.v,at:Math.round(((m.t-t0)/SR-i*len)/b.spb()*4)/4})));return{b,L}};
+const key=l=>l.map(m=>[m.ch,m.n,m.at].join()).sort();
+{ // LIFE: at nought every round is the same; turned up, they differ, a little; and what you played is in all of them
+ const{L}=rounds([0,0,0,0],3);assert(same(key(L[0]),key(L[1]))&&same(key(L[1]),key(L[2])),'at 0 as it is written');
+ for(const life of[30,100]){const{b,L:M}=rounds([0,0,life,0],6);const np=l=>key(l.filter(m=>m.ch!==CH[2]));assert(same(np(M[0]),np(L[0])),'the first time as written (a chord may do without its fourth note)');let ch=0;for(let i=1;i<6;i++){const a=key(M[0]),z=new Set(key(M[i])),d=a.filter(k=>!z.has(k)).length;ch+=d;assert(d<=(life===30?9:22),`round ${i}: ${d} changed`);for(const p of[1,3])for(const q of b.ev(0,p).filter(q=>q.mine))assert(M[i].some(m=>m.ch===CH[p]&&m.n===q.n&&Math.abs(m.at-q.at)<.3),`yours, round ${i}`)}assert(ch>(life===30?2:15),`LIFE ${life}: ${ch}`);console.log(`LIFE ${life}: about ${(ch/5).toFixed(1)} of ${L[0].length} notes a round`);
+  const{L:Z}=rounds([0,0,life,0],6);assert(same(M,Z),'the same way every time')}
+ // it keeps to the scale
+ const{b,L:M}=rounds([0,0,100,0],8),sc=[0,2,3,5,7,8,10].map(x=>(x+b.e.get(V.KEY,0))%12);assert.equal(b.e.get(V.SCALE,0),1);for(const l of M)for(const m of l)if(m.ch!==9&&m.ch!==CH[1]&&m.ch!==CH[3])assert(sc.includes(m.n%12),'in the scale '+m.n)}
+{ // room for you: while you play, the counter rests and the bass is softer; when you stop they are back
+ const hear=life=>{const b=rig([0,0,life,0]),{e}=b;b.play(P.B,[[38,4],[41,4],[36,8]]);while(e.grow());b.out();e.set(V.PART,0,3);e.go(1,0,0);b.log.length=0;for(let i=0;i<32;i++){e.down(72+i%3,90);b.go(b.spb()*1.5);e.up(72+i%3);b.go(b.spb()*.5)}const a=b.log.filter(m=>m.ch===CH[4]).length;b.go(b.spb()*8);b.log.length=0;b.go(b.spb()*64);return[a,b.log.filter(m=>m.ch===CH[4]).length]};
+ const[a0,z0]=hear(0),[a1,z1]=hear(60);assert(a0>4&&z0>4);assert(a1<=1,'it waits: '+a1);assert(z1>z0*.6,'and comes back')}
+{ // TOUCH: lines swell, yours stay as loud as you played them; the pads are strummed
+ const{b,L}=rounds([0,100,0,0],1),{L:F}=rounds([0,0,0,0],1),v=(l,c)=>l.filter(m=>m.ch===c).map(m=>m.v);assert(!same(v(L[0],CH[4]),v(F[0],CH[4])));assert(same(L[0].filter(m=>m.ch===CH[1]&&m.at<16).map(m=>m.v),F[0].filter(m=>m.ch===CH[1]&&m.at<16).map(m=>m.v)),'yours');void b;
+ const c=rig([0,100,0,0]);c.play(P.L,TUNES.riff);c.out();c.log.length=0;const t0=c.at();c.e.go(1,0,0);c.go(c.spb()*2);const h=c.log.filter(m=>m.ch===CH[2]).map(m=>(m.t-t0)/SR);assert(h.length>=3);assert(h[1]>h[0]+.008&&h[2]>h[1]+.008&&h.at(-1)<.09,'strummed: '+h.map(x=>x.toFixed(3)))
+ // no two alike: the same note, twice
+ const two=t=>{const d=boot([0,t,0,0]),{e}=d;e.set(V.PART,0,3);const one=()=>{e.down(64,90);const o=d.run(.3).flatMap(f=>[...f.slice(0,512)]);e.up(64);d.run(2);return Math.sqrt(o.reduce((s,x)=>s+x*x,0)/o.length)};return[one(),one(),one()]};const s=two(100);assert(Math.max(...s)/Math.min(...s)>1.01);}
+{ // a fill rises into a lift, and falls into a breakdown
+ const fill=(kind,t)=>{const b=rig([0,t,0,0]),{e}=b;b.play(P.L,TUNES.riff);while(e.grow());e.next(kind);b.out();b.log.length=0;e.go(1,1,0);b.go(b.spb()*127.8);return b.log.filter(m=>m.ch===9).slice(-4).reduce((s,m)=>s+m.v,0)};assert(fill(2,100)>fill(2,0)*1.05,'up');assert(fill(3,100)<fill(3,0)*.85,'down')}
+{ // DRIFT: it wanders, slowly, and comes to no harm
+ const lv=d=>{const b=boot([0,0,0,d]),{e}=b;b.play(P.L,TUNES.riff);e.go(1,0,0);const o=[];const L=b.spb()*32;for(let i=0;i<12;i++){let hi=0,q=0;for(const f of b.run(L))for(let j=1;j<512;j++){hi+=(f[j]-f[j-1])**2;q+=f[j]**2;assert(Math.abs(f[j])<=1)}o.push(hi/q)}return o.slice(2)};const sp=o=>(Math.max(...o)-Math.min(...o))/(o.reduce((s,x)=>s+x,0)/o.length),a=sp(lv(0)),z=sp(lv(100));console.log('DRIFT: brightness moves by',(a*100).toFixed(0)+'%, then',(z*100).toFixed(0)+'%');assert(z>a*1.5)}
+{ // anything at all, all of them up: whole, and nothing hangs
+ let r=7;const rnd=n=>(r=(r*1103515245+12345)&0x7fffffff,(r>>8)%n);const b=rig([100,100,100,100]),{e}=b;b.play(P.L,TUNES.riff);e.shape(4);let on=0;for(let i=0;i<6000;i++){switch(rnd(12)){case 0:e.go(rnd(3)>0,rnd(2),rnd(9));break;case 1:e.set(V.LIVE,rnd(4),rnd(101));break;case 2:e.set(V.CUR,0,rnd(4));break;case 3:e.set(V.SWING,0,rnd(41));break;case 4:e.set(V.BPM,0,40+rnd(181));break;case 5:e.other();break;case 6:e.set(V.PART,0,rnd(5));break;case 7:e.undo();break;case 8:e.add();break;case 9:e.shape(rnd(6));break;default:{const n=40+rnd(50);if(rnd(2))e.down(n,1+rnd(127));else e.up(n)}}const p=e.mix(1+rnd(600));for(const x of new Float32Array(e.memory.buffer,p,64))assert(Math.abs(x)<=1);while(e.midi_take())on++}assert.equal(e.loaded(),1);console.log('6000 random things, all four up: ok')}
+console.log('feel: ok');
