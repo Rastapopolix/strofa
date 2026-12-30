@@ -63,6 +63,7 @@ static void web_send(int st, int a, int b);
 #include "compose.c"
 #include "sound.c"
 #include "play.c"
+#include "look.c"
 #include "screen.c"
 #include "panel.c"
 static int dirty_(void) { return dirty = 1; }

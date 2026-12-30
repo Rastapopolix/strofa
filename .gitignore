@@ -5,5 +5,7 @@ tessera
 # made by `make` from src/ and web/: not kept, so that two PRs never clash on it
 web/index.html
 docs/try/
+web/fm1.html
+docs/fm1/
 docs/strofa.wasm
 build.log
