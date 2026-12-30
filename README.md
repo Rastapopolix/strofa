@@ -1,3 +1,5 @@
+<img src="docs/img/logo.svg" width="96" height="96" alt="">
+
 # Strofa
 
 A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune, a bass line, chords or a beat; the other parts fit themselves to it.
