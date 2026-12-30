@@ -97,6 +97,8 @@ static void crash_where(char *b, uint32_t audio, uint32_t stage, uint32_t page, 
 #define EXPORT(n) static
 #define ST_POOL __attribute__((section(".pool")))
 #define ST_HOT __attribute__((noinline, section(".audio_text"), aligned(16)))
+#define ST_LOOP __attribute__((noinline, section(".dsp_text")))
+#define ST_TABLE __attribute__((section(".dsp_tables")))
 #define ST_LOCK() const uint32_t lock_ = irq_save()
 #define ST_FREE() irq_restore(lock_)
 #define ST_FENCE() RING_PUBLISH()

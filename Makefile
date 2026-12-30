@@ -15,6 +15,7 @@ test: build/strofa.wasm
 	node tests/halves.mjs
 	node tests/perc.mjs
 	node tests/bars.mjs
+	node tests/kits.mjs
 	node tests/feel.mjs
 	node tests/panel.mjs
 	node tests/boot.mjs
