@@ -1,8 +1,8 @@
 // every page, every value of every knob, every part, night and day and every colour: no word leaves the screen or touches another; every help card fits; and only Tessera's colours
 import fs from'fs';import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
-const PAGES=19,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND'.split(' ');
+const PAGES=23,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS'.split(' ');
 const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());let n=0;const bad=new Set,look=w=>{e.panel(.03);n++;const l=e.lint();if(l)bad.add(w+': '+l)};
-for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if((g===1&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}}}
+for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||g>18)&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}}}
 e.page_to(0);e.panel(3);e.btn(6,1);e.panel(.5);e.btn(6,0);for(let r=0;r<11;r++){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);assert.equal(e.row_now(),r);look('row '+r);if(r<9)for(let i=0;i<70;i++){e.enc(4,i<35?-1:1);look('row '+r)}}
 for(const r of[9,10]){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);e.btn(13,1);e.btn(13,0);look('in '+r);if(r===9)for(let k=3;k<7;k++)for(let i=0;i<220;i++){e.enc(k,k===3&&i>110?-1:1);look('faders')}for(let id=0;id<24;id++)if(!e.card_fits(id)||e.lint())bad.add('card '+r+' '+id);e.btn(12,1);e.btn(12,0)}
 for(let r=0;r<11;r++){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);if(!e.card_fits(0)||e.lint())bad.add('card row '+r)}e.btn(6,1);e.btn(6,0);

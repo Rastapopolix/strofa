@@ -81,6 +81,11 @@ static void picture(int c)
         const int si_ = sec_now(); for (int k = 0; k < 16; k++) for (int j = 54; j < 106; j += k % 4 ? 6 : 2) dot(4 + k * 7, j, INK_W | FAINT); int any = 0;
         for (int i = 0; i < bn[si_][p]; i++) { const ev_t e = bk[si_][p][i]; if (e.at >= 16) continue; const int o = off_(&e), x = 4 + e.at * 7 + near0_((float)(o * g.live[L_FEEL]) * (7.f / 1600.f)), m = e.vel & MINE; any |= o; rect(x, 58 + (i & 3) * 11, 2, 9, run && (at_ & 15) == e.at ? INK_W : m ? c : c | MID); }
         if (!any && bn[si_][p]) { rect(20, 98, 80, 9, 0); mid_(99, "ON THE GRID", INK_W | MID); } break; }
+    case PG_PC1: case PG_PC2: case PG_PC3: case PG_PCM:      /* the three layers, a round of each: a tall bar is a hit, white the step it is at */
+        for (int l = 0; l < LAYERS; l++) {
+            const u8 *w = g.perc[l]; const int Y = 54 + 18 * l, me = page_ == PG_PCM || page_ - PG_PC1 == l, st = w[PC_STEPS], now = run ? (int)((steps_ + (u32)st - 1u) % (u32)st) : -1, ink = me ? c : c | FAINT; char b[2] = {(char)('1' + l), 0}; text(1, Y + 4, b, me ? INK_W : INK_W | MID);
+            for (int i = 0; i < st; i++) { const int h = perc_hit(w, i), x = 10 + i * 110 / st, wd = 110 / st - 2 > 9 ? 9 : 110 / st - 2; if (h) rect(x, Y + (h > 1 ? 0 : 3), wd, h > 1 ? 14 : 11, i == now ? INK_W : ink); else rect(x, Y + 12, wd, 2, i == now ? INK_W : ink | FAINT); }
+        } break;
     default: break;
     }
 }

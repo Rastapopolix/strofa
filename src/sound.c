@@ -1,6 +1,6 @@
 /* The sounds: sixteen of one kind of voice (two waves or a pair of sines, through a low-pass), a drum kit made of sines and noise,
  * an echo, Carpincho's reverb by way of Achuma, and Achuma's limiter. Part of strofa.c's unit. */
-enum { TAB = 1024, VOICES = 18, DRUMV = 8, BLOCK = ST_BLOCK };
+enum { TAB = 1024, VOICES = 18, DRUMV = 12, BLOCK = ST_BLOCK };
 static float sine[TAB + 1], reed[TAB + 1], reed2[TAB + 1], bars_[TAB + 1], semi[140], rate = 44100.f, spb = 6615.f, out[BLOCK * 4];
 #define IN_LINE static inline __attribute__((always_inline))
 IN_LINE float sn(u32 p) { u32 i = p >> 22; float f = (float)((p >> 6) & 0xFFFF) * (1.f / 65536.f); return sine[i] + (sine[i + 1] - sine[i]) * f; }
@@ -74,6 +74,7 @@ IN_LINE float saw(u32 p, u32 inc)                            /* its corner round
 }
 IN_LINE u32 inc_of(float f) { f = f / rate * 4294967296.f; return f > 1.9e9f ? 1900000000u : (u32)f; }
 #include "synth.c"
+#include "perc.c"
 static void drum(int n, int vel)
 {
     static const float K[KITS][8] = {      /* kick: pitch, its fall, its bend; snare: ring, body, tone; hat: length, how thin */
@@ -90,6 +91,16 @@ static void drum(int n, int vel)
     case 45: o->amp = .6f * a; o->da = fall(.11f); o->base = 105.f; o->bend = 60.f; o->db = fall(.03f); o->noise = .04f * a; o->dn = fall(.01f); break;
     case 46: o->noise = .24f * a; o->dn = fall(.14f); o->cut = k[7]; o->tone = 2.f; break;
     case 49: o->noise = .30f * a; o->dn = fall(.55f); o->cut = .4f; o->tone = 2.f; break;
+    case 76: o->amp = .34f * a; o->da = fall(.022f); o->base = 640.f; o->bend = 120.f; o->db = fall(.004f); break;                        /* perc.c's */
+    case 75: o->amp = .26f * a; o->da = fall(.026f); o->base = 1950.f; break;
+    case 31: o->amp = .22f * a; o->da = fall(.008f); o->base = 1250.f; o->noise = .16f * a; o->dn = fall(.007f); o->cut = .35f; break;
+    case 33: o->noise = .42f * a; o->dn = fall(.004f); o->cut = .25f; o->tone = 2.f; break;
+    case 70: o->noise = .26f * a; o->dn = fall(.032f); o->cut = .45f; o->tone = 2.f; break;
+    case 54: o->noise = .22f * a; o->dn = fall(.075f); o->cut = .60f; o->tone = 2.f; o->amp = .035f * a; o->da = fall(.05f); o->base = 6400.f; break;
+    case 56: o->amp = .20f * a; o->da = fall(.075f); o->base = 845.f; o->noise = .05f * a; o->dn = fall(.004f); break;
+    case 63: o->amp = .36f * a; o->da = fall(.085f); o->base = 185.f; o->bend = 70.f; o->db = fall(.010f); o->noise = .05f * a; o->dn = fall(.005f); break;
+    case 60: o->amp = .34f * a; o->da = fall(.055f); o->base = 330.f; o->bend = 110.f; o->db = fall(.008f); o->noise = .05f * a; o->dn = fall(.004f); break;
+    case 81: o->amp = .12f * a; o->da = fall(.22f); o->base = 4200.f; break;
     default: o->noise = .26f * a; o->dn = fall(k[6]); o->cut = k[7]; o->tone = 2.f; break;
     }
     { const float t = (float)g.live[L_TOUCH] * .01f; static u32 hits; hits += 3u; if (t > 0.f) { const float r = 1.f + dice_(hits) * t * .16f; o->amp *= r; o->noise *= r; o->cut *= 1.f + dice_(hits + 1u) * t * .2f; o->base *= 1.f + dice_(hits + 2u) * t * .012f; } }

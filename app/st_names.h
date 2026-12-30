@@ -104,6 +104,9 @@
 #pragma push_macro("DRUMV")
 #undef DRUMV
 #define DRUMV st_DRUMV
+#pragma push_macro("ED_N")
+#undef ED_N
+#define ED_N st_ED_N
 #pragma push_macro("ED_P")
 #undef ED_P
 #define ED_P st_ED_P
@@ -163,6 +166,9 @@
 #pragma push_macro("FT_OFF")
 #undef FT_OFF
 #define FT_OFF st_FT_OFF
+#pragma push_macro("FT_PERC")
+#undef FT_PERC
+#define FT_PERC st_FT_PERC
 #pragma push_macro("FT_ROOM")
 #undef FT_ROOM
 #define FT_ROOM st_FT_ROOM
@@ -306,6 +312,8 @@
 #pragma push_macro("H_KNOB")
 #undef H_KNOB
 #define H_KNOB st_H_KNOB
+#pragma push_macro("H_LAY")
+#undef H_LAY
 #pragma push_macro("H_LEFT")
 #undef H_LEFT
 #define H_LEFT st_H_LEFT
@@ -464,6 +472,9 @@
 #pragma push_macro("LAYER")
 #undef LAYER
 #define LAYER st_LAYER
+#pragma push_macro("LAYERS")
+#undef LAYERS
+#define LAYERS st_LAYERS
 #pragma push_macro("LEAD")
 #undef LEAD
 #define LEAD st_LEAD
@@ -608,6 +619,39 @@
 #pragma push_macro("PART_N")
 #undef PART_N
 #define PART_N st_PART_N
+#pragma push_macro("PC_ALL")
+#undef PC_ALL
+#define PC_ALL st_PC_ALL
+#pragma push_macro("PC_HITS")
+#undef PC_HITS
+#define PC_HITS st_PC_HITS
+#pragma push_macro("PC_LEVEL")
+#undef PC_LEVEL
+#define PC_LEVEL st_PC_LEVEL
+#pragma push_macro("PC_SET")
+#undef PC_SET
+#define PC_SET st_PC_SET
+#pragma push_macro("PC_SND")
+#undef PC_SND
+#define PC_SND st_PC_SND
+#pragma push_macro("PC_STEPS")
+#undef PC_STEPS
+#define PC_STEPS st_PC_STEPS
+#pragma push_macro("PC_TURN")
+#undef PC_TURN
+#define PC_TURN st_PC_TURN
+#pragma push_macro("PERCS")
+#undef PERCS
+#define PERCS st_PERCS
+#pragma push_macro("PERC_0")
+#undef PERC_0
+#define PERC_0 st_PERC_0
+#pragma push_macro("PERC_K")
+#undef PERC_K
+#define PERC_K st_PERC_K
+#pragma push_macro("PERC_N")
+#undef PERC_N
+#define PERC_N st_PERC_N
 #pragma push_macro("PG_AMP")
 #undef PG_AMP
 #define PG_AMP st_PG_AMP
@@ -647,6 +691,18 @@
 #pragma push_macro("PG_NEW")
 #undef PG_NEW
 #define PG_NEW st_PG_NEW
+#pragma push_macro("PG_PC1")
+#undef PG_PC1
+#define PG_PC1 st_PG_PC1
+#pragma push_macro("PG_PC2")
+#undef PG_PC2
+#define PG_PC2 st_PG_PC2
+#pragma push_macro("PG_PC3")
+#undef PG_PC3
+#define PG_PC3 st_PG_PC3
+#pragma push_macro("PG_PCM")
+#undef PG_PCM
+#define PG_PCM st_PG_PCM
 #pragma push_macro("PG_SEND")
 #undef PG_SEND
 #define PG_SEND st_PG_SEND
@@ -1086,6 +1142,9 @@
 #pragma push_macro("V_PART")
 #undef V_PART
 #define V_PART st_V_PART
+#pragma push_macro("V_PERC")
+#undef V_PERC
+#define V_PERC st_V_PERC
 #pragma push_macro("V_PLAYS")
 #undef V_PLAYS
 #define V_PLAYS st_V_PLAYS
@@ -1275,6 +1334,9 @@
 #pragma push_macro("beat_back")
 #undef beat_back
 #define beat_back st_beat_back
+#pragma push_macro("beats_")
+#undef beats_
+#define beats_ st_beats_
 #pragma push_macro("begun")
 #undef begun
 #define begun st_begun
@@ -2256,9 +2318,42 @@
 #pragma push_macro("past")
 #undef past
 #define past st_past
+#pragma push_macro("pc_at")
+#undef pc_at
+#define pc_at st_pc_at
 #pragma push_macro("pc_name")
 #undef pc_name
 #define pc_name st_pc_name
+#pragma push_macro("perc_get")
+#undef perc_get
+#define perc_get st_perc_get
+#pragma push_macro("perc_hit")
+#undef perc_hit
+#define perc_hit st_perc_hit
+#pragma push_macro("perc_hits")
+#undef perc_hits
+#define perc_hits st_perc_hits
+#pragma push_macro("perc_is0")
+#undef perc_is0
+#define perc_is0 st_perc_is0
+#pragma push_macro("perc_name")
+#undef perc_name
+#define perc_name st_perc_name
+#pragma push_macro("perc_new")
+#undef perc_new
+#define perc_new st_perc_new
+#pragma push_macro("perc_ok")
+#undef perc_ok
+#define perc_ok st_perc_ok
+#pragma push_macro("perc_set")
+#undef perc_set
+#define perc_set st_perc_set
+#pragma push_macro("perc_top")
+#undef perc_top
+#define perc_top st_perc_top
+#pragma push_macro("percs")
+#undef percs
+#define percs st_percs
 #pragma push_macro("phrase_t")
 #undef phrase_t
 #define phrase_t st_phrase_t
@@ -2487,6 +2582,12 @@
 #pragma push_macro("sine")
 #undef sine
 #define sine st_sine
+#pragma push_macro("slot_at")
+#undef slot_at
+#define slot_at st_slot_at
+#pragma push_macro("slot_now")
+#undef slot_now
+#define slot_now st_slot_now
 #pragma push_macro("sn")
 #undef sn
 #define sn st_sn
