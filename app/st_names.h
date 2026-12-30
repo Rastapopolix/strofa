@@ -118,18 +118,286 @@
 #pragma push_macro("CR_TRIG")
 #undef CR_TRIG
 #define CR_TRIG st_CR_TRIG
+#pragma push_macro("CTL")
+#undef CTL
+#define CTL st_CTL
+#pragma push_macro("CTL_LOG2")
+#undef CTL_LOG2
+#define CTL_LOG2 st_CTL_LOG2
 #pragma push_macro("C_LOCK")
 #undef C_LOCK
 #define C_LOCK st_C_LOCK
 #pragma push_macro("C_OWN")
 #undef C_OWN
 #define C_OWN st_C_OWN
+#pragma push_macro("D9_BD")
+#undef D9_BD
+#define D9_BD st_D9_BD
+#pragma push_macro("D9_BD_BASE_HZ")
+#undef D9_BD_BASE_HZ
+#pragma push_macro("D9_BD_DF_PER_MS")
+#undef D9_BD_DF_PER_MS
+#pragma push_macro("D9_BD_PHOLD_MS")
+#undef D9_BD_PHOLD_MS
+#pragma push_macro("D9_BP")
+#undef D9_BP
+#define D9_BP st_D9_BP
+#pragma push_macro("D9_CH")
+#undef D9_CH
+#define D9_CH st_D9_CH
+#pragma push_macro("D9_CP")
+#undef D9_CP
+#define D9_CP st_D9_CP
+#pragma push_macro("D9_CR")
+#undef D9_CR
+#define D9_CR st_D9_CR
+#pragma push_macro("D9_HP")
+#undef D9_HP
+#define D9_HP st_D9_HP
+#pragma push_macro("D9_HT")
+#undef D9_HT
+#define D9_HT st_D9_HT
+#pragma push_macro("D9_INV_TANH_1_6")
+#undef D9_INV_TANH_1_6
+#pragma push_macro("D9_INV_TANH_2_0")
+#undef D9_INV_TANH_2_0
+#pragma push_macro("D9_KIT")
+#undef D9_KIT
+#define D9_KIT st_D9_KIT
+#pragma push_macro("D9_LP")
+#undef D9_LP
+#define D9_LP st_D9_LP
+#pragma push_macro("D9_LT")
+#undef D9_LT
+#define D9_LT st_D9_LT
+#pragma push_macro("D9_MIN_EXP")
+#undef D9_MIN_EXP
+#pragma push_macro("D9_MS")
+#undef D9_MS
+#pragma push_macro("D9_MT")
+#undef D9_MT
+#define D9_MT st_D9_MT
+#pragma push_macro("D9_NUM")
+#undef D9_NUM
+#define D9_NUM st_D9_NUM
+#pragma push_macro("D9_OH")
+#undef D9_OH
+#define D9_OH st_D9_OH
+#pragma push_macro("D9_PHASE_PER_HZ")
+#undef D9_PHASE_PER_HZ
+#pragma push_macro("D9_PH_QUARTER")
+#undef D9_PH_QUARTER
+#pragma push_macro("D9_RD")
+#undef D9_RD
+#define D9_RD st_D9_RD
+#pragma push_macro("D9_RS")
+#undef D9_RS
+#define D9_RS st_D9_RS
+#pragma push_macro("D9_SD")
+#undef D9_SD
+#define D9_SD st_D9_SD
+#pragma push_macro("D9_SNAPPY_MIX")
+#undef D9_SNAPPY_MIX
+#pragma push_macro("D9_SR")
+#undef D9_SR
+#pragma push_macro("D9_TANH")
+#undef D9_TANH
+#define D9_TANH st_D9_TANH
+#pragma push_macro("D9_VCA_NORM")
+#undef D9_VCA_NORM
+#pragma push_macro("D9_VCA_VT")
+#undef D9_VCA_VT
+#pragma push_macro("DR8_HIT")
+#undef DR8_HIT
+#pragma push_macro("DR8_KNOBS")
+#undef DR8_KNOBS
+#pragma push_macro("DR8_OUT")
+#undef DR8_OUT
+#pragma push_macro("DRE_AT")
+#undef DRE_AT
+#pragma push_macro("DRE_LOW")
+#undef DRE_LOW
+#pragma push_macro("DRF_CB")
+#undef DRF_CB
+#define DRF_CB st_DRF_CB
+#pragma push_macro("DRF_CP")
+#undef DRF_CP
+#define DRF_CP st_DRF_CP
+#pragma push_macro("DRF_CYA")
+#undef DRF_CYA
+#define DRF_CYA st_DRF_CYA
+#pragma push_macro("DRF_CYB")
+#undef DRF_CYB
+#define DRF_CYB st_DRF_CYB
+#pragma push_macro("DRF_HAT")
+#undef DRF_HAT
+#define DRF_HAT st_DRF_HAT
+#pragma push_macro("DRF_M1")
+#undef DRF_M1
+#define DRF_M1 st_DRF_M1
+#pragma push_macro("DRF_M2")
+#undef DRF_M2
+#define DRF_M2 st_DRF_M2
+#pragma push_macro("DRF_MA")
+#undef DRF_MA
+#define DRF_MA st_DRF_MA
+#pragma push_macro("DRF_RS")
+#undef DRF_RS
+#define DRF_RS st_DRF_RS
+#pragma push_macro("DRF_SDN")
+#undef DRF_SDN
+#define DRF_SDN st_DRF_SDN
 #pragma push_macro("DRUMS")
 #undef DRUMS
 #define DRUMS st_DRUMS
 #pragma push_macro("DRUMV")
 #undef DRUMV
 #define DRUMV st_DRUMV
+#pragma push_macro("DR_2PI_FS")
+#undef DR_2PI_FS
+#pragma push_macro("DR_BANDS")
+#undef DR_BANDS
+#pragma push_macro("DR_BD")
+#undef DR_BD
+#define DR_BD st_DR_BD
+#pragma push_macro("DR_BD_G")
+#undef DR_BD_G
+#pragma push_macro("DR_CB")
+#undef DR_CB
+#define DR_CB st_DR_CB
+#pragma push_macro("DR_CB_FAST")
+#undef DR_CB_FAST
+#pragma push_macro("DR_CB_G")
+#undef DR_CB_G
+#pragma push_macro("DR_CH")
+#undef DR_CH
+#define DR_CH st_DR_CH
+#pragma push_macro("DR_CL")
+#undef DR_CL
+#define DR_CL st_DR_CL
+#pragma push_macro("DR_CL_G")
+#undef DR_CL_G
+#pragma push_macro("DR_CP")
+#undef DR_CP
+#define DR_CP st_DR_CP
+#pragma push_macro("DR_CP_G")
+#undef DR_CP_G
+#pragma push_macro("DR_CP_GAP")
+#undef DR_CP_GAP
+#pragma push_macro("DR_CP_N")
+#undef DR_CP_N
+#pragma push_macro("DR_CP_REV")
+#undef DR_CP_REV
+#pragma push_macro("DR_CY")
+#undef DR_CY
+#define DR_CY st_DR_CY
+#pragma push_macro("DR_CY_G")
+#undef DR_CY_G
+#pragma push_macro("DR_DUTY")
+#undef DR_DUTY
+#pragma push_macro("DR_F")
+#undef DR_F
+#pragma push_macro("DR_HAT_G")
+#undef DR_HAT_G
+#pragma push_macro("DR_HC")
+#undef DR_HC
+#define DR_HC st_DR_HC
+#pragma push_macro("DR_HT")
+#undef DR_HT
+#define DR_HT st_DR_HT
+#pragma push_macro("DR_LC")
+#undef DR_LC
+#define DR_LC st_DR_LC
+#pragma push_macro("DR_LEAK")
+#undef DR_LEAK
+#pragma push_macro("DR_LEN44")
+#undef DR_LEN44
+#pragma push_macro("DR_LIFE")
+#undef DR_LIFE
+#pragma push_macro("DR_LT")
+#undef DR_LT
+#define DR_LT st_DR_LT
+#pragma push_macro("DR_LVL")
+#undef DR_LVL
+#pragma push_macro("DR_MA")
+#undef DR_MA
+#define DR_MA st_DR_MA
+#pragma push_macro("DR_MA_G")
+#undef DR_MA_G
+#pragma push_macro("DR_MA_RISE")
+#undef DR_MA_RISE
+#pragma push_macro("DR_MC")
+#undef DR_MC
+#define DR_MC st_DR_MC
+#pragma push_macro("DR_METAL")
+#undef DR_METAL
+#pragma push_macro("DR_MS")
+#undef DR_MS
+#pragma push_macro("DR_MT")
+#undef DR_MT
+#define DR_MT st_DR_MT
+#pragma push_macro("DR_MV")
+#undef DR_MV
+#pragma push_macro("DR_N")
+#undef DR_N
+#define DR_N st_DR_N
+#pragma push_macro("DR_NOISY")
+#undef DR_NOISY
+#pragma push_macro("DR_OH")
+#undef DR_OH
+#define DR_OH st_DR_OH
+#pragma push_macro("DR_OSC")
+#undef DR_OSC
+#define DR_OSC st_DR_OSC
+#pragma push_macro("DR_P1")
+#undef DR_P1
+#pragma push_macro("DR_PEND")
+#undef DR_PEND
+#pragma push_macro("DR_PI_FS")
+#undef DR_PI_FS
+#pragma push_macro("DR_QUIET")
+#undef DR_QUIET
+#pragma push_macro("DR_RS")
+#undef DR_RS
+#define DR_RS st_DR_RS
+#pragma push_macro("DR_RS_G")
+#undef DR_RS_G
+#pragma push_macro("DR_RS_O")
+#undef DR_RS_O
+#pragma push_macro("DR_RS_V")
+#undef DR_RS_V
+#pragma push_macro("DR_SD")
+#undef DR_SD
+#define DR_SD st_DR_SD
+#pragma push_macro("DR_SD_G")
+#undef DR_SD_G
+#pragma push_macro("DR_SD_N")
+#undef DR_SD_N
+#pragma push_macro("DR_SHR44")
+#undef DR_SHR44
+#pragma push_macro("DR_SHR44_OR")
+#undef DR_SHR44_OR
+#pragma push_macro("DR_SIGH0")
+#undef DR_SIGH0
+#pragma push_macro("DR_SIGHS")
+#undef DR_SIGHS
+#pragma push_macro("DR_STEP44")
+#undef DR_STEP44
+#pragma push_macro("DR_TAU")
+#undef DR_TAU
+#pragma push_macro("DR_TOM")
+#undef DR_TOM
+#define DR_TOM st_DR_TOM
+#pragma push_macro("DR_TOM_DROP")
+#undef DR_TOM_DROP
+#pragma push_macro("DR_TOM_G")
+#undef DR_TOM_G
+#pragma push_macro("DR_TOM_N")
+#undef DR_TOM_N
+#pragma push_macro("DR_V1")
+#undef DR_V1
+#pragma push_macro("DR_X")
+#undef DR_X
 #pragma push_macro("EACH_BAR")
 #undef EACH_BAR
 #pragma push_macro("EV_")
@@ -137,6 +405,8 @@
 #pragma push_macro("FAINT")
 #undef FAINT
 #define FAINT st_FAINT
+#pragma push_macro("FAR_")
+#undef FAR_
 #pragma push_macro("FD_0")
 #undef FD_0
 #define FD_0 st_FD_0
@@ -167,12 +437,23 @@
 #pragma push_macro("FD_TRS")
 #undef FD_TRS
 #define FD_TRS st_FD_TRS
+#pragma push_macro("FM_LN2")
+#undef FM_LN2
+#pragma push_macro("FM_LOG2E")
+#undef FM_LOG2E
+#pragma push_macro("FM_PI")
+#undef FM_PI
+#pragma push_macro("FM_TWO_PI")
+#undef FM_TWO_PI
 #pragma push_macro("FOLD")
 #undef FOLD
 #define FOLD st_FOLD
 #pragma push_macro("FONT")
 #undef FONT
 #define FONT st_FONT
+#pragma push_macro("FS")
+#undef FS
+#define FS st_FS
 #pragma push_macro("FT_DENS")
 #undef FT_DENS
 #define FT_DENS st_FT_DENS
@@ -443,6 +724,12 @@
 #pragma push_macro("KITS")
 #undef KITS
 #define KITS st_KITS
+#pragma push_macro("KIT_808")
+#undef KIT_808
+#define KIT_808 st_KIT_808
+#pragma push_macro("KIT_909")
+#undef KIT_909
+#define KIT_909 st_KIT_909
 #pragma push_macro("KNOB_")
 #undef KNOB_
 #define KNOB_ st_KNOB_
@@ -785,6 +1072,27 @@
 #pragma push_macro("PHASE")
 #undef PHASE
 #define PHASE st_PHASE
+#pragma push_macro("P_E1")
+#undef P_E1
+#define P_E1 st_P_E1
+#pragma push_macro("P_E2")
+#undef P_E2
+#define P_E2 st_P_E2
+#pragma push_macro("P_E3")
+#undef P_E3
+#define P_E3 st_P_E3
+#pragma push_macro("P_E4")
+#undef P_E4
+#define P_E4 st_P_E4
+#pragma push_macro("P_E5")
+#undef P_E5
+#define P_E5 st_P_E5
+#pragma push_macro("P_E6")
+#undef P_E6
+#define P_E6 st_P_E6
+#pragma push_macro("P_N")
+#undef P_N
+#define P_N st_P_N
 #pragma push_macro("RATE_")
 #undef RATE_
 #define RATE_ st_RATE_
@@ -865,6 +1173,39 @@
 #pragma push_macro("SLOTS")
 #undef SLOTS
 #define SLOTS st_SLOTS
+#pragma push_macro("SLOTS_8")
+#undef SLOTS_8
+#define SLOTS_8 st_SLOTS_8
+#pragma push_macro("SL_BD")
+#undef SL_BD
+#define SL_BD st_SL_BD
+#pragma push_macro("SL_CH")
+#undef SL_CH
+#define SL_CH st_SL_CH
+#pragma push_macro("SL_CP")
+#undef SL_CP
+#define SL_CP st_SL_CP
+#pragma push_macro("SL_CY")
+#undef SL_CY
+#define SL_CY st_SL_CY
+#pragma push_macro("SL_OH")
+#undef SL_OH
+#define SL_OH st_SL_OH
+#pragma push_macro("SL_P1")
+#undef SL_P1
+#define SL_P1 st_SL_P1
+#pragma push_macro("SL_P2")
+#undef SL_P2
+#define SL_P2 st_SL_P2
+#pragma push_macro("SL_RS")
+#undef SL_RS
+#define SL_RS st_SL_RS
+#pragma push_macro("SL_SD")
+#undef SL_SD
+#define SL_SD st_SL_SD
+#pragma push_macro("SL_TOM")
+#undef SL_TOM
+#define SL_TOM st_SL_TOM
 #pragma push_macro("SND")
 #undef SND
 #define SND st_SND
@@ -979,6 +1320,9 @@
 #pragma push_macro("TAB")
 #undef TAB
 #define TAB st_TAB
+#pragma push_macro("TANH_Q15")
+#undef TANH_Q15
+#define TANH_Q15 st_TANH_Q15
 #pragma push_macro("TIME_W")
 #undef TIME_W
 #define TIME_W st_TIME_W
@@ -1628,6 +1972,9 @@
 #pragma push_macro("cl_")
 #undef cl_
 #define cl_ st_cl_
+#pragma push_macro("clamp")
+#undef clamp
+#define clamp st_clamp
 #pragma push_macro("cln_")
 #undef cln_
 #define cln_ st_cln_
@@ -1727,6 +2074,135 @@
 #pragma push_macro("cw_zero")
 #undef cw_zero
 #define cw_zero st_cw_zero
+#pragma push_macro("d8_")
+#undef d8_
+#define d8_ st_d8_
+#pragma push_macro("d8_s")
+#undef d8_s
+#define d8_s st_d8_s
+#pragma push_macro("d9_")
+#undef d9_
+#define d9_ st_d9_
+#pragma push_macro("d9_biquad_reset")
+#undef d9_biquad_reset
+#define d9_biquad_reset st_d9_biquad_reset
+#pragma push_macro("d9_biquad_set")
+#undef d9_biquad_set
+#define d9_biquad_set st_d9_biquad_set
+#pragma push_macro("d9_biquad_t")
+#undef d9_biquad_t
+#define d9_biquad_t st_d9_biquad_t
+#pragma push_macro("d9_biquad_tick")
+#undef d9_biquad_tick
+#define d9_biquad_tick st_d9_biquad_tick
+#pragma push_macro("d9_bt_init")
+#undef d9_bt_init
+#define d9_bt_init st_d9_bt_init
+#pragma push_macro("d9_bt_t")
+#undef d9_bt_t
+#define d9_bt_t st_d9_bt_t
+#pragma push_macro("d9_bt_trigger")
+#undef d9_bt_trigger
+#define d9_bt_trigger st_d9_bt_trigger
+#pragma push_macro("d9_bus_t")
+#undef d9_bus_t
+#define d9_bus_t st_d9_bus_t
+#pragma push_macro("d9_ceil")
+#undef d9_ceil
+#define d9_ceil st_d9_ceil
+#pragma push_macro("d9_clap_retune")
+#undef d9_clap_retune
+#define d9_clap_retune st_d9_clap_retune
+#pragma push_macro("d9_clap_t")
+#undef d9_clap_t
+#define d9_clap_t st_d9_clap_t
+#pragma push_macro("d9_diode16")
+#undef d9_diode16
+#define d9_diode16 st_d9_diode16
+#pragma push_macro("d9_diode20")
+#undef d9_diode20
+#define d9_diode20 st_d9_diode20
+#pragma push_macro("d9_emit")
+#undef d9_emit
+#define d9_emit st_d9_emit
+#pragma push_macro("d9_env_anchor")
+#undef d9_env_anchor
+#define d9_env_anchor st_d9_env_anchor
+#pragma push_macro("d9_env_exp")
+#undef d9_env_exp
+#define d9_env_exp st_d9_env_exp
+#pragma push_macro("d9_env_set")
+#undef d9_env_set
+#define d9_env_set st_d9_env_set
+#pragma push_macro("d9_env_t")
+#undef d9_env_t
+#define d9_env_t st_d9_env_t
+#pragma push_macro("d9_env_tick")
+#undef d9_env_tick
+#define d9_env_tick st_d9_env_tick
+#pragma push_macro("d9_exp_small")
+#undef d9_exp_small
+#define d9_exp_small st_d9_exp_small
+#pragma push_macro("d9_inc")
+#undef d9_inc
+#define d9_inc st_d9_inc
+#pragma push_macro("d9_noise")
+#undef d9_noise
+#define d9_noise st_d9_noise
+#pragma push_macro("d9_on")
+#undef d9_on
+#define d9_on st_d9_on
+#pragma push_macro("d9_render_bd")
+#undef d9_render_bd
+#define d9_render_bd st_d9_render_bd
+#pragma push_macro("d9_render_clap")
+#undef d9_render_clap
+#define d9_render_clap st_d9_render_clap
+#pragma push_macro("d9_render_rim")
+#undef d9_render_rim
+#define d9_render_rim st_d9_render_rim
+#pragma push_macro("d9_render_sd")
+#undef d9_render_sd
+#define d9_render_sd st_d9_render_sd
+#pragma push_macro("d9_render_smp")
+#undef d9_render_smp
+#define d9_render_smp st_d9_render_smp
+#pragma push_macro("d9_render_tom")
+#undef d9_render_tom
+#define d9_render_tom st_d9_render_tom
+#pragma push_macro("d9_rim_retune")
+#undef d9_rim_retune
+#define d9_rim_retune st_d9_rim_retune
+#pragma push_macro("d9_rim_t")
+#undef d9_rim_t
+#define d9_rim_t st_d9_rim_t
+#pragma push_macro("d9_shape")
+#undef d9_shape
+#define d9_shape st_d9_shape
+#pragma push_macro("d9_shape_prep")
+#undef d9_shape_prep
+#define d9_shape_prep st_d9_shape_prep
+#pragma push_macro("d9_shape_t")
+#undef d9_shape_t
+#define d9_shape_t st_d9_shape_t
+#pragma push_macro("d9_smp_rate")
+#undef d9_smp_rate
+#define d9_smp_rate st_d9_smp_rate
+#pragma push_macro("d9_smp_t")
+#undef d9_smp_t
+#define d9_smp_t st_d9_smp_t
+#pragma push_macro("d9_tanh")
+#undef d9_tanh
+#define d9_tanh st_d9_tanh
+#pragma push_macro("d9_tom_t")
+#undef d9_tom_t
+#define d9_tom_t st_d9_tom_t
+#pragma push_macro("d9_tom_trigger")
+#undef d9_tom_trigger
+#define d9_tom_trigger st_d9_tom_trigger
+#pragma push_macro("d9_tri")
+#undef d9_tri
+#define d9_tri st_d9_tri
 #pragma push_macro("day_")
 #undef day_
 #define day_ st_day_
@@ -1769,15 +2245,138 @@
 #pragma push_macro("down_")
 #undef down_
 #define down_ st_down_
+#pragma push_macro("dr8_filter")
+#undef dr8_filter
+#define dr8_filter st_dr8_filter
+#pragma push_macro("dr8_hit")
+#undef dr8_hit
+#define dr8_hit st_dr8_hit
+#pragma push_macro("dr8_run_into")
+#undef dr8_run_into
+#define dr8_run_into st_dr8_run_into
+#pragma push_macro("dr8_t")
+#undef dr8_t
+#define dr8_t st_dr8_t
+#pragma push_macro("dr8_tau")
+#undef dr8_tau
+#define dr8_tau st_dr8_tau
+#pragma push_macro("dr_bd")
+#undef dr_bd
+#define dr_bd st_dr_bd
+#pragma push_macro("dr_blk")
+#undef dr_blk
+#define dr_blk st_dr_blk
+#pragma push_macro("dr_cb")
+#undef dr_cb
+#define dr_cb st_dr_cb
+#pragma push_macro("dr_cl")
+#undef dr_cl
+#define dr_cl st_dr_cl
+#pragma push_macro("dr_clamp")
+#undef dr_clamp
+#define dr_clamp st_dr_clamp
+#pragma push_macro("dr_cp")
+#undef dr_cp
+#define dr_cp st_dr_cp
+#pragma push_macro("dr_cy")
+#undef dr_cy
+#define dr_cy st_dr_cy
+#pragma push_macro("dr_damp")
+#undef dr_damp
+#define dr_damp st_dr_damp
+#pragma push_macro("dr_exp")
+#undef dr_exp
+#define dr_exp st_dr_exp
+#pragma push_macro("dr_freq")
+#undef dr_freq
+#define dr_freq st_dr_freq
+#pragma push_macro("dr_hat")
+#undef dr_hat
+#define dr_hat st_dr_hat
+#pragma push_macro("dr_lp1")
+#undef dr_lp1
+#define dr_lp1 st_dr_lp1
+#pragma push_macro("dr_ma")
+#undef dr_ma
+#define dr_ma st_dr_ma
+#pragma push_macro("dr_metal")
+#undef dr_metal
+#define dr_metal st_dr_metal
+#pragma push_macro("dr_metal_tune")
+#undef dr_metal_tune
+#define dr_metal_tune st_dr_metal_tune
+#pragma push_macro("dr_off")
+#undef dr_off
+#define dr_off st_dr_off
+#pragma push_macro("dr_pow2")
+#undef dr_pow2
+#define dr_pow2 st_dr_pow2
+#pragma push_macro("dr_pulse")
+#undef dr_pulse
+#define dr_pulse st_dr_pulse
+#pragma push_macro("dr_res")
+#undef dr_res
+#define dr_res st_dr_res
+#pragma push_macro("dr_rs")
+#undef dr_rs
+#define dr_rs st_dr_rs
+#pragma push_macro("dr_scratch")
+#undef dr_scratch
+#define dr_scratch st_dr_scratch
+#pragma push_macro("dr_scratch_t")
+#undef dr_scratch_t
+#define dr_scratch_t st_dr_scratch_t
+#pragma push_macro("dr_sd")
+#undef dr_sd
+#define dr_sd st_dr_sd
+#pragma push_macro("dr_softclip")
+#undef dr_softclip
+#define dr_softclip st_dr_softclip
+#pragma push_macro("dr_tom")
+#undef dr_tom
+#define dr_tom st_dr_tom
+#pragma push_macro("dr_tuned")
+#undef dr_tuned
+#define dr_tuned st_dr_tuned
 #pragma push_macro("draw")
 #undef draw
 #define draw st_draw
+#pragma push_macro("dre_hit")
+#undef dre_hit
+#define dre_hit st_dre_hit
+#pragma push_macro("dre_next")
+#undef dre_next
+#define dre_next st_dre_next
+#pragma push_macro("dre_t")
+#undef dre_t
+#define dre_t st_dre_t
+#pragma push_macro("drf_bp")
+#undef drf_bp
+#define drf_bp st_drf_bp
+#pragma push_macro("drf_hp")
+#undef drf_hp
+#define drf_hp st_drf_hp
+#pragma push_macro("drf_t")
+#undef drf_t
+#define drf_t st_drf_t
 #pragma push_macro("drop")
 #undef drop
 #define drop st_drop
 #pragma push_macro("drum")
 #undef drum
 #define drum st_drum
+#pragma push_macro("drum909_init")
+#undef drum909_init
+#define drum909_init st_drum909_init
+#pragma push_macro("drum909_render_voice")
+#undef drum909_render_voice
+#define drum909_render_voice st_drum909_render_voice
+#pragma push_macro("drum909_t")
+#undef drum909_t
+#define drum909_t st_drum909_t
+#pragma push_macro("drum909_trigger")
+#undef drum909_trigger
+#define drum909_trigger st_drum909_trigger
 #pragma push_macro("drum_dx")
 #undef drum_dx
 #define drum_dx st_drum_dx
@@ -1862,6 +2461,9 @@
 #pragma push_macro("fall")
 #undef fall
 #define fall st_fall
+#pragma push_macro("far_at")
+#undef far_at
+#define far_at st_far_at
 #pragma push_macro("fb")
 #undef fb
 #define fb st_fb
@@ -1952,6 +2554,42 @@
 #pragma push_macro("first_free")
 #undef first_free
 #define first_free st_first_free
+#pragma push_macro("fm_bits_t")
+#undef fm_bits_t
+#define fm_bits_t st_fm_bits_t
+#pragma push_macro("fm_clampf")
+#undef fm_clampf
+#define fm_clampf st_fm_clampf
+#pragma push_macro("fm_cosf")
+#undef fm_cosf
+#define fm_cosf st_fm_cosf
+#pragma push_macro("fm_exp2_nf")
+#undef fm_exp2_nf
+#define fm_exp2_nf st_fm_exp2_nf
+#pragma push_macro("fm_exp2f")
+#undef fm_exp2f
+#define fm_exp2f st_fm_exp2f
+#pragma push_macro("fm_expf")
+#undef fm_expf
+#define fm_expf st_fm_expf
+#pragma push_macro("fm_fabsf")
+#undef fm_fabsf
+#define fm_fabsf st_fm_fabsf
+#pragma push_macro("fm_floorf")
+#undef fm_floorf
+#define fm_floorf st_fm_floorf
+#pragma push_macro("fm_log2f")
+#undef fm_log2f
+#define fm_log2f st_fm_log2f
+#pragma push_macro("fm_sin_pi")
+#undef fm_sin_pi
+#define fm_sin_pi st_fm_sin_pi
+#pragma push_macro("fm_sinf")
+#undef fm_sinf
+#define fm_sinf st_fm_sinf
+#pragma push_macro("fm_wrap_pi")
+#undef fm_wrap_pi
+#define fm_wrap_pi st_fm_wrap_pi
 #pragma push_macro("fold")
 #undef fold
 #define fold st_fold
@@ -1982,6 +2620,9 @@
 #pragma push_macro("g")
 #undef g
 #define g st_g
+#pragma push_macro("g8_")
+#undef g8_
+#define g8_ st_g8_
 #pragma push_macro("gap_")
 #undef gap_
 #define gap_ st_gap_
@@ -2183,6 +2824,12 @@
 #pragma push_macro("jf_let")
 #undef jf_let
 #define jf_let st_jf_let
+#pragma push_macro("kb_")
+#undef kb_
+#define kb_ st_kb_
+#pragma push_macro("kb_at")
+#undef kb_at
+#define kb_at st_kb_at
 #pragma push_macro("keep")
 #undef keep
 #define keep st_keep
@@ -2219,6 +2866,18 @@
 #pragma push_macro("kf_")
 #undef kf_
 #define kf_ st_kf_
+#pragma push_macro("kit_hit")
+#undef kit_hit
+#define kit_hit st_kit_hit
+#pragma push_macro("kit_plays")
+#undef kit_plays
+#define kit_plays st_kit_plays
+#pragma push_macro("kits_block")
+#undef kits_block
+#define kits_block st_kits_block
+#pragma push_macro("kits_on")
+#undef kits_on
+#define kits_on st_kits_on
 #pragma push_macro("kn_")
 #undef kn_
 #define kn_ st_kn_
@@ -2498,6 +3157,9 @@
 #pragma push_macro("nextd")
 #undef nextd
 #define nextd st_nextd
+#pragma push_macro("noise32")
+#undef noise32
+#define noise32 st_noise32
 #pragma push_macro("none_")
 #undef none_
 #define none_ st_none_
@@ -2681,6 +3343,9 @@
 #pragma push_macro("pk")
 #undef pk
 #define pk st_pk
+#pragma push_macro("pow2_q16")
+#undef pow2_q16
+#define pow2_q16 st_pow2_q16
 #pragma push_macro("pt_")
 #undef pt_
 #define pt_ st_pt_

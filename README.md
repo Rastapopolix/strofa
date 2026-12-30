@@ -59,7 +59,7 @@ in Achuma, Carpincho, Insular and Ferric.
 **crow** (`src/crow.c`, after Achuma's): a part can play crow's outputs, Just Friends or W/ in place of the FM-1's sound; crow's inputs can be the clock, the key or a reset. Nothing is sent until a setting uses
 it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
 
-**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
+**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), ten drum kits: eight of sines and noise, and two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera). TONE, SHAPE and
 ROOM are kept for each part.
 
 **The layers** (`src/perc.c`): three Euclidean lines of percussion. They are not baked into a section: each step asks them, counting from PLAY, so 5 or 7 steps run on across sections. Tag 3 in a song.
@@ -107,6 +107,6 @@ For the whole firmware on a PC, put a checkout of [Tessera](https://github.com/R
 ## Credits
 
 By Theo Dainis (Rastapopolix), made with Claude. The firmware stands on Tessera's FM-1 platform, which comes from Melodee (keremimo) and Felucca (Leo Kuroshita,
-Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). No connection with M-VAVE.
+Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). The 808 kit is Hügelton Instruments' and Kerem Kilic's, by way of Tessera; the 909 kit comes from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew Cieplak. No connection with M-VAVE.
 
 GPL-3.0-only: see `LICENSE`.

@@ -22,10 +22,12 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #define ST_FREE()
 #define ST_FENCE()
 #define ST_SEND(st, a, b) web_send(st, a, b)
+#define ST_LOOP __attribute__((noinline))                      /* a drum circuit's loop, and its tables, in what is left of the fast program memory */
+#define ST_TABLE
 #define ST_BLOCK 2048
 #define ST_BUILD "BROWSER"
 #endif
-enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 16, SOUNDS = 13, KITS = 8, SYN = 20, FXS = 12, LAYERS = 3 };
+enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 16, SOUNDS = 13, KITS = 10, SYN = 20, FXS = 12, LAYERS = 3 };
 enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
 enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
 enum { M_SUGG, M_ALL, M_BEAT, M_NOTES };

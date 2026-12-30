@@ -16,7 +16,7 @@ enum { SAW, SQUARE, SINES, SOFT, PHASE, FOLD, ORGAN, MODAL, VOX, AIR, SWARM, CHI
 static const char *const WAVE_N[WAVES] = {"SAW", "PULSE", "FM", "SOFT", "PHASE", "FOLD", "DRAWBAR", "MODAL", "MOUTH", "BREATH", "SWARM", "CHIP", "STRING"};
 typedef struct { const char *name; u8 wave; float apart, sub, cut, open, fdec, res, att, dec, sus, rel, ratio, index, idec, echo, verb, gain; } snd_t;      /* cut: a note's pitch; open: how many semitones the filter opens on each note (a mouth: how far). ratio, index, idec by engine: voices_out() */
 static const snd_t SND[PARTS][SOUNDS] = {
- {{.name = "TIGHT"}, {.name = "DEEP"}, {.name = "DUSTY"}, {.name = "CRISP"}, {.name = "BOOM"}, {.name = "PUNCH"}, {.name = "BRUSH"}, {.name = "TIN"}},
+ {{.name = "TIGHT"}, {.name = "DEEP"}, {.name = "DUSTY"}, {.name = "CRISP"}, {.name = "BOOM"}, {.name = "PUNCH"}, {.name = "BRUSH"}, {.name = "TIN"}, {.name = "808"}, {.name = "909"}},
  {{"ROUND", SOFT, 0.f, .5f, 70.f, 10.f, .12f, .9f, .004f, .5f, .55f, .06f, 0,0,0, 0.f, .02f, .36f}, {"SAW", SAW, .06f, .45f, 58.f, 26.f, .14f, .55f, .003f, .4f, .5f, .05f, 0,0,0, 0.f, .02f, .86f}, {"PLUCK", SQUARE, 0.f, .4f, 52.f, 38.f, .09f, .5f, .002f, .25f, .15f, .05f, 0,0,0, .05f, .03f, .95f}, {"RUBBER", SINES, 0.f, .4f, 96.f, 0.f, .1f, 1.f, .003f, .45f, .45f, .06f, 1.f, 1.6f, .12f, 0.f, .02f, .34f},
   {"ACID", PHASE, 0.f, 0.3f, 138.f, 0.f, 0.1f, 1.f, 0.003f, 0.35f, 0.45f, 0.06f, 1.f, 8.f, 0.13f, 0.f, 0.03f, 0.639f},
   {"FOLD", FOLD, 0.03f, 0.3f, 138.f, 0.f, 0.1f, 1.f, 0.003f, 0.4f, 0.5f, 0.06f, 0.7f, 3.f, 0.16f, 0.f, 0.03f, 0.384f},
@@ -60,7 +60,7 @@ static const snd_t SND[PARTS][SOUNDS] = {
 static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
 typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, f1, f2, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
-typedef struct { u8 on, n; u32 a, ia; float amp, da, bend, db, base, noise, dn, lo, was, tone, cut; } drum_t;
+typedef struct { u8 on, n; u32 a, ia, a2, ia2; float amp, da, bend, db, base, noise, dn, lo, lo2, was, tone, cut, low, two; } drum_t;
 static float hand_, hand_to; static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
 static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
 IN_LINE float lim_f(float x) { return x < 0.f ? 0.f : x > .95f ? .95f : x; }
@@ -75,21 +75,27 @@ IN_LINE float saw(u32 p, u32 inc)                            /* its corner round
 IN_LINE u32 inc_of(float f) { f = f / rate * 4294967296.f; return f > 1.9e9f ? 1900000000u : (u32)f; }
 #include "synth.c"
 #include "perc.c"
+#include "kits.c"
 static void drum(int n, int vel)
 {
-    static const float K[KITS][8] = {      /* kick: pitch, its fall, its bend; snare: ring, body, tone; hat: length, how thin */
-        {52.f, .11f, 150.f, .075f, .55f, 190.f, .022f, .30f}, {41.f, .30f, 110.f, .11f, .50f, 170.f, .030f, .35f}, {56.f, .09f, 90.f, .060f, .70f, 210.f, .018f, .62f}, {50.f, .13f, 230.f, .095f, .35f, 230.f, .028f, .12f},
-        {46.f, .55f, 60.f, .16f, .45f, 180.f, .035f, .20f}, {54.f, .16f, 300.f, .12f, .65f, 200.f, .040f, .24f}, {62.f, .06f, 40.f, .13f, .15f, 160.f, .045f, .50f}, {74.f, .05f, 260.f, .05f, .9f, 330.f, .012f, .08f}};
-    const float *k = K[g.sound[DRUMS] % KITS], tn = two_to((float)g.tone[DRUMS] * .24f), sh = two_to((float)g.shape[DRUMS] * .4f), a = (float)vel * (1.f / 127.f); drum_t *o = &dv[nextd]; nextd = (nextd + 1) % DRUMV; memset(o, 0, sizeof *o);
+    static const float K[KITS][8] = {      /* kick: pitch, its fall, its bend; hat: length, how thin; the open one; clap: length, how dark */
+        {52.f, .11f, 150.f, .022f, .30f, .14f, .070f, .22f}, {41.f, .30f, 110.f, .030f, .35f, .20f, .110f, .16f}, {56.f, .09f, 90.f, .018f, .62f, .10f, .045f, .34f}, {50.f, .13f, 230.f, .028f, .12f, .16f, .060f, .28f},
+        {46.f, .55f, 60.f, .035f, .20f, .22f, .090f, .20f}, {54.f, .16f, 300.f, .040f, .24f, .18f, .080f, .30f}, {62.f, .06f, 40.f, .045f, .50f, .12f, .055f, .12f}, {74.f, .05f, 260.f, .012f, .08f, .08f, .030f, .45f}},
+      S_[8][11] = {                        /* snare: its body's level, pitch, bend, how fast that falls, length; a second ring's level, and how far above; the noise's level, length, how much low is cut, how much high is let through */
+        {.29f, 188.f, 90.f, .010f, .045f, .45f, 1.62f, .42f, .042f, .10f, .75f}, {.30f, 142.f, 40.f, .020f, .070f, .15f, 1.50f, .40f, .075f, .03f, .16f}, {.12f, 230.f, 0.f, .010f, .020f, .60f, 2.10f, .74f, .019f, .32f, .95f}, {.30f, 215.f, 190.f, .012f, .050f, .30f, 1.80f, .46f, .030f, .16f, .85f},
+        {.17f, 176.f, 60.f, .030f, .150f, .80f, 1.47f, .30f, .130f, .08f, .40f}, {.40f, 168.f, 320.f, .007f, .035f, .10f, 1.60f, .42f, .055f, .05f, .55f}, {.05f, 320.f, 0.f, .010f, .012f, .00f, 1.00f, .56f, .085f, .06f, .34f}, {.26f, 420.f, 500.f, .005f, .022f, .70f, 2.76f, .52f, .013f, .45f, .98f}};
+    const int kit = g.sound[DRUMS] % KITS; if (n == 36) duck = 1.f - .75f * (float)vel * (1.f / 127.f);
+    if (kit_plays(kit, n)) { static u32 hits_; hits_ += 7u; lit[DRUMS] = 6; kit_hit(kit, n, vel, dice_(hits_) * (float)g.live[L_TOUCH] * .01f); return; }
+    const float *k = K[kit], *q_ = S_[kit < 8 ? kit : 0], tn = two_to((float)g.tone[DRUMS] * .24f), sh = two_to((float)g.shape[DRUMS] * .4f), a = (float)vel * (1.f / 127.f); drum_t *o = &dv[nextd]; nextd = (nextd + 1) % DRUMV; memset(o, 0, sizeof *o);
     if (n == 42) for (int i = 0; i < DRUMV; i++) if (dv[i].n == 46) dv[i].dn = fall(.004f);                /* the closed hat shuts the open one */
     o->n = (u8)n; o->on = 1; o->da = o->dn = .99f; o->cut = .3f; lit[DRUMS] = 6;
     switch (n) {
-    case 36: o->amp = .95f * a; o->da = fall(k[1]); o->base = k[0]; o->bend = k[2]; o->db = fall(.016f); o->noise = .10f * a; o->dn = fall(.002f); duck = 1.f - .75f * a; break;
-    case 38: o->amp = .42f * a * k[4]; o->da = fall(.05f); o->base = k[5]; o->bend = 80.f; o->db = fall(.01f); o->noise = .44f * a; o->dn = fall(k[3]); o->cut = .12f; break;
-    case 39: o->noise = .5f * a; o->dn = fall(.07f); o->cut = .22f; o->tone = 1.f; break;                   /* clap: three quick ones */
+    case 36: o->amp = .95f * a; o->da = fall(k[1]); o->base = k[0]; o->bend = k[2]; o->db = fall(.016f); o->noise = .10f * a; o->dn = fall(.002f); break;
+    case 38: o->amp = q_[0] * a; o->base = q_[1]; o->bend = q_[2]; o->db = fall(q_[3]); o->da = fall(q_[4]); o->two = q_[5]; o->ia2 = inc_of(q_[1] * q_[6] * tn); o->noise = q_[7] * a; o->dn = fall(q_[8]); o->low = q_[9]; o->cut = q_[10]; o->tone = 3.f; break;
+    case 39: o->noise = .5f * a; o->dn = fall(k[6]); o->cut = k[7]; o->tone = 1.f; break;                   /* clap: three quick ones */
     case 37: o->amp = .4f * a; o->da = fall(.012f); o->base = 840.f; o->db = .9f; o->noise = .2f * a; o->dn = fall(.004f); break;
     case 45: o->amp = .6f * a; o->da = fall(.11f); o->base = 105.f; o->bend = 60.f; o->db = fall(.03f); o->noise = .04f * a; o->dn = fall(.01f); break;
-    case 46: o->noise = .24f * a; o->dn = fall(.14f); o->cut = k[7]; o->tone = 2.f; break;
+    case 46: o->noise = .24f * a; o->dn = fall(k[5]); o->cut = k[4]; o->tone = 2.f; break;
     case 49: o->noise = .30f * a; o->dn = fall(.55f); o->cut = .4f; o->tone = 2.f; break;
     case 76: o->amp = .34f * a; o->da = fall(.022f); o->base = 640.f; o->bend = 120.f; o->db = fall(.004f); break;                        /* perc.c's */
     case 75: o->amp = .26f * a; o->da = fall(.026f); o->base = 1950.f; break;
@@ -101,7 +107,7 @@ static void drum(int n, int vel)
     case 63: o->amp = .36f * a; o->da = fall(.085f); o->base = 185.f; o->bend = 70.f; o->db = fall(.010f); o->noise = .05f * a; o->dn = fall(.005f); break;
     case 60: o->amp = .34f * a; o->da = fall(.055f); o->base = 330.f; o->bend = 110.f; o->db = fall(.008f); o->noise = .05f * a; o->dn = fall(.004f); break;
     case 81: o->amp = .12f * a; o->da = fall(.22f); o->base = 4200.f; break;
-    default: o->noise = .26f * a; o->dn = fall(k[6]); o->cut = k[7]; o->tone = 2.f; break;
+    default: o->noise = .26f * a; o->dn = fall(k[3]); o->cut = k[4]; o->tone = 2.f; break;
     }
     { const float t = (float)g.live[L_TOUCH] * .01f; static u32 hits; hits += 3u; if (t > 0.f) { const float r = 1.f + dice_(hits) * t * .16f; o->amp *= r; o->noise *= r; o->cut *= 1.f + dice_(hits + 1u) * t * .2f; o->base *= 1.f + dice_(hits + 2u) * t * .012f; } }
     o->base *= tn; o->bend *= tn; o->da = 1.f - (1.f - o->da) / sh; o->dn = 1.f - (1.f - o->dn) / sh;       /* TONE: how high; SHAPE: how long */
@@ -136,10 +142,13 @@ static ST_HOT void drums_out(int i0, int m, float lev)
     for (int k = 0; k < DRUMV; k++) if (dv[k].on) {
         drum_t *o = &dv[k]; o->ia = inc_of((o->base + o->bend) * z->pit); if (o->tone == 1.f) { o->was += (float)m; float ms = o->was / rate; if (ms < .024f && (int)(ms * 95.f) != (int)((ms - (float)m / rate) * 95.f)) o->noise = .5f * o->noise + .22f; }
         for (int j = 0; j < m; j++) {
-            float h = hiss(), s; o->lo += (h - o->lo) * o->cut; s = o->tone == 2.f ? h - o->lo : o->n == 38 ? h * .6f + o->lo * .8f : o->lo * 1.6f; s *= o->noise; s += sn(o->a) * o->amp;
+            float h = hiss(), s; o->lo += (h - o->lo) * o->cut; if (o->tone == 3.f) { o->lo2 += (o->lo - o->lo2) * o->low; s = (o->lo - o->lo2) * 1.5f; o->a2 += o->ia2; } else s = o->tone == 2.f ? h - o->lo : o->lo * 1.6f; s *= o->noise; s += sn(o->a) * o->amp; if (o->two > 0.f) s += sn(o->a2) * o->amp * o->two;
             o->a += o->ia; o->amp *= o->da; o->noise *= o->dn; o->bend *= o->db; s *= lev; l[j] += s; if (r) r[j] += s; c[j] += s * (o->n == 36 ? .01f : wet);
         }
         if (o->amp < 1.0e-4f && o->noise < 1.0e-4f) o->on = 0;
+    }
+    if (kits_on) {                                           /* the circuits (kits.c), a block of 32 at a time */
+        const float step = 44100.f / rate; for (int j = 0; j < m; j++) { while (kb_at >= (float)CTL) { kb_at -= (float)CTL; kits_block(); } const int i = (int)kb_at; const float f = kb_at - (float)i, a = (kb_[0][i] + (kb_[0][i + 1] - kb_[0][i]) * f) * lev, b = (kb_[1][i] + (kb_[1][i + 1] - kb_[1][i]) * f) * lev, s = a + b; kb_at += step; l[j] += s; if (r) r[j] += s; c[j] += a * .01f + b * wet; }
     }
     if (!bus) return;
     const float at = open_(z), w = sweep_w(at, 1), q = 1.f - z->q * .95f, in = 1.f - z->q * .5f, dg = z->drive, inv = dg > 0.f ? .5f / soft_(.5f * dg) * z->ease : 1.f, pa = z->pan < -.5f ? -.5f : z->pan > .5f ? .5f : z->pan, L = (1.f - (pa > 0.f ? pa * 2.f : 0.f)) * z->lev, R = (1.f + (pa < 0.f ? pa * 2.f : 0.f)) * z->lev, ec = z->echo > 0.f ? z->echo * .5f : 0.f;
