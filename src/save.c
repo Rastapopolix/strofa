@@ -1,0 +1,120 @@
+/* The songs, kept: eight of them, packed into one image of SAVE_N bytes. Part of strofa.c's unit. Only what was played and what was set is in it: the rest is worked out
+ * again (bake). The host (app/app.c: a flash sector; the browser: its own storage) reads the image in before save_open(), and writes it out when save_due() says so.
+ *   0 "STR1"   4 the CRC-32 of all of it, this field as 0   8 a count of saves   12 parts: a tag, 0, a length (u16), then that many bytes; tag 0 ends it
+ *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V      4 FADERS  fd_out()
+ *   16 + i  song i:
+ *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
+ *     part mine | on << 1, stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it
+ * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
+enum { SAVE_N = 3840, SLOTS = 8, SETS = 39 };                /* (a sector but its last 256 bytes: the update loader reads those) */
+enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
+static u8 sv_im[SAVE_N], sv_sc[SAVE_N]; static song_t sv_t; static int sv_host, sv_due, sv_n, dirty, sv_to, sv_full; static float sv_ask, sv_quiet = 9.f;
+static char line_[SLOTS][20];
+static const u32 STR1 = 0x31525453u;
+static u32 crc_(const u8 *p, int n) { u32 c = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { c ^= i >= 4 && i < 8 ? 0u : p[i]; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1u ? 0xEDB88320u : 0u); } return ~c; }
+static u32 r32_(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
+static void w32_(u8 *p, u32 x) { for (int i = 0; i < 4; i++) p[i] = (u8)(x >> 8 * i); }
+static void w_(int x) { if (sv_n < SAVE_N) sv_sc[sv_n] = (u8)x; sv_n++; }      /* (past the end it only counts) */
+static int part_(int tag) { w_(tag); w_(0); w_(0); w_(0); return sv_n; }
+static void end_(int at) { if (at <= SAVE_N) { sv_sc[at - 2] = (u8)(sv_n - at); sv_sc[at - 1] = (u8)((sv_n - at) >> 8); } }
+static u8 *song_set(song_t *q, int i)                        /* the settings, one by one, in the order they are kept */
+{
+    u8 *const A[9] = {&q->ver, &q->key, &q->scale, &q->own_key, &q->cur, &q->part, &q->bpm, &q->swing, &q->loop}, *const B[5] = {q->sound, q->level, (u8 *)q->tone, (u8 *)q->shape, (u8 *)q->room}, *const C[5] = {&q->an_on, &q->an_by, &q->an_vary, &q->an_times, &q->an_wait};
+    return i < 9 ? A[i] : i < 34 ? B[(i - 9) / 5] + (i - 9) % 5 : C[i - 34];
+}
+static void song_out(song_t *q)
+{
+    w_(SETS); for (int i = 0; i < SETS; i++) w_(*song_set(q, i)); w_(q->nchain); for (int i = 0; i < q->nchain; i++) w_(q->chain[i] | q->how[i] << 2);
+    for (int i = 0; i < SECS; i++) if (q->s[i].used) {
+        const sec_t *s = &q->s[i]; w_(i); w_(s->kind); w_(s->bars); w_(s->cseed); w_(s->bank); w_(s->x); w_(s->y); w_(s->dens);
+        for (int p = 0; p < PARTS; p++) {
+            const part_t *a = &s->p[p]; w_(a->mine | a->on << 1); w_(a->stray); w_(a->seed); w_(a->ph.bars); w_(a->ph.n); u32 acc = 0; int nb = 0;
+            for (int k = 0; k < a->ph.n; k++) { const ev_t e = a->ph.e[k]; const u8 b[4] = {e.at, (u8)(e.len - 1), e.n, e.vel}; for (int j = 0; j < 4; j++) { acc |= (u32)(b[j] & 127) << nb; nb += 7; while (nb >= 8) { w_((int)(acc & 255u)); acc >>= 8; nb -= 8; } } }
+            if (nb) w_((int)acc);
+        }
+    }
+    w_(255);
+}
+static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that is whole, every number of it in range */
+{
+    int at = 0; memset(q, 0, sizeof *q);
+#define R_ (at < n ? d[at++] : (at = n + 1, 0))
+    const int sets = R_; for (int i = 0; i < sets; i++) { int x = R_; if (i < SETS) *song_set(q, i) = (u8)x; }
+    q->nchain = (u8)R_; if (q->nchain > CHAIN) return 0; for (int i = 0; i < q->nchain; i++) { int x = R_; q->chain[i] = (u8)(x & 3); q->how[i] = (u8)(x >> 2); }
+    while (at < n && d[at] != 255) {
+        int i = R_; if (i >= SECS) return 0; sec_t *s = &q->s[i]; s->used = 1; s->kind = (u8)R_; s->bars = (u8)R_; s->cseed = (u8)R_; s->bank = (u8)R_; s->x = (u8)R_; s->y = (u8)R_; s->dens = (u8)R_;
+        for (int p = 0; p < PARTS; p++) {
+            part_t *a = &s->p[p]; int f = R_; a->mine = f & 1; a->on = f >> 1 & 1; a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
+            for (int k = 0; k < a->ph.n; k++) { u8 b[4]; for (int j = 0; j < 4; j++) { while (nb < 7) { acc |= (u32)R_ << nb; nb += 8; } b[j] = (u8)(acc & 127u); acc >>= 7; nb -= 7; } a->ph.e[k] = (ev_t){b[0], (u8)(b[1] + 1), b[2], b[3]}; }
+        }
+    }
+#undef R_
+    return at < n && song_ok(q);
+}
+static const u8 *kept_(int tag, int *n)                      /* a part of the image */
+{
+    if (r32_(sv_im) == STR1) for (int at = 12; at + 4 <= SAVE_N && sv_im[at];) { int l = sv_im[at + 2] | sv_im[at + 3] << 8; if (at + 4 + l > SAVE_N) break; if (sv_im[at] == tag) { *n = l; return sv_im + at + 4; } at += 4 + l; }
+    *n = 0; return 0;
+}
+static int filled(int i) { int n; return i >= 0 && i < SLOTS && kept_(16 + i, &n) != 0; }
+static void lines(void)                                      /* what the list says of each song: its key, tempo and length */
+{
+    int end = 12; for (int at = 12; r32_(sv_im) == STR1 && at + 4 <= SAVE_N && sv_im[at];) { at += 4 + (sv_im[at + 2] | sv_im[at + 3] << 8); if (at <= SAVE_N) end = at; }
+    sv_full = r32_(sv_im) == STR1 ? (end * 100 + SAVE_N / 2) / SAVE_N : 0;
+    for (int i = 0; i < SLOTS; i++) {
+        int n, k = 0, secs = 0; const u8 *d = kept_(16 + i, &n); char *o = line_[i]; o[0] = 0; if (!d) continue; if (!song_in(d, n, &sv_t)) { copy(o, "DAMAGED", 20); continue; }
+        for (int c = 0; c < sv_t.nchain; c++) secs += sv_t.s[sv_t.chain[c]].bars; secs = secs * 240 / sv_t.bpm; static const char *const K[12] = {"C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"};
+        copy(o, K[sv_t.key], 4); while (o[k]) k++; if (SC[sv_t.scale][2] == 3) o[k++] = 'm'; while (k < 4) o[k++] = ' '; num(o + k, sv_t.bpm); while (o[k]) k++; while (k < 9) o[k++] = ' '; num(o + k, secs / 60); while (o[k]) k++; o[k++] = ':'; o[k++] = (char)('0' + secs % 60 / 10); o[k++] = (char)('0' + secs % 10); o[k] = 0;
+    }
+}
+static int image(int slot, song_t *q)                        /* the image again, with q in this place (0: empty). 0: it doesn't fit, and nothing has changed */
+{
+    const u32 count = r32_(sv_im) == STR1 ? r32_(sv_im + 8) : 0u; int a; memset(sv_sc, 0, SAVE_N); w32_(sv_sc, STR1); w32_(sv_sc + 8, count + 1u); sv_n = 12;
+    a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); end_(a); a = part_(2); for (int i = 0; i < MIDI_KEPT; i++) w_(*midi_set(i)); end_(a);
+    a = part_(3); w_(cw_clk); w_(cw_in[0]); w_(cw_in[1]); w_(cw_glide); w_(cw_zero); end_(a); a = part_(4); { u8 f[FD_KEPT]; fd_out(f); for (int i = 0; i < FD_KEPT; i++) w_(f[i]); } end_(a);
+    for (int i = 0; i < SLOTS; i++) { int n; const u8 *d = kept_(16 + i, &n); if (i == slot) { if (q) { a = part_(16 + i); song_out(q); end_(a); } } else if (d) { a = part_(16 + i); for (int k = 0; k < n; k++) w_(d[k]); end_(a); } }
+    if (sv_n > SAVE_N) return 0;
+    w32_(sv_sc + 4, crc_(sv_sc, SAVE_N)); memcpy(sv_im, sv_sc, SAVE_N); lines(); return 1;
+}
+static int image_is(void)                                    /* what the image is: an SV_ */
+{
+    int blank_ = 1; for (int i = 1; i < SAVE_N; i++) if (sv_im[i] != sv_im[0]) { blank_ = 0; break; }
+    if (blank_ && (sv_im[0] == 0xFF || !sv_im[0])) return SV_OURS;
+    if (r32_(sv_im) != STR1) return SV_OTHER;
+    return r32_(sv_im + 4) == crc_(sv_im, SAVE_N) ? SV_OURS : SV_TORN;
+}
+static int song_open(int i)                                  /* what was there before is a step of undo. An empty place: a new song */
+{
+    int n; const u8 *d = kept_(16 + i, &n); if (run) go(0, 0, 0); if (!d) { fresh(); g.slot = (u8)(i + 1); return 0; }
+    if (!song_in(d, n, &sv_t)) return -1;
+    mark(); ST_LOCK(); g = sv_t; g.slot = (u8)(i + 1); item = 0; ST_FREE(); caps = 0; hush(); tempo_(); bake(); dirty = 0; return 1;
+}
+EXPORT(save_buf) u8 *save_buf(void) { return sv_im; }
+/* the host has read its place into save_buf (has 0: it has none), after init. Returns 1: a song was open there, and is again */
+EXPORT(save_open) int save_open(int has)
+{
+    sv_due = 0; sv_ask = 0.f; sv_host = has ? image_is() : SV_NONE; if (sv_host == SV_TORN) say("SAVED SONGS DAMAGED");
+    if (sv_host != SV_OURS || r32_(sv_im) != STR1) { if (sv_host != SV_OTHER) memset(sv_im, 0, SAVE_N); lines(); return 0; }
+    lines(); int n; const u8 *d = kept_(2, &n); if (d) midi_get(d, n);
+    d = kept_(3, &n); if (d && n >= 5) { cw_clk = (u8)lim(d[0], 0, 4); cw_in[0] = (u8)lim(d[1], 0, INS - 1); cw_in[1] = (u8)lim(d[2], 0, INS - 1); cw_glide = (u8)lim(d[3], 0, 100); cw_zero = (u8)lim(d[4], 24, 84); } d = kept_(4, &n); if (d) fd_in(d, n);
+    d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2;
+    if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = 0; return 1;
+}
+EXPORT(save_due) int save_due(void) { return sv_due && !run && sv_quiet >= 1.5f; }      /* the image is to be written now: the FM-1's sound stops for it */
+EXPORT(save_wants) int save_wants(void) { return sv_due; }                              /* (the browser's doesn't) */
+EXPORT(save_done) void save_done(int ok) { sv_due = 0; if (ok) sv_host = SV_OURS; say(ok ? "SAVED" : "NOT SAVED"); if (ok && sv_to >= 0) { copy(say_, "SAVED AS SONG ", 24); say_[14] = (char)('1' + sv_to); say_[15] = 0; } if (!ok) dirty = 1; }
+/* Kept as song i (-1: its own place, or the first empty one); clear: the place emptied. 2: it needs a yes first, 1: done or waiting for a stop, 0: not, and it has said why */
+static int save_as(int i, int clear)
+{
+    if (sv_host == SV_NONE) { say("CAN'T SAVE HERE"); return 0; }
+    int bare = i < 0 && !g.slot && !clear; for (int q = 0; q < SECS && bare; q++) for (int p = 0; p < PARTS; p++) if (g.s[q].used && g.s[q].p[p].ph.n) bare = 0;      /* nothing played: only the FM-1's settings */
+    if (i < 0 && !bare) { if (g.slot) i = g.slot - 1; else { for (i = 0; i < SLOTS && filled(i); i++) {} if (i == SLOTS) { say("ALL 8 ARE USED"); return 0; } } }
+    if (sv_host == SV_OTHER) { if (sv_ask <= 0.f) { sv_ask = 15.f; sv_to = i; return 2; } i = sv_to; bare = i < 0; memset(sv_im, 0, SAVE_N); }
+    sv_ask = 0.f; if (!image(i, clear || bare ? 0 : &g)) { say("NO ROOM: CLEAR ONE"); return 0; }
+    sv_host = SV_OURS; sv_to = clear || bare ? -1 : i; if (bare) dirty = 0; else if (!clear) { g.slot = (u8)(i + 1); dirty = 0; } sv_due = 1; if (run) sv_quiet = 0.f; say(run ? "SAVES ON STOP" : clear ? "CLEARED" : "SAVING"); return 1;
+}
+EXPORT(song_save) int song_save(int i) { return save_as(i, 0); }
+EXPORT(song_clear) int song_clear(int i) { if (!filled(i)) return 0; if (g.slot == i + 1) { g.slot = 0; dirty = 1; } return save_as(i, 1); }
+EXPORT(song_load) int song_load(int i) { return i < 0 || i >= SLOTS ? -1 : song_open(i); }
+EXPORT(song_line) const char *song_line(int i) { return line_[i & 7]; }
+EXPORT(songs_full) int songs_full(void) { return sv_full; }

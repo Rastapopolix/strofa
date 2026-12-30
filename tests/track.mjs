@@ -14,5 +14,5 @@ for(let k=0;k<3;k++){const b=boot(),{e}=b;b.play(P.L,TUNES.minor);e.set(V.BPM,0,
 // the house bank under CLUB has its kick on the beat
 {const b=boot(),{e}=b;b.play(P.L,TUNES.riff);e.shape(4);const kick=b.ev(0,0).filter(x=>x.n===36&&x.at<16).map(x=>x.at);console.log('club kick',kick.join(' '));for(const a of[0,4,8,12])assert(kick.includes(a))}
 // what you played stays yours through all of it; a song shape puts the chords back to going home; an older song, without the new last byte, still opens
-{const b=boot(),{e}=b;b.play(P.L,TUNES.riff);const m=b.ev(0,3).filter(x=>x.mine&&x.at<32);e.shape(4);for(const x of m)assert(b.ev(0,3).some(y=>y.at===x.at&&y.n===x.n&&y.mine));assert.equal(e.get(V.LOOP,0),4);e.shape(1);assert.equal(e.get(V.LOOP,0),0);const z=e.song()+e.song_size()-21;new Uint8Array(e.memory.buffer)[z]=3;assert.equal(e.loaded(),0,'a loop of three is no song of ours')}
+{const b=boot(),{e}=b;b.play(P.L,TUNES.riff);const m=b.ev(0,3).filter(x=>x.mine&&x.at<32);e.shape(4);for(const x of m)assert(b.ev(0,3).some(y=>y.at===x.at&&y.n===x.n&&y.mine));assert.equal(e.get(V.LOOP,0),4);e.shape(1);assert.equal(e.get(V.LOOP,0),0);const z=e.song()+e.song_size()-22;new Uint8Array(e.memory.buffer)[z]=3;assert.equal(e.loaded(),0,'a loop of three is no song of ours')}
 console.log('tracks OK');

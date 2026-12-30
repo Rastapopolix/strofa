@@ -2,7 +2,7 @@
 
 A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune, a bass line, chords or a beat; the other parts fit themselves to it.
 
-**State: a first test build.** It saves nothing yet, has no MIDI, and hasn't been checked on an FM-1. "Strofa" is Italian for a verse.
+**State: a test build.** "Strofa" is Italian for a verse.
 
 ## Try it
 
@@ -35,6 +35,16 @@ breakdown), or play them. Chain them, or let a song shape do it.
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
 rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
 
+**Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
+firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
+
+**MIDI** (`src/midi.c`, after Achuma's), all in the sound's interrupt: a clock in drives the steps, six pulses each, and is always followed; notes in sound at once and wait in a queue for the screen's loop
+to keep. Notes out go from `note()`, so whatever plays a part (the song, an answer, you) is sent. What came in by USB is not sent back there. `src/host.c` names the devices on a hub; it is the same file
+in Achuma, Carpincho, Insular and Ferric.
+
+**crow** (`src/crow.c`, after Achuma's): a part can play crow's outputs, Just Friends or W/ in place of the FM-1's sound; crow's inputs can be the clock, the key or a reset. Nothing is sent until a setting uses
+it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
+
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
 ROOM are kept for each part.
 
@@ -54,14 +64,14 @@ package, puts the one from `main` on the install page and keeps the one built la
 
 | REC | ADD (SAVE held: keep the answer) | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
-| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion |
+| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 
 For the whole firmware on a PC, put a checkout of [Tessera](https://github.com/Rastapopolix/tessera) at the pin in `tessera/`, then
-`python3 tests/app_host.py tests/app_test.c build/app_test && build/app_test`. After adding a function, variable or macro to `src/`, run `python3 tools/names.py`.
+`python3 tests/app_host.py tests/app_test.c build/app_test && build/app_test`, and the same with `save_test`. After adding a function, variable or macro to `src/`, run `python3 tools/names.py`.
 
 ## Credits
 

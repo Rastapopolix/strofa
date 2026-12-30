@@ -47,7 +47,7 @@ static void reply(void)                                      /* the next answer,
 }
 static void think(void)                                      /* some thirty times a second */
 {
-    if (!g.an_on) { if (calln) hush(); return; } if (!calln) return; const float now = now_();
+    midi_keep(); if (!g.an_on) { if (calln) hush(); return; } if (!calln) return; const float now = now_();
     if (!call_done) {
         float end = 0.f; for (int i = 0; i < calln; i++) { if (call_[i].open) return; const float t = call_[i].t + (call_[i].len < 1.f ? 1.f : call_[i].len); if (t > end) end = t; }
         if (now - end < (float)(g.an_wait * 4 + (run ? 0 : 2)) - 1.f) return;
