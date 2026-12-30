@@ -57,6 +57,8 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
 ROOM are kept for each part.
 
+**The layers** (`src/perc.c`): three Euclidean lines of percussion. They are not baked into a section: each step asks them, counting from PLAY, so 5 or 7 steps run on across sections. Tag 3 in a song.
+
 **The knobs** (`src/synth.c`): a filter, an envelope, two LFOs and sends for each part, then the echo, the reverb and the mix. One table, `KNOB_`, has each one's name, range and words, and the panel,
 the faders and the page are made from it. A knob is kept as how far it is from the sound as it comes, so nought costs nothing and older songs sound as they did. `turn_()` works them out every 32
 samples. In a saved song each knob that is turned takes two bytes after the settings. Their numbers, and their words' order, are saved: only add at the end.
@@ -79,7 +81,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | all mine, my rhythm, my notes, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays; feel; the pine (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
+| EDIT | the part's sound (the drums: their map, then the percussion layers, first), filter, envelope, LFOs, sends; echo, reverb, mix | GLO | key, scale, swing; tuning; where the part plays; feel; the pine (SAVE held: day or night) | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) |
 | | | | | OCT+ | octave; held: help on the page or on what is touched (SAVE held: the colours) |
 
 A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's

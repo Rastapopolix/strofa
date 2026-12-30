@@ -6,6 +6,7 @@ static float root_(float x) { float r = x > 1.f ? x : 1.f; if (x <= 0.f) return 
 static float turn1_(float t) { t -= (float)(int)t; if (t < 0.f) t += 1.f; return sn((u32)(t * 4294967040.f)); }      /* the sine of t turns */
 static int near0_(float x) { return x < 0.f ? -(int)(.5f - x) : (int)(x + .5f); }
 static void seg_(float x, float y, float u, float w, int c) { const float dx = u - x, dy = w - y, a = dx < 0.f ? -dx : dx, b = dy < 0.f ? -dy : dy; const int n = (int)(a > b ? a : b) + 1; for (int i = 0; i <= n; i++) dot(near0_(x + dx * (float)i / (float)n), near0_(y + dy * (float)i / (float)n), c); }
+static int box_bad;                                          /* a boxed word without a clear cell to each side, or a box against another: tests/ui.mjs asks */
 static void dotted(int y, int c) { for (int x = 0; x < SW; x += 2) dot(x, y, c); }
 static void inv_(int x, int y, const char *s, int c) { rect(x - 1, y - 1, wide(s) + 2, 9, c); text(x, y, s, 0); }
 static void mid_(int y, const char *s, int c) { text((SW - wide(s)) / 2, y, s, c); }
@@ -23,12 +24,14 @@ static void tabs_(const char *const *t, int at, int n)       /* four in sight; a
     if (from) for (int i = 0; i < 3; i++) { dot(i, 115 - i, INK_W | MID); dot(i, 115 + i, INK_W | MID); } if (n > from + 4) for (int i = 0; i < 3; i++) { dot(119 - i, 115 - i, INK_W | MID); dot(119 - i, 115 + i, INK_W | MID); }
     for (int i = from; i < n && i < from + 4; i++) { if (i == at) inv_(x, 112, t[i], INK_W); else text(x, 112, t[i], INK_W | MID); x += wide(t[i]) + 5; }
 }
+#include "row.h"
 static void dials(int c)                                     /* kn_, kv_ and kf_, which knobs() has filled */
 {
+    int n_[4], x_[4], w_[4]; char bx[4]; for (int i = 0; i < 4; i++) { bx[i] = kf_[i] < 0; n_[i] = !kn_[i][0] ? 0 : bx[i] ? wide(kv_[i]) : 15; } row_fit(n_, bx, x_, w_);
     for (int i = 0; i < 4; i++) {
         const int cx = 15 + 30 * i, hot = knob_t > 0.f && i == knob_, w = wide(kv_[i]); if (!kn_[i][0]) continue;
         text(cx - wide(kn_[i]) / 2, 12, kn_[i], hot ? INK_W : INK_W | MID);
-        if (kf_[i] < 0) { const int b = w > 25 ? 31 : 27; rect(cx - b / 2, 21, b, 15, hot ? INK_W : c); if (!hot) rect(cx - b / 2 + 1, 22, b - 2, 13, 0); text(cx - w / 2, 25, kv_[i], hot ? 0 : INK_W); continue; }
+        if (kf_[i] < 0) { const int b = w_[i], x = x_[i]; rect(x, 21, b, 15, hot ? INK_W : c); if (!hot) rect(x + 1, 22, b - 2, 13, 0); text(x + (b - w) / 2, 25, kv_[i], hot ? 0 : INK_W); for (int k = 0; k < i; k++) if (n_[k] && x_[k] + w_[k] >= x) box_bad = 1; if (x < 0 || x + b > SW || b < w + 4) box_bad = 1; continue; }
         const float a = .375f + .0075f * (float)kf_[i]; for (int k = 0; k < 64; k++) dot(near0_((float)cx + 7.f * turn1_((float)k / 64.f + .25f)), near0_(28.f + 7.f * turn1_((float)k / 64.f)), hot ? INK_W : c);
         seg_((float)cx, 28.f, (float)cx + 7.f * turn1_(a + .25f), 28.f + 7.f * turn1_(a), hot ? INK_W : c); if (hot) inv_(cx - w / 2, 39, kv_[i], INK_W); else text(cx - w / 2, 39, kv_[i], INK_W);
     }
@@ -81,6 +84,11 @@ static void picture(int c)
         const int si_ = sec_now(); for (int k = 0; k < 16; k++) for (int j = 54; j < 106; j += k % 4 ? 6 : 2) dot(4 + k * 7, j, INK_W | FAINT); int any = 0;
         for (int i = 0; i < bn[si_][p]; i++) { const ev_t e = bk[si_][p][i]; if (e.at >= 16) continue; const int o = off_(&e), x = 4 + e.at * 7 + near0_((float)(o * g.live[L_FEEL]) * (7.f / 1600.f)), m = e.vel & MINE; any |= o; rect(x, 58 + (i & 3) * 11, 2, 9, run && (at_ & 15) == e.at ? INK_W : m ? c : c | MID); }
         if (!any && bn[si_][p]) { rect(20, 98, 80, 9, 0); mid_(99, "ON THE GRID", INK_W | MID); } break; }
+    case PG_PC1: case PG_PC2: case PG_PC3: case PG_PCM:      /* the three layers, a round of each: a tall bar is a hit, white the step it is at */
+        for (int l = 0; l < LAYERS; l++) {
+            const u8 *w = g.perc[l]; const int Y = 54 + 18 * l, me = page_ == PG_PCM || page_ - PG_PC1 == l, st = w[PC_STEPS], now = run ? (int)((steps_ + (u32)st - 1u) % (u32)st) : -1, ink = me ? c : c | FAINT; char b[2] = {(char)('1' + l), 0}; text(1, Y + 4, b, me ? INK_W : INK_W | MID);
+            for (int i = 0; i < st; i++) { const int h = perc_hit(w, i), x = 10 + i * 110 / st, wd = 110 / st - 2 > 9 ? 9 : 110 / st - 2; if (h) rect(x, Y + (h > 1 ? 0 : 3), wd, h > 1 ? 14 : 11, i == now ? INK_W : ink); else rect(x, Y + 12, wd, 2, i == now ? INK_W : ink | FAINT); }
+        } break;
     default: break;
     }
 }
