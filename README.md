@@ -31,6 +31,13 @@ breakdown), or play them. Chain them, or let a song shape do it.
 - *Lift* is higher and busier, *contrast* is the second half first, turned over, with longer notes, *breakdown* is the notes on the half bars, held.
 - *Counter:* a broken chord, an echo or a long note, in the lead's gaps; in a song it waits until a section comes round again.
 
+**ANSWER** (`src/answer.c`), after Tessera's: play a phrase, pause, and a part answers. `think()` puts the call on the grid and writes each answer with the same `grow_unit()` that grows a
+section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
+rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
+
+**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
+ROOM are kept for each part.
+
 **Songs and tracks.** A song shape (SHORT, FULL, SLOW) is verses and lifts whose chords come home. A track shape is for electronic music:
 
 - *One loop of chords* (one, two or four bars) under every section, chosen to lead back into its own beginning. The tune asks again and doesn't end. The pads pump
@@ -43,13 +50,13 @@ breakdown), or play them. Chain them, or let a song shape do it.
 ## On the FM-1
 
 `app/app.c` puts `src/` on Tessera's platform (pinned at 53e1035); `src/panel.c` is the buttons and knobs. Identity `FM-1_787`, USB bcdDevice `0x0B01`. GitHub builds the
-package, puts the one from `main` on the install page and keeps the newest on the branch `test-build`.
+package, puts the one from `main` on the install page and keeps the one built last, from any branch, on the branch `test-build`.
 
-| REC | ADD | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
+| REC | ADD (SAVE held: keep the answer) | SEQ | grow (SAVE held: shorter) | ENV | part on, off |
 |---|---|---|---|---|---|
-| PLAY | the section (SAVE held: the whole song) | ARP | another way | SEL | mine, or a suggestion |
+| PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the drum map's knobs | GLO | key, scale, swing | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 
