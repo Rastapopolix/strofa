@@ -42,6 +42,9 @@ firmwares of the family use that sector too: what isn't Strofa's is replaced onl
 to keep. Notes out go from `note()`, so whatever plays a part (the song, an answer, you) is sent. What came in by USB is not sent back there. `src/host.c` names the devices on a hub; it is the same file
 in Achuma, Carpincho, Insular and Ferric.
 
+**crow** (`src/crow.c`, after Achuma's): a part can play crow's outputs, Just Friends or W/ in place of the FM-1's sound; crow's inputs can be the clock, the key or a reset. Nothing is sent until a setting uses
+it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
+
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), eight drum kits. TONE, SHAPE and
 ROOM are kept for each part.
 
@@ -63,7 +66,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 |---|---|---|---|---|---|
 | PLAY | the section (SAVE held: the whole song) | ARP | another way (SAVE held: ANSWER) | SEL | mine, or a suggestion (SAVE held: the songs) |
 | FX | a new section, song or track, by the white keys | LFO | other chords (SAVE held: come home, or loop) | OCT- | octave (SAVE held: undo) |
-| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: the part's MIDI; again: clock, USB | HOME | back; held: help and LOAD |
+| EDIT | the part's sound (the drums: their map first) | GLO | key, scale, swing; again: the part's MIDI; again: clock, USB; crow; faders | HOME | back; held: help and LOAD |
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 
