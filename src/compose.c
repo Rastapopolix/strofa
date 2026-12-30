@@ -210,20 +210,26 @@ static void loop_chords(int si, int n, const float (*go_)[7], const float *often
 static int any_mine(const sec_t *s) { for (int p = BASS; p < PARTS; p++) if (s->p[p].mine && s->p[p].ph.n) return 1; return 0; }
 static int any_notes(const sec_t *s) { for (int p = BASS; p < PARTS; p++) if (s->p[p].mine & 1 && s->p[p].ph.n) return 1; return 0; }      /* (a rhythm alone has no say in the chords) */
 static int kept_chord(int si, int b) { const int c = g.b.ch[si * BARS + b] & 127; return c ? (c - 1) % sc.n : -1; }      /* the one it stays on, or -1 */
+static const float MAJ[7][7] = {      /* from, to: how often one follows the other in songs, roughly */
+    {-.5f, .15f, .0f, .5f, .5f, .5f, -1.f}, {0.f, -.6f, -.2f, .1f, .7f, 0.f, -.8f}, {-.2f, -.1f, -.6f, .4f, 0.f, .5f, -1.f}, {.45f, .2f, -.2f, -.5f, .6f, .2f, -.8f}, {.6f, -.3f, -.2f, .15f, -.5f, .5f, -1.f}, {.1f, .25f, .1f, .55f, .35f, -.5f, -.9f}, {.4f, -1.f, .1f, -.5f, -.3f, .1f, -1.f}};
+static const float MIN[7][7] = {
+    {-.5f, -.9f, .2f, .35f, .2f, .5f, .5f}, {0.f, -1.f, -.3f, 0.f, .4f, 0.f, 0.f}, {.1f, -.9f, -.6f, .3f, 0.f, .4f, .5f}, {.4f, -.8f, .1f, -.5f, .4f, .2f, .45f}, {.55f, -.9f, 0.f, .2f, -.5f, .4f, .1f}, {.25f, -.8f, .4f, .2f, .15f, -.5f, .6f}, {.55f, -1.f, .4f, .1f, 0.f, .4f, -.5f}};
+/* LISTEN's: what you played over the section, a bar each, until it passes (listen.c). None of it is in the song */
+enum { HK_OFF, HK_ROUND, HK_BAR, HK_N = 12, HL_WHEN = 0, HL_PULL, HL_BY, HL_HOLD };
+static struct { u8 si, part, on, age, ch[BARS], n[BARS]; ev_t e[BARS][HK_N]; } hk;      /* on: it counts; age: how many rounds ago; ch: a bar's chord moved to suit you, from 1 */
+static int hk_here(int si) { return hk.on && hk.si == si; }
+static int hk_by(int si) { const int p = hk.part == DRUMS ? g.hear[HL_BY] ? DRUMS : -1 : g.hear[HL_BY] ? g.hear[HL_BY] : -1; return p > DRUMS && g.s[si].p[p].mine && g.s[si].p[p].ph.n ? -1 : p; }      /* the part that takes it up; -1 none: a part that is yours stays yours */
 static void chords_found(int si, const ev_t *tune, int nt)
 {
-    static const float MAJ[7][7] = {      /* from, to: how often one follows the other in songs, roughly */
-        {-.5f, .15f, .0f, .5f, .5f, .5f, -1.f}, {0.f, -.6f, -.2f, .1f, .7f, 0.f, -.8f}, {-.2f, -.1f, -.6f, .4f, 0.f, .5f, -1.f}, {.45f, .2f, -.2f, -.5f, .6f, .2f, -.8f}, {.6f, -.3f, -.2f, .15f, -.5f, .5f, -1.f}, {.1f, .25f, .1f, .55f, .35f, -.5f, -.9f}, {.4f, -1.f, .1f, -.5f, -.3f, .1f, -1.f}};
-    static const float MIN[7][7] = {
-        {-.5f, -.9f, .2f, .35f, .2f, .5f, .5f}, {0.f, -1.f, -.3f, 0.f, .4f, 0.f, 0.f}, {.1f, -.9f, -.6f, .3f, 0.f, .4f, .5f}, {.4f, -.8f, .1f, -.5f, .4f, .2f, .45f}, {.55f, -.9f, 0.f, .2f, -.5f, .4f, .1f}, {.25f, -.8f, .4f, .2f, .15f, -.5f, .6f}, {.55f, -1.f, .4f, .1f, 0.f, .4f, -.5f}};
     static const float P[2][7] = {{.3f, 0.f, -.15f, .15f, .15f, .15f, -1.4f}, {.3f, -1.4f, .1f, .12f, .05f, .15f, .15f}};
     const sec_t *s = &g.s[si]; const int bars = s->bars, minor = sc.minor, R = sc.roots; static float best[BARS][8][8]; static u8 from[BARS][8][8];      /* the best way to be on c with p before it: two back, so it can tell a progression from a swing between two */
     for (int b = 0; b < BARS; b++) for (int c = 0; c < 8; c++) likes[b][c] = 0.f;
     for (int i = 0; i < nt; i++) hear(tune + i, 1, bars, tune[i].vel & MINE ? 1.f : .4f, LEAD);
+    if (hk_here(si) && g.hear[HL_WHEN] == HK_ROUND && hk.part != DRUMS) for (int b = 0; b < bars; b++) hear(hk.e[b], hk.n[b], bars, (float)g.hear[HL_PULL] * .04f, hk.part);
     for (int p = BASS; p < PARTS; p++) if (p != LEAD && s->p[p].mine & 1 && s->p[p].on) { static phrase_t my; const phrase_t *f = &s->p[p].ph; if (s->p[p].mine == M_NOTES) { on_a_beat(si, p, &my); f = &my; } static ev_t t[NOTES]; for (int u = 0; u * f->bars < bars; u++) { for (int i = 0; i < f->n; i++) { t[i] = f->e[i]; t[i].at = (u8)(t[i].at + u * f->bars * 16); } hear(t, f->n, bars, p == PADS ? 1.6f : p == BASS ? 1.5f : .6f, p); } }
     seed(s->cseed * 7u + 3u, (u32)si, s->kind);
     if (g.loop) {                                            /* a track keeps its loop from section to section, unless you play into one or ask for others */
-        if (si && !s->cseed && !any_notes(s)) for (int b = 0; b < BARS; b++) chord[si][b] = chord[0][b]; else loop_chords(si, lim(g.loop, 1, bars), minor ? MIN : MAJ, P[minor]);
+        if (si && !s->cseed && !any_notes(s) && !hk_here(si)) for (int b = 0; b < BARS; b++) chord[si][b] = chord[0][b]; else loop_chords(si, lim(g.loop, 1, bars), minor ? MIN : MAJ, P[minor]);
         return;
     }
     for (int b = 0; b < bars; b++) {
@@ -248,7 +254,7 @@ static void chords_found(int si, const ev_t *tune, int nt)
     for (int b = bars; b < BARS; b++) chord[si][b] = chord[si][b % bars];
 }
 
-static void find_chords(int si, const ev_t *tune, int nt) { chords_found(si, tune, nt); for (int b = 0; b < g.s[si].bars; b++) if (kept_chord(si, b) >= 0) chord[si][b] = (u8)kept_chord(si, b); }
+static void find_chords(int si, const ev_t *tune, int nt) { chords_found(si, tune, nt); for (int b = 0; b < g.s[si].bars; b++) { if (kept_chord(si, b) >= 0) chord[si][b] = (u8)kept_chord(si, b); else if (hk_here(si) && hk.ch[b]) chord[si][b] = (u8)((hk.ch[b] - 1) % sc.n); } }
 
 /* ---- what each part plays by itself ---- */
 static void own_line(int si, int part, phrase_t *o, const phrase_t *beat)      /* no tune was played: two bars of one, on the chords. beat: its rhythm, if that was; its notes come next to each other, on the chord where it counts */

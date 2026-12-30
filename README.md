@@ -66,6 +66,9 @@ ROOM are kept for each part.
 REC is on, `pf_heard()` writes down each bar: its section, which bar of it, who was heard. `pf_keep()` makes runs of those bars the chain's blocks: `how` is `I_LIVE`, `play` who is heard, `span` which bars. Tag 5 in a saved song. The chain holds
 32 blocks; an older build refuses a song with more than 16, or with a performance in it.
 
+**LISTEN** (`src/listen.c`): the song goes with what is played over it. `hark()`, in the main loop, looks once a bar, three steps before the next. What it heard is `hk` (in `compose.c`), never in the song: `chords_found` hears it as it does a phrase of yours, or takes the bar's
+chord from it, and `bars.c` gives the bars to one part (`taken_up`). `hk_keep()`, REC on its page, writes them as chosen chords and locked bars. Its four knobs are tag 6 in a saved song.
+
 **The layers** (`src/perc.c`): three Euclidean lines of percussion. They are not baked into a section: each step asks them, counting from PLAY, so 5 or 7 steps run on across sections. Tag 3 in a song.
 
 **The knobs** (`src/synth.c`): a filter, an envelope, two LFOs and sends for each part, then the echo, the reverb and the mix. One table, `KNOB_`, has each one's name, range and words, and the panel,
@@ -93,7 +96,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order | |
-| ARP | the part's bars; more for the part; ANSWER | ANSWER on, off |
+| ARP | the part's bars; more for the part; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
 | GLO | PERFORM; where the part plays; feel; the pine | day or night |
 | HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) | |
