@@ -5,13 +5,16 @@
 <title>Strofa browser test</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23000' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23C096FF' d='M12 2h10v2h-10zM8 4h18v2h-18zM14 6h4v2h-4zM4 8h10v2h-10zM16 8h4v2h-4zM2 10h18v2h-18zM10 12h14v2h-14zM26 12h4v2h-4zM12 14h4v2h-4zM18 14h12v2h-12zM12 16h6v2h-6zM14 18h4v2h-4zM16 20h4v2h-4zM16 22h4v2h-4zM14 24h4v2h-4zM14 26h4v2h-4zM10 28h12v2h-12z'/%3E%3C/svg%3E">
 <meta name="claude:search" content="A playable version of Strofa, a synth firmware that grows a song from phrases you play. Play a tune, bass line, chords or beat on the on-screen keys and add it; the other parts fit themselves to it. Grow a section to eight bars, make a contrast, lift or breakdown from it, and chain sections into a song, or into an electronic track with builds and drops. Black screen, pixel type, five coloured lanes. Like a small groovebox or band-in-a-box.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* day or night as the rest of the site is (docs/theme.js), before the page draws */
+try{document.documentElement.classList.toggle("day",localStorage.getItem("strofa-theme")==="day")}catch(e){}</script>
 <style>
 @font-face{font-family:"Tessera Mono";font-display:block;src:url(data:font/woff;base64,@@FONT@@) format("woff")}
-:root{color-scheme:dark;--w:#f0f0f0;--mid:#a9a9a9;--line:#3c3c3c;--c1:#ffd020;--c2:#88c0ff;--c3:#c096ff;--c4:#60ff80;--c5:#ff58b0;--c:var(--c4)}
+:root{color-scheme:dark;--w:#f0f0f0;--mid:#a9a9a9;--line:#3c3c3c;--c1:#ffd020;--c2:#88c0ff;--c3:#c096ff;--c4:#60ff80;--c5:#ff58b0;--c:var(--c4);--g:#000}
+:root.day{color-scheme:light;--w:#1c1a14;--mid:#5a5444;--line:#a99fb0;--c1:#643c08;--c2:#1e328c;--c3:#642882;--c4:#105422;--c5:#8c102e;--g:#ece4d0}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:#000;color:var(--w);font:16px/1.35 "Tessera Mono",ui-monospace,Consolas,monospace;overflow-x:clip}
-button,select,input[type=number]{font:inherit;color:inherit;background:#000;border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 10px;text-transform:uppercase;touch-action:manipulation}
-button,select{cursor:pointer}button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{background:var(--w);border-color:var(--w);color:#000}
+body{margin:0;background:var(--g);color:var(--w);font:16px/1.35 "Tessera Mono",ui-monospace,Consolas,monospace;overflow-x:clip}
+button,select,input[type=number]{font:inherit;color:inherit;background:var(--g);border:2px solid var(--line);border-radius:0;min-height:44px;padding:6px 10px;text-transform:uppercase;touch-action:manipulation}
+button,select{cursor:pointer}button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{background:var(--w);border-color:var(--w);color:var(--g)}
 :is(button,select,input):focus-visible{outline:2px solid var(--w);outline-offset:2px}
 h1,h2{font-weight:400;margin:0;text-transform:uppercase;font-size:24px;line-height:1.1}h1{font-size:32px}
 p{margin:0;font:16px/1.5 system-ui,sans-serif;max-width:66ch}.mid{color:var(--mid)}
@@ -25,16 +28,16 @@ main{max-width:1160px;margin:auto;padding:12px 14px 40px;display:grid;gap:18px}
 <main>
 <style>
 .logo{display:flex;align-items:center;gap:12px}.logo svg{flex:none}header{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center}
-#say{min-height:3em}@media(max-width:859px){header h1{font-size:24px;flex:1 0 60%}header .row{display:contents}#undo{order:1}#play,#song{order:2;flex:1 1 40%}#say{font-size:15px;line-height:1.4;min-height:2.8em}main{gap:12px}#top{gap:8px}#hand{gap:8px}#scr{width:min(100%,36vh)!important}#keys{height:128px}}
+#say{min-height:3em}@media(max-width:859px){header h1{font-size:24px;flex:1 0 42%}header .row{display:contents}#theme,#undo{order:1}#play,#song{order:2;flex:1 1 40%}#say{font-size:15px;line-height:1.4;min-height:2.8em}main{gap:12px}#top{gap:8px}#hand{gap:8px}#scr{width:min(100%,36vh)!important}#keys{height:128px}}
 #top{display:grid;gap:16px}#scr{display:block;width:100%;max-width:480px;margin:auto;aspect-ratio:1;image-rendering:pixelated}
 #hand{display:grid;gap:12px;align-content:start}
-#parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#parts button{padding:6px 2px;color:var(--c);letter-spacing:-.5px}#parts button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}#parts .off{opacity:.45;text-decoration:line-through}
+#parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#parts button{padding:6px 2px;color:var(--c);letter-spacing:-.5px}#parts button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--g)}#parts .off{opacity:.45;text-decoration:line-through}
 #keys{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#keys i{position:absolute;top:0;bottom:0;border:1px solid #000;background:#d8d8d8}#keys i.b{height:60%;bottom:auto;background:#000;border:2px solid #777;z-index:1}#keys i.on{background:var(--c)}#keys i.root::after{content:"";position:absolute;left:50%;bottom:9px;width:8px;height:8px;margin-left:-4px;background:#000}
-#keys.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#keys.pads i{position:static;background:#000;border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-style:normal;text-transform:uppercase}#keys.pads i.on{background:var(--c);color:#000}
-#add{background:var(--c);border-color:var(--c);color:#000;flex:1 1 130px;font-size:24px;min-height:56px}
+#keys.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#keys.pads i{position:static;background:var(--g);border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-style:normal;text-transform:uppercase}#keys.pads i.on{background:var(--c);color:var(--g)}
+#add{background:var(--c);border-color:var(--c);color:var(--g);flex:1 1 130px;font-size:24px;min-height:56px}
 @media(max-width:859px){#keys{height:130px}}@media(min-width:860px){#top{grid-template-columns:minmax(0,480px) minmax(0,1fr);align-items:start}#keys{height:190px}}
 </style>
-<header><h1 class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#C096FF" d="M12 2h10v2h-10zM8 4h18v2h-18zM14 6h4v2h-4zM4 8h10v2h-10zM16 8h4v2h-4zM2 10h18v2h-18zM10 12h14v2h-14zM26 12h4v2h-4zM12 14h4v2h-4zM18 14h12v2h-12zM12 16h6v2h-6zM14 18h4v2h-4zM16 20h4v2h-4zM16 22h4v2h-4zM14 24h4v2h-4zM14 26h4v2h-4zM10 28h12v2h-12z"/></svg><span>Strofa</span></h1><div class="row"><button id="play">Play section</button><button id="song">Play song</button><button id="undo">Undo</button></div></header>
+<header><h1 class="logo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--c3)" d="M12 2h10v2h-10zM8 4h18v2h-18zM14 6h4v2h-4zM4 8h10v2h-10zM16 8h4v2h-4zM2 10h18v2h-18zM10 12h14v2h-14zM26 12h4v2h-4zM12 14h4v2h-4zM18 14h12v2h-12zM12 16h6v2h-6zM14 18h4v2h-4zM16 20h4v2h-4zM16 22h4v2h-4zM14 24h4v2h-4zM14 26h4v2h-4zM10 28h12v2h-12z"/></svg><span>Strofa</span></h1><div class="row"><button id="play">Play section</button><button id="song">Play song</button><button id="theme">Day</button><button id="undo">Undo</button></div></header>
 <div id="top">
 <canvas id="scr" width="120" height="120" role="img" aria-label="The section: a lane for each part, its chords above, the song below"></canvas>
 <section id="hand" aria-label="Play">
@@ -48,7 +51,7 @@ main{max-width:1160px;margin:auto;padding:12px 14px 40px;display:grid;gap:18px}
 <style>
 .pan{display:grid;gap:10px;border-top:2px solid var(--line);padding-top:14px;align-content:start}
 summary{cursor:pointer;padding:6px 0;text-transform:uppercase;color:var(--c)}#syn h3,#fxs h3{font-size:16px;font-weight:400;margin:16px 0 4px;text-transform:uppercase;color:var(--c)}#fxs h3{color:inherit;border-top:2px dotted var(--line);padding-top:10px}#syn .kn,#fxs .kn{grid-template-columns:repeat(2,minmax(0,1fr))}#syn output,#fxs output,#pc output{float:right}#pc h3{font-size:16px;font-weight:400;margin:14px 0 2px;text-transform:uppercase;color:var(--c)}#pc .kn{grid-template-columns:repeat(2,minmax(0,1fr))}.pcd{display:flex;gap:3px;height:16px;align-items:flex-end;margin:14px 0 4px}.pcd i{flex:1;max-width:22px;height:3px;background:var(--line)}.pcd .h{height:11px;background:var(--c)}.pcd .f{height:16px}.two{display:grid;gap:18px}.kn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px}
-#ph{color:var(--c)}#chain button{min-width:44px;padding:6px}#chain .part_,#slots .part_{border-style:dotted}#chain button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#000}#chain .now{background:var(--w);color:#000;border-color:var(--w)}
+#ph{color:var(--c)}#chain button{min-width:44px;padding:6px}#chain .part_,#slots .part_{border-style:dotted}#chain button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--g)}#chain .now{background:var(--w);color:var(--g);border-color:var(--w)}
 @media(min-width:860px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="two">
@@ -82,7 +85,7 @@ summary{cursor:pointer;padding:6px 0;text-transform:uppercase;color:var(--c)}#sy
 </div>
 <p class="mid">Bright notes are exactly what you played. Faint ones were made up from them. On a computer: A to ; are the white keys, W E T Y U O P the black, Z and X change octave, Enter adds, Space plays. The sound and the screen are the FM-1's own, from the same code.</p>
 <style>.by{display:flex;flex-wrap:wrap;gap:24px;border-top:2px solid var(--line);padding-top:24px}.by img{width:184px;height:184px;flex:none;border:2px solid var(--c3);padding:4px;image-rendering:pixelated}.by>div{flex:1 1 280px}.by p{font-size:13px;max-width:48ch;margin:0 0 16px}.by .px{font:16px/1.2 "Tessera Mono",ui-monospace,monospace;margin:0 0 10px;color:var(--c3)}.by a{color:var(--c3)}</style>
-<footer class="by"><img src="data:image/png;base64,@@MARK@@" alt="The maker's mark: a herdboy plays his flute on a white ox, riding past a great pine whose pads are lines of notes"><div><p class="px">BY <a href="https://rastapopolix.github.io/about.html">THEO DAINIS</a></p><p>Made with Claude. GPL-3.0. On <a href="https://github.com/Rastapopolix/tessera">Tessera</a>'s FM-1 platform, which comes from Melodee by keremimo and Felucca by Leo Kuroshita, Hügelton Instruments. The drum map is from Grids by Émilie Gillet, Mutable Instruments. No connection with M-VAVE.</p></div></footer>
+<footer class="by"><img id="mk" src="data:image/png;base64,@@MARK@@" alt="The maker's mark: a herdboy plays his flute on a white ox, riding past a great pine whose pads are lines of notes"><div><p class="px">BY <a href="https://rastapopolix.github.io/about.html">THEO DAINIS</a></p><p>Made with Claude. GPL-3.0. On <a href="https://github.com/Rastapopolix/tessera">Tessera</a>'s FM-1 platform, which comes from Melodee by keremimo and Felucca by Leo Kuroshita, Hügelton Instruments. The drum map is from Grids by Émilie Gillet, Mutable Instruments. No connection with M-VAVE.</p></div></footer>
 </main>
 <script>
 {
@@ -113,8 +116,11 @@ function hint(){let t;if(Date.now()<wt)t=word;else if(get('ASTATE')>1)t='An answ
  else if(!get('RUN'))t=get('NCHAIN')>1?'Press PLAY SONG to hear it whole.':'Press PLAY SECTION to hear what the other parts made of it.';else if(get('BARS',get('CUR'))<8&&get('CUR')===0)t='Press GROW to make it longer: your phrase, an answer, your phrase again, an ending.';else if(get('NCHAIN')<2)t='Now make another section from it: a contrast, a lift or a breakdown. Or let one of the song or track shapes do it all.';else t='Play over it and ADD to replace any part with your own.';
  if($('say').textContent!==t)$('say').textContent=t}
 // ---- the screen
-const COL=[[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,88,176],[240,240,240],[0,0,0]],cx=$('scr').getContext('2d'),im=cx.createImageData(120,120);
-function draw(){const p=E.draw(),m=mem();for(let i=0;i<14400;i++){const c=m[p+i],k=COL[c&7],f=c&8?.42:c&16?.78:1;im.data[4*i]=k[0]*f;im.data[4*i+1]=k[1]*f;im.data[4*i+2]=k[2]*f;im.data[4*i+3]=255}cx.putImageData(im,0,0)}
+const cx=$('scr').getContext('2d'),im=cx.createImageData(120,120);
+function draw(){const p=E.draw(),l=E.colours(),m=mem();for(let i=0;i<14400;i++){const k=l+3*(m[p+i]&31);im.data[4*i]=m[k];im.data[4*i+1]=m[k+1];im.data[4*i+2]=m[k+2];im.data[4*i+3]=255}cx.putImageData(im,0,0)}
+/* day and night: the page, and the firmware's own two sets of colours */
+const NIGHT_=$('mk').src,DAY_='data:image/png;base64,@@MARKDAY@@',look=()=>{const d=document.documentElement.classList.contains('day');E.set_day(+d);$('theme').textContent=d?'Night':'Day';$('mk').src=d?DAY_:NIGHT_};
+$('theme').onclick=()=>{const d=document.documentElement.classList.toggle('day');try{localStorage.setItem('strofa-theme',d?'day':'night')}catch{}look();draw()};look();
 let wasItem=-1,fdt=0;(function loop(){requestAnimationFrame(loop);if(E.ended_())ui();if(get('ITEM')!==wasItem&&get('SONG')){wasItem=get('ITEM');chain()}draw();if(E.faders(.016)&&Date.now()>fdt){fdt=Date.now()+150;ui()}hint()})();
 // ---- keys
 const held=new Map(),BL=[1,3,6,8,10];

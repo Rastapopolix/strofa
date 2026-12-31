@@ -38,12 +38,14 @@ const fm = fm1($("fm"), { screen: "The FM-1's screen", names: { btn: ["A NEW SEC
   start: () => wake(), button: (b, d) => { wake(); x.btn(b, d); }, key: (k, d) => { wake(); x.key_(k, d); }, turn: (i, d) => { wake(); x.enc(i, d); }, master: (v) => { vol = v * v * 1.5; if (gain) gain.gain.value = vol; } });
 const cv = fm.canvas; cv.width = cv.height = 120; const g = cv.getContext("2d"), im = g.createImageData(120, 120);
 $("theme").onclick = () => { if (x) x.set_day(x.is_day() ? 0 : 1); };
+/* day or night as the rest of the site is (docs/theme.js), and what is chosen here, by the button or SAVE + GLO, is the site's too */
+const THEME = "strofa-theme", chosen = () => { try { return localStorage.getItem(THEME); } catch (e) { return null; } };
 try {
-  x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("@@WASM@@"), (c) => c.charCodeAt()))).exports; window._x = x; x.init(44100); x.fresh(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) x.boot_at(9999); songs();
+  x = new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob("@@WASM@@"), (c) => c.charCodeAt()))).exports; window._x = x; x.init(44100); x.fresh(); if (matchMedia("(prefers-reduced-motion: reduce)").matches) x.boot_at(9999); songs(); if (chosen()) x.set_day(chosen() === "day" ? 1 : 0);
   let t0 = performance.now();
   const paint = (p) => { const m = x.colours(), b = new Uint8Array(x.memory.buffer, p, 14400), L = new Uint8Array(x.memory.buffer, m, 96), d = im.data; for (let i = 0; i < 14400; i++) { const c = (b[i] & 31) * 3; d[i * 4] = L[c]; d[i * 4 + 1] = L[c + 1]; d[i * 4 + 2] = L[c + 2]; d[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); };
   const frame = (t) => { requestAnimationFrame(frame); if (t - t0 < 32) return; const dt = Math.min(t - t0, 100) / 1000; t0 = t;
-    const dy = x.is_day(); if (dy !== dayWas) { dayWas = dy; document.documentElement.classList.toggle("day", !!dy); $("theme").textContent = dy ? "Night" : "Day"; }
+    const dy = x.is_day(); if (dy !== dayWas) { if (dayWas >= 0) try { localStorage.setItem(THEME, dy ? "day" : "night"); } catch (e) {} dayWas = dy; document.documentElement.classList.toggle("day", !!dy); $("theme").textContent = dy ? "Night" : "Day"; }
     if (!fm.isOn()) return;
     if (t - heard > 250) for (let m = dt * 44100 | 0; m > 0; m -= 1024) x.mix(Math.min(m, 1024));
     paint(x.panel(dt)); if (x.save_due()) keep(); const l = x.lights(), m = new Uint8Array(x.memory.buffer); fm.lights((i) => m[l + i], (i) => m[l + 14 + i]); };
