@@ -60,7 +60,7 @@ in Achuma, Carpincho, Insular and Ferric.
 it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
 
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), ten drum kits: eight of sines and noise, and two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera). TONE, SHAPE and
-ROOM are kept for each part.
+ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
 
 **PERFORM** (`src/perform.c`, `src/ppage.c`): the keys as buttons. Mutes, solos, the next section, loops, a fill, a break and a build that drops are a few bytes the main loop writes and `tick()` reads; none of them is in the song. While
 REC is on, `pf_heard()` writes down each bar: its section, which bar of it, who was heard. `pf_keep()` makes runs of those bars the chain's blocks: `how` is `I_LIVE`, `play` who is heard, `span` which bars. Tag 5 in a saved song. The chain holds

@@ -764,6 +764,8 @@
 #pragma pop_macro("PG_KEY")
 #undef PG_LAND
 #pragma pop_macro("PG_LAND")
+#undef PG_LEV
+#pragma pop_macro("PG_LEV")
 #undef PG_LFO1
 #pragma pop_macro("PG_LFO1")
 #undef PG_LFO2
@@ -1630,6 +1632,8 @@
 #pragma pop_macro("dice_")
 #undef dim
 #pragma pop_macro("dim")
+#undef dip_
+#pragma pop_macro("dip_")
 #undef dirty
 #pragma pop_macro("dirty")
 #undef dirty_
@@ -2182,6 +2186,8 @@
 #pragma pop_macro("let_go_of")
 #undef let_part
 #pragma pop_macro("let_part")
+#undef lev_of
+#pragma pop_macro("lev_of")
 #undef lfo_start
 #pragma pop_macro("lfo_start")
 #undef lights

@@ -1063,6 +1063,9 @@
 #pragma push_macro("PG_LAND")
 #undef PG_LAND
 #define PG_LAND st_PG_LAND
+#pragma push_macro("PG_LEV")
+#undef PG_LEV
+#define PG_LEV st_PG_LEV
 #pragma push_macro("PG_LFO1")
 #undef PG_LFO1
 #define PG_LFO1 st_PG_LFO1
@@ -2355,6 +2358,9 @@
 #pragma push_macro("dim")
 #undef dim
 #define dim st_dim
+#pragma push_macro("dip_")
+#undef dip_
+#define dip_ st_dip_
 #pragma push_macro("dirty")
 #undef dirty
 #define dirty st_dirty
@@ -3183,6 +3189,9 @@
 #pragma push_macro("let_part")
 #undef let_part
 #define let_part st_let_part
+#pragma push_macro("lev_of")
+#undef lev_of
+#define lev_of st_lev_of
 #pragma push_macro("lfo_start")
 #undef lfo_start
 #define lfo_start st_lfo_start
