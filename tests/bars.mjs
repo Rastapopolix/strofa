@@ -29,7 +29,7 @@ for(let p=0;p<5;p++){const b=boot(),{e}=b;b.play(3,TUNES.minor);while(e.grow());
  // another bar, here: the bass of bar 1 in bar 5, on the chord there; then left again
  pr('ARP');assert.equal(e.page_now(),24);e.enc(4,1);sh('part');assert.equal(e.get(V.LOCK,4),2);assert.deepEqual(all(b)[0][1].filter(x=>x.at>>4===4).map(x=>x.at&15),was[1].filter(x=>x.at>>4===0).map(x=>x.at&15),'its rhythm');e.enc(4,1);e.enc(4,-1);e.enc(4,-1);assert.equal(J(all(b)[0]),J(was),'and as it was');
  // a chord of your own
- pr('SEL');pr('SEL');assert.equal(e.page_now(),25);e.enc(5,1);e.enc(6,3);sh('chord1');const c1=e.get(V.CHORD,1);e.enc(3,1);e.enc(3,1);assert.equal(e.get(V.CHORD,1),c1,'it stays while the others change');assert.equal(e.get(V.CSEED,0),2);e.enc(3,-1);e.enc(3,-1);for(let i=0;i<9;i++)e.enc(6,-1);assert.equal(J(all(b)[0]),J(was),'AUTO, and the first way: as it was');
+ pr('SEL');pr('SEL');pr('SEL');assert.equal(e.page_now(),25);e.enc(5,1);e.enc(6,3);sh('chord1');const c1=e.get(V.CHORD,1);e.enc(3,1);e.enc(3,1);assert.equal(e.get(V.CHORD,1),c1,'it stays while the others change');assert.equal(e.get(V.CSEED,0),2);e.enc(3,-1);e.enc(3,-1);for(let i=0;i<9;i++)e.enc(6,-1);assert.equal(J(all(b)[0]),J(was),'AUTO, and the first way: as it was');
  // the song's order
  pr('SEQ');pr('SEQ');e.key_(2,1);e.key_(2,0);pr('SEQ');pr('SEQ');pr('SEQ');assert.equal(e.page_now(),27);e.enc(6,1);assert.equal(e.get(V.NCHAIN,0),3);e.enc(4,-1);assert.equal(e.get(V.CHAIN,2),0);e.enc(5,1);assert.equal(e.get(V.HOW,2),1);sh('order1');e.enc(6,-1);assert.equal(e.get(V.NCHAIN,0),2);
  e.set(V.PART,0,3);w('ENV');assert.equal(e.get(V.ON,3),0,'SAVE + ENV: off');w('ENV');assert.equal(e.get(V.ON,3),1)}

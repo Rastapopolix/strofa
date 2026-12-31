@@ -91,7 +91,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 
 | Button | Its pages | With SAVE held |
 |---|---|---|
-| SEL | key and scale; chords; tuning | the songs |
+| SEL | key and scale; the scales, in groups; chords; tuning | the songs |
 | ENV | the part's envelope | the part on, off |
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | redo |

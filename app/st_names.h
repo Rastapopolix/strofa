@@ -1102,6 +1102,9 @@
 #pragma push_macro("PG_PERF")
 #undef PG_PERF
 #define PG_PERF st_PG_PERF
+#pragma push_macro("PG_SCL")
+#undef PG_SCL
+#define PG_SCL st_PG_SCL
 #pragma push_macro("PG_SECT")
 #undef PG_SECT
 #define PG_SECT st_PG_SECT
@@ -1272,6 +1275,18 @@
 #pragma push_macro("SCALE_")
 #undef SCALE_
 #define SCALE_ st_SCALE_
+#pragma push_macro("SC_FIRST")
+#undef SC_FIRST
+#define SC_FIRST st_SC_FIRST
+#pragma push_macro("SC_GROUP")
+#undef SC_GROUP
+#define SC_GROUP st_SC_GROUP
+#pragma push_macro("SC_GROUPS")
+#undef SC_GROUPS
+#define SC_GROUPS st_SC_GROUPS
+#pragma push_macro("SC_LIST")
+#undef SC_LIST
+#define SC_LIST st_SC_LIST
 #pragma push_macro("SECS")
 #undef SECS
 #define SECS st_SECS
@@ -3405,6 +3420,9 @@
 #pragma push_macro("note")
 #undef note
 #define note st_note
+#pragma push_macro("note_bars")
+#undef note_bars
+#define note_bars st_note_bars
 #pragma push_macro("note_of")
 #undef note_of
 #define note_of st_note_of
@@ -3885,12 +3903,18 @@
 #pragma push_macro("sc")
 #undef sc
 #define sc st_sc
+#pragma push_macro("sc_group")
+#undef sc_group
+#define sc_group st_sc_group
 #pragma push_macro("scale_in")
 #undef scale_in
 #define scale_in st_scale_in
 #pragma push_macro("scale_key")
 #undef scale_key
 #define scale_key st_scale_key
+#pragma push_macro("scale_list")
+#undef scale_list
+#define scale_list st_scale_list
 #pragma push_macro("scale_t")
 #undef scale_t
 #define scale_t st_scale_t
