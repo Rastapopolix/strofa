@@ -1,7 +1,7 @@
 all: build/strofa.wasm web/index.html
 build/strofa.wasm: $(wildcard src/*)
 	mkdir -p build && clang --target=wasm32 -O2 -std=c11 -Wall -Wextra -Wdouble-promotion -fno-builtin -nostdlib -ffreestanding -Wl,--no-entry -Wl,-z,stack-size=32768 -o $@ src/strofa.c
-web/index.html: build/strofa.wasm web/page.html web/fm1.src.html web/shell.js web/record.js web/mk.py web/tm.woff
+web/index.html: build/strofa.wasm web/page.html web/fm1.src.html web/shell.js web/record.js web/midifile.js web/mk.py web/tm.woff
 	python3 web/mk.py
 test: build/strofa.wasm
 	node tests/test.mjs
@@ -9,6 +9,7 @@ test: build/strofa.wasm
 	node tests/answer.mjs
 	node tests/songs.mjs
 	node tests/midi.mjs
+	node tests/midifile.mjs
 	node tests/gear.mjs
 	node tests/scales.mjs
 	node tests/knobs.mjs
