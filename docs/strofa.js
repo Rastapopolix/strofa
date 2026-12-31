@@ -42,7 +42,7 @@ function live(c, mod) {
   const OVER = [[62, 65, 69], [60, 64, 67], [65, 69, 72], [64, 67, 71]]; let nth = 0, held = 0; const listen = () => { const a = e.get(V.AT, 0), b = a >> 4, i = (a & 15) >> 2; const n = b % 3 === 1 && i < 3 ? OVER[(b + nth) % 4][i] : 0; if (n !== held) { if (held) e.up(held); if (n) e.down(n, 70); held = n; if (a < 4) nth++; } };
   if (kind === "listen") turn = () => {};
   if (page) {
-    e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 4; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { press(BTN.SEL); press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
+    e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 4; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { for (let i = 0; i < 3; i++) press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
     else { press(BTN.ARP); e.btn(BTN.SAVE, 1); for (let i = 0; i < 3; i++) e.enc(0, 1); e.btn(BTN.SAVE, 0); part(-2); if (kind === "lock") { e.enc(6, 1); part(1); e.enc(6, 1); part(3); } } e.panel(3);
   }
   const draw = () => { e.set_day(+day()); const p = page ? e.panel(.05) : e.draw(); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); }, run = (s) => { for (let n = s * 22050; n > 0; n -= 1024) e.mix(1024); };

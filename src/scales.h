@@ -44,6 +44,8 @@ static const scale_t SCALE_[] = {
 };
 enum { SCALES = 40, TUNES = 38 };
 typedef struct { char name[6]; const char *title; u8 n; const u16 *at; } tune_t;      /* how many steps to its period; where they are, in tenths of a cent, the period last. No steps given: an octave in equal parts */
+static const char *const SC_LIST[SCALES] = {"MAJOR", "MINOR", "DORIAN", "MIXOLYDIAN", "PHRYGIAN", "LYDIAN", "LOCRIAN", "HARM MINOR", "MEL MINOR", "MAJOR PENTA", "MINOR PENTA", "BLUES", "WHOLE TONE", "HALF-WHOLE", "WHOLE-HALF", "CHROMATIC", "JUST MAJOR", "JUST MINOR", "DIATONIC", "HARM 8-16", "HARRISON 8", "RAST", "BAYATI", "HIJAZ", "SABA", "HUSAYNI", "SIKAH", "RAST, JUST", "SABA, JUST", "SLENDRO", "PELOG", "IN", "YO", "HIRAJOSHI", "IWATO", "KUMOI", "RYUKYU", "MIN'YO", "5 EQUAL", "7 EQUAL"};      /* on the SCALE page */
+enum { SC_GROUPS = 7 }; static const char *const SC_GROUP[SC_GROUPS] = {"MODES", "WESTERN", "JUST", "MAQAM", "GAMELAN", "JAPAN", "EQUAL"}; static const u8 SC_FIRST[SC_GROUPS + 1] = {0,7,16,21,29,31,38,40};      /* its groups, and where each begins */
 static const u16 T_JI_12[] = {0,1117,2039,3156,3863,4980,5825,7020,8137,8844,10176,10883,12000};
 static const u16 T_JI_7L[] = {0,1117,2039,2669,3863,4980,5825,7020,8137,9331,9688,10883,12000};
 static const u16 T_HARM16[] = {0,1050,2039,2975,3863,4708,5513,6283,7020,7726,8405,9059,9688,10296,10883,11450,12000};

@@ -28,7 +28,13 @@ for t, n, title in SCALE:
     p = P[t]; ks = [key(x) for x in p[:-1]]; assert len(set(ks)) == len(ks) <= 12 and max(ks) < 12 and len(n) < 6 and len(title) < 21, t
     off = [round((x - k * 10000) / 100) for x, k in zip(p, ks)]; m = FIX.get(t, major_of(ks))
     out.append(f'    {{"{n}", "{title}", {len(ks)}, {m}, {{{",".join(map(str, ks))}}}, {{{",".join(map(str, off)) if any(off) else 0}}}}},')
+GROUPS = [('MODES', 'MAJ'), ('WESTERN', 'HARM'), ('JUST', 'JI-MAJ'), ('MAQAM', 'RAST'), ('GAMELAN', 'SLENDR'), ('JAPAN', 'IN'), ('EQUAL', '5EDO')]      # the SCALE page's: a name, and the first scale it has. They are in SCALE's order; one added at the end of that goes in the last group, or gets one
+LIST = {'HARM': 'HARM MINOR', 'MEL': 'MEL MINOR', 'PEN': 'MAJOR PENTA', 'MPEN': 'MINOR PENTA', 'DIMHW': 'HALF-WHOLE', 'DIMWH': 'WHOLE-HALF', 'JI-7': 'DIATONIC', 'HARM8': 'HARM 8-16', 'HARRIS': 'HARRISON 8', '5EDO': '5 EQUAL', '7EDO': '7 EQUAL'}      # and its names, where the title is too long: twelve letters
+lst = [LIST.get(t, title.upper()) for t, n, title in SCALE]; assert all(len(x) < 13 for x in lst) and all(len(x) < 8 for x, _ in GROUPS)
+starts = [[t for t, *_ in SCALE].index(f) for _, f in GROUPS] + [len(SCALE)]; assert starts == sorted(starts)
 out += ['};', f'enum {{ SCALES = {len(SCALE)}, TUNES = {len(TUNE) + 1} }};', 'typedef struct { char name[6]; const char *title; u8 n; const u16 *at; } tune_t;      /* how many steps to its period; where they are, in tenths of a cent, the period last. No steps given: an octave in equal parts */']
+out += ['static const char *const SC_LIST[SCALES] = {' + ', '.join(f'"{x}"' for x in lst) + '};      /* on the SCALE page */',
+        f'enum {{ SC_GROUPS = {len(GROUPS)} }}; static const char *const SC_GROUP[SC_GROUPS] = {{' + ', '.join(f'"{x}"' for x, _ in GROUPS) + '}; static const u8 SC_FIRST[SC_GROUPS + 1] = {' + ','.join(map(str, starts)) + '};      /* its groups, and where each begins */']
 rows = ['    {"OWN", "The scale\'s own", 0, 0},']
 for t, n, title in TUNE:
     p = P[t]; assert len(n) < 6 and len(title) < 21, t

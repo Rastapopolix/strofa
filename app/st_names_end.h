@@ -790,6 +790,8 @@
 #pragma pop_macro("PG_PCM")
 #undef PG_PERF
 #pragma pop_macro("PG_PERF")
+#undef PG_SCL
+#pragma pop_macro("PG_SCL")
 #undef PG_SECT
 #pragma pop_macro("PG_SECT")
 #undef PG_SEND
@@ -904,6 +906,14 @@
 #pragma pop_macro("SCALES")
 #undef SCALE_
 #pragma pop_macro("SCALE_")
+#undef SC_FIRST
+#pragma pop_macro("SC_FIRST")
+#undef SC_GROUP
+#pragma pop_macro("SC_GROUP")
+#undef SC_GROUPS
+#pragma pop_macro("SC_GROUPS")
+#undef SC_LIST
+#pragma pop_macro("SC_LIST")
 #undef SECS
 #pragma pop_macro("SECS")
 #undef SETS
@@ -2330,6 +2340,8 @@
 #pragma pop_macro("none_")
 #undef note
 #pragma pop_macro("note")
+#undef note_bars
+#pragma pop_macro("note_bars")
 #undef note_of
 #pragma pop_macro("note_of")
 #undef notes
@@ -2650,10 +2662,14 @@
 #pragma pop_macro("say_t")
 #undef sc
 #pragma pop_macro("sc")
+#undef sc_group
+#pragma pop_macro("sc_group")
 #undef scale_in
 #pragma pop_macro("scale_in")
 #undef scale_key
 #pragma pop_macro("scale_key")
+#undef scale_list
+#pragma pop_macro("scale_list")
 #undef scale_t
 #pragma pop_macro("scale_t")
 #undef scale_title
