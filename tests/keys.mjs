@@ -1,0 +1,23 @@
+// QNT: what each key plays, in every scale, key and octave, against Tessera's own rules worked out here again; what is heard is what is kept; and nothing hangs
+import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
+const N='OFF SNAP WHITE ALL CHRD HARM'.split(' '),W=[0,,1,,2,3,,4,,5,,6],mod=(a,b)=>((a%b)+b)%b,fl=Math.floor;
+const b=boot(),{e}=b;const played=k=>{e.key_(k,1);const r=e.live_notes()?last():-1;e.key_(k,0);b.run(.003);return r};
+const last=()=>{const v=e.last_note();return v};
+const steps=i=>Array.from({length:e.scale_key(i,-1)},(_,k)=>e.scale_key(i,k));let n=0;
+const want=(q,ks,key,k,up,ch)=>{const x=53+k,at=d=>60+key+12*fl(d/ks.length)+ks[mod(d,ks.length)],snap=m=>{while(!ks.includes(mod(m-key,12)))m--;return m},w=W[x%12],d=w===undefined?0:w+(fl(x/12)-5)*7;
+ if(q===0)return x+up;if(q===1||q===4&&!ch)return snap(x+up);if(q===3)return at(x-60)+up;if(q===2||q===5&&!ch)return w===undefined?-1:at(d)+up;
+ if(q===4){const m=snap(x+up);for(let i=0;;i++){if(ch.pc.includes(mod(m-i,12)))return m-i;if(ch.pc.includes(mod(m+i,12)))return m+i}}
+ if(w===undefined)return-1;const home=60+key,t=ch.pc.map(p=>mod(p-ch.pc[0],12)).sort((a,b)=>a-b);let m=home+mod(ch.pc[0]-home%12+18,12)-6+t[mod(d,3)]+12*fl(d/3);while(m<home-24)m+=12;while(m>home+23)m-=12;return m+up};
+for(let s=0;s<e.scales(0);s++)for(const key of[0,3,7,10])for(let q=0;q<6;q++){e.set(V.SCALE,0,s);e.set(V.KEY,0,key);e.set(V.QNT,0,q);assert.equal(e.get(V.QNT,0),q);for(const p of[1,3]){e.set(V.PART,0,p);for(let k=0;k<27;k++){const up=p===1?-24:0,w=want(q,steps(s),key,k,up,null);assert.equal(played(k),w,`${b.str(e.scale_title(s))} ${N[q]} key ${k} in ${key}`);n++}}}
+// the chord there is now: every bar of a song
+{e.fresh();b.play(3,TUNES.riff);while(e.grow());e.set(V.PART,0,4);for(const s of[0,1,9,12])for(const q of[4,5]){e.set(V.SCALE,0,s);e.set(V.QNT,0,q);const key=e.get(V.KEY,0),ks=steps(s);const tr=c=>{const n=ks.length;if(n===7)return[c,c+2,c+4].map(i=>mod(key+ks[i%7],12));const g=i=>mod(ks[mod(c+i,n)]-ks[c],12);let a=1,z=99,f=2;for(let i=1;i<n;i++)if(Math.abs(g(i)*2-7)<z){z=Math.abs(g(i)*2-7);a=i}z=99;for(let i=a+1;i<n;i++)if(Math.abs(g(i)-7)<=z){z=Math.abs(g(i)-7);f=i}return[c,c+a,c+f].map(i=>mod(key+ks[i%n],12))};
+  e.go(1,0,0);const seen=new Set;for(let i=0;i<40;i++){b.run(.4);const c=e.get(V.CHORD,e.get(V.AT,0)>>4),ch={pc:tr(c)};seen.add(c);for(const k of[7,9,10,11,14,16,19,24]){assert.equal(played(k),want(q,ks,key,k,0,ch),`${N[q]} over step ${c}, scale ${s}, key ${k}`);n++}}assert(seen.size>1);e.go(0,0,0)}}
+// a key let go after QNT, the scale or the chord has changed lets go of what it played; two keys on one note end with the last; the black ones are silent and dark
+{const{e,run}=boot(),live=()=>e.live_notes();e.set(V.PART,0,2);e.set(V.QNT,0,1);e.key_(8,1);e.key_(7,1);assert.equal(live(),1+1);e.key_(8,0);run(.05);assert.equal(live(),2,'C# snapped to C, and C is still held');e.set(V.QNT,0,3);e.set(V.SCALE,0,20);e.key_(7,0);run(.05);assert.equal(live(),0);
+ e.set(V.QNT,0,2);e.key_(8,1);assert.equal(live(),0);e.key_(8,0);e.panel(3);const l=new Uint8Array(e.memory.buffer,e.lights(),41).slice(14);for(const k of[1,3,5,8,10,13,15,17,20,22,25])assert.equal(l[k],0);
+ e.midi_in(0x90,61,90,1);assert.equal(live(),0,'MIDI too');e.set(V.QNT,0,1);e.midi_in(0x90,61,90,1);e.midi_in(0x90,60,90,1);e.midi_in(0x80,61,0,1);run(.05);assert(live()>=1);e.set(V.QNT,0,0);e.midi_in(0x80,60,0,1);run(.05);assert.equal(live(),0);
+ // FIND and QNT: one or the other; the drums are as they were; the song keeps it, and an older one has none
+ e.set(V.OWNKEY,0,0);assert.equal(e.get(V.QNT,0),0);e.set(V.QNT,0,5);assert.equal(e.get(V.OWNKEY,0),1);e.set(V.KEY,0,4);assert.equal(e.get(V.QNT,0),5);e.set(V.PART,0,0);e.key_(8,1);assert.equal(e.last_note(),61);e.key_(8,0);
+ new Uint8Array(e.memory.buffer,e.save_buf(),3840).fill(255);e.save_open(1);assert(e.song_save(3));e.fresh();assert.equal(e.get(V.QNT,0),0);assert.equal(e.song_load(3),1);assert.equal(e.get(V.QNT,0),5);assert.equal(e.get(V.OWNKEY,0),1)}
+{let r=9;const R=n=>(r=(r*1103515245+12345)&0x7fffffff,(r>>8)%n),{e,run,play}=boot();play(3,TUNES.riff);e.go(1,0,0);const h=new Set,m=new Set;for(let i=0;i<4000;i++){const k=R(27),a=30+R(60);switch(R(7)){case 0:e.set(V.QNT,0,R(6));break;case 1:e.set(V.SCALE,0,R(40));break;case 2:run(.02);break;case 3:h.has(k)?(h.delete(k),e.key_(k,0)):(h.add(k),e.key_(k,1));break;case 4:m.has(a)?(m.delete(a),e.midi_in(0x80,a,0,1)):(m.add(a),e.midi_in(0x90,a,80,1));break;case 5:if(!h.size&&!m.size)e.set(V.PART,0,1+R(4));break;default:e.panel(.03)}}for(const k of h)e.key_(k,0);for(const a of m)e.midi_in(0x80,a,0,1);e.go(0,0,0);run(.5);assert.equal(e.live_notes(),0,'nothing hangs')}
+console.log('keys:',n,'keys as Tessera has them: ok');
