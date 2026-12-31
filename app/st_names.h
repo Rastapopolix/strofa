@@ -2776,9 +2776,6 @@
 #pragma push_macro("gr_")
 #undef gr_
 #define gr_ st_gr_
-#pragma push_macro("gr_have")
-#undef gr_have
-#define gr_have st_gr_have
 #pragma push_macro("gr_of")
 #undef gr_of
 #define gr_of st_gr_of

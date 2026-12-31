@@ -11,7 +11,7 @@ static int timed(const part_t *a) { return a->ph.n && (a->mine == 1 || a->mine =
 /* GRID: your notes on eighths, or on the beat. ph is as it was played and stays so: the bake reads it here, moved. Rounded from when each was struck, not from its sixteenth, which would often
  * be half way; just between two, it is the earlier. One that leaves its sixteenth has no lean. A new take starts on sixteenths */
 static void sort(ev_t *e, int n); static void tight(phrase_t *f);
-static phrase_t gr_[2][PARTS] ST_POOL; static u8 gr_have[2], gr_of[2];      /* the first section's, and the one being baked: worked out when asked for, forgotten at the next bake */
+static phrase_t gr_ ST_POOL; static u8 gr_of;      /* the one asked for last, from 1; 0 none, as each bake begins. There is memory for one: use it before asking for another */
 static void on_grid(const part_t *a, int p, phrase_t *o)
 {
     const int step = a->grid == 1 ? 2 : 4, half = step * 8, all = a->ph.bars * 16; o->n = 0; o->bars = a->ph.bars;
@@ -24,8 +24,7 @@ static void on_grid(const part_t *a, int p, phrase_t *o)
 }
 static const phrase_t *yours(int si, int p)                  /* your phrase, on its grid */
 {
-    const part_t *a = &g.s[si].p[p]; const int k = si != 0; if (!a->grid || !a->ph.n) return &a->ph; if (gr_of[k] != si) { gr_of[k] = (u8)si; gr_have[k] = 0; }
-    if (!(gr_have[k] >> p & 1)) { on_grid(a, p, &gr_[k][p]); gr_have[k] |= (u8)(1 << p); } return &gr_[k][p];
+    const part_t *a = &g.s[si].p[p]; const int k = si * PARTS + p + 1; if (!a->grid || !a->ph.n) return &a->ph; if (gr_of != k) { on_grid(a, p, &gr_); gr_of = (u8)k; } return &gr_;
 }
 static i8 lean_[16];                                         /* how the section leans, a place in the bar each */
 static void lean(int si)                                     /* from everything of yours in it, or in the first section; where you played nothing, from the places like it */

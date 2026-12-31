@@ -1910,8 +1910,6 @@
 #pragma pop_macro("go")
 #undef gr_
 #pragma pop_macro("gr_")
-#undef gr_have
-#pragma pop_macro("gr_have")
 #undef gr_of
 #pragma pop_macro("gr_of")
 #undef group_of

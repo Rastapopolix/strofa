@@ -392,7 +392,7 @@ static void bake_one(int si)
     static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER}; lean(si);
     for (int q = 0; q < PARTS; q++) bars_of(si, ORDER[q], go);      /* (the counter reads the lead: it comes after it) */
 }
-static void bake(void) { gr_have[0] = gr_have[1] = 0; if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
+static void bake(void) { gr_of = 0; if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
 #undef bk
 #undef bn
 #undef chord
