@@ -9,16 +9,29 @@ static cap_t cap[CAPS] ST_POOL; static int caps, cap_run, keep_ = 2; static floa
 
 static int dirty_(void); static void crow_boot(void); static void num(char *d, int n);
 static int past_end(int k) { int n = 0; for (int i = 0; i < k; i++) n += past_n[i]; return n; }
-static void mark(void)                                       /* this song is a step of undo. No room: the oldest goes */
+/* what was undone waits at the other end of past[], the next to redo first, till something else changes (mark) */
+static u16 redo_n[UNDOS]; static u8 redo_slot[UNDOS]; static int redos, redo_at = UNDO_N;
+static void mark_on(void)                                    /* this song is a step of undo. No room: the oldest goes */
 {
     (void)dirty_(); for (;;) {
-        const int at = past_end(undos), n = undos < UNDOS ? packed_into(past + at, UNDO_N - at) : 0; if (n) { past_n[undos] = (u16)n; past_slot[undos++] = g.slot; return; } if (!undos) return;
+        const int at = past_end(undos), n = undos < UNDOS ? packed_into(past + at, redo_at - at) : 0; if (n) { past_n[undos] = (u16)n; past_slot[undos++] = g.slot; return; } if (!undos) return;
         const int f = past_n[0]; for (int i = f; i < at; i++) past[i - f] = past[i]; undos--; for (int i = 0; i < undos; i++) { past_n[i] = past_n[i + 1]; past_slot[i] = past_slot[i + 1]; }
     }
 }
+static void mark(void) { redos = 0; redo_at = UNDO_N; mark_on(); }
 static volatile int ext_;
 static void tempo_(void) { if (ext_) return; spb = rate * 15.f / (float)g.bpm; }
-EXPORT(undo) int undo(void) { if (!undos) return 0; undos--; if (!song_in(past + past_end(undos), past_n[undos], &sv_t)) return 0; sv_t.slot = past_slot[undos]; int c = g.cur, p = g.part; ST_LOCK(); g = sv_t; if (item >= g.nchain) item = 0; ST_FREE(); if (g.s[c].used) g.cur = (u8)c; g.part = (u8)p; tempo_(); bake(); return 1; }
+static void there_(int slot) { sv_t.slot = (u8)slot; int c = g.cur, p = g.part; ST_LOCK(); g = sv_t; if (item >= g.nchain) item = 0; ST_FREE(); if (g.s[c].used) g.cur = (u8)c; g.part = (u8)p; tempo_(); bake(); }      /* the song in sv_t, where you are */
+EXPORT(undo) int undo(void)
+{
+    if (!undos) return 0; undos--; if (!song_in(past + past_end(undos), past_n[undos], &sv_t)) return 0; const int slot = past_slot[undos], at = past_end(undos), n = redos < UNDOS ? packed_into(past + at, redo_at - at) : 0;
+    if (n) { redo_at -= n; for (int i = n - 1; i >= 0; i--) past[redo_at + i] = past[at + i]; redo_n[redos] = (u16)n; redo_slot[redos++] = g.slot; } else { redos = 0; redo_at = UNDO_N; }
+    there_(slot); return 1;
+}
+EXPORT(redo) int redo(void)
+{
+    if (!redos) return 0; redos--; if (!song_in(past + redo_at, redo_n[redos], &sv_t)) { redos = 0; redo_at = UNDO_N; return 0; } redo_at += redo_n[redos]; mark_on(); there_(redo_slot[redos]); return 1;
+}
 EXPORT(undos_left) int undos_left(void) { return undos; }
 EXPORT(mark_) void mark_(void) { mark(); }
 static int sec_now(void) { return run && song_ && g.nchain ? g.chain[item % g.nchain] : g.cur; }
@@ -55,7 +68,7 @@ EXPORT(loaded) int loaded(void)                              /* a song was put b
 {
     if (!g.an_times) { g.an_vary = 40; g.an_times = 3; g.an_wait = 1; }      /* a song from before ANSWER */
     if (!g.perc[0][PC_STEPS]) perc_new(&g);                  /* and before the layers */
-    if (!song_ok(&g)) { memset(&g, 0, sizeof g); fresh(); undos = 0; return 0; }
+    if (!song_ok(&g)) { memset(&g, 0, sizeof g); fresh(); undos = redos = 0; redo_at = UNDO_N; return 0; }
     tempo_(); bake(); return 1;
 }
 
