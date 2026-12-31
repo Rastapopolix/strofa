@@ -58,7 +58,7 @@ footer .by { display: flex; flex-wrap: wrap; gap: 24px; } footer .by img { width
 @media (max-width: 460px) { .four { grid-template-columns: 1fr 1fr; gap: 24px 16px; } }
 :root.day img[src$="/mark.png"] { content: url("img/mark-day.png"); } :root.day img[src$="/brand.svg"] { content: url("img/brand-day.svg"); }
 .warnbox { max-width: 66ch; margin: 24px 0; padding: 14px 20px; background: #ffd020; color: #1c1a14; } .warnbox :is(summary, b, a) { color: inherit; } .warnbox :focus-visible { outline-color: #1c1a14; } .warnbox p { margin: 12px 0 0; }
-.scr { background: #000; border: 2px solid var(--dim); padding: 6px; }
+.scr { background: #000; border: 2px solid var(--dim); padding: 6px; } :root.day .scr { background: #ece8dc; }
 .c1 { color: #ffd020; } .c2 { color: #88c0ff; } .c3 { color: #c096ff; } .c4 { color: #60ff80; } .c5 { color: #ff58b0; }
 :root.day .c1 { color: #643c08; } :root.day .c2 { color: #1e328c; } :root.day .c3 { color: #642882; } :root.day .c4 { color: #105422; } :root.day .c5 { color: #8c102e; }
 @media (min-width: 900px) { .three .wide { grid-column: span 2; } }

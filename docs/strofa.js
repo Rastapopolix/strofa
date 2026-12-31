@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The site's pictures: the firmware's own C (strofa.wasm, made by `make`), playing with the sound off. A press stops and starts one; still under reduced motion.
-const COL = [[0,0,0],[255,208,32],[136,192,255],[192,150,255],[96,255,128],[255,88,176],[240,240,240],[0,0,0]];
+/* red, green and blue of each byte of a screen, as the firmware's own colours() (src/look.c) gives them, by night or as the page is, by day. The pine, drawn here, has the
+ * lilac and the white of the same two; by day it stands on the page itself */
+const day = () => document.documentElement.classList.contains("day"), PINES = [[[0,0,0],[192,150,255],[240,240,240],.42], [[236,228,208],[100,40,130],[34,34,34],.5]];
+const pines = () => { const [bg, ink, top, dim] = PINES[+day()], c = new Uint8Array(96); for (let v = 0; v < 32; v++) { const k = v & 7 ? (v & 7) === 6 ? top : ink : bg, f = v & 8 ? dim : 1; for (let j = 0; j < 3; j++) c[3 * v + j] = k[j] * f + bg[j] * (1 - f); } return c; };
 const TUNE = [[0,2,62],[2,2,65],[4,4,67],[8,2,65],[10,2,62],[12,4,60],[16,6,62],[22,2,69],[24,4,67],[28,4,65]];
 const V = { CUR: 2, PART: 3, BPM: 4, AT: 26, HEAR: 64 }, still = matchMedia("(prefers-reduced-motion: reduce)"), base = new URL(".", import.meta.url);
-const paint = (c, px) => { c.width = c.height = 120; const x = c.getContext("2d"), im = x.createImageData(120, 120); px.forEach((v, i) => { const k = COL[v & 7], f = v & 8 ? .42 : v & 16 ? .78 : 1; im.data.set([k[0] * f, k[1] * f, k[2] * f, 255], 4 * i); }); x.putImageData(im, 0, 0); };
+const paint = (c, px, C) => { c.width = c.height = 120; const x = c.getContext("2d"), im = x.createImageData(120, 120); px.forEach((v, i) => { const k = 3 * (v & 31); im.data.set([C[k], C[k + 1], C[k + 2], 255], 4 * i); }); x.putImageData(im, 0, 0); };
 /* the install: the logo's pine, on its 14 x 14 cells. It grows from its foot, up the trunk and out along the branches, as the power-on's does: once when the page opens, and
  * then as far as the install has got, the rest an outline. Cut off, it stops there, faint. Whole, it stands in a light wind. */
 const PINE = [".....#####....", "...#########..", "......##......", ".#####.##.....", "#########.....", "....#######.##", ".....##.######", ".....###......", "......##......", ".......##.....", ".......##.....", "......##......", "......##......", "....######...."];
@@ -17,7 +20,7 @@ function way(c) {
   const draw = (at, failed, wind) => {
     const px = new Uint8Array(14400), to = at * (top + 1);
     for (let i = 0; i < N * N; i++) if (on[i]) { const y = i / N | 0, x = i % N + 4 + Math.round(wind * ((13 - (y >> 3)) / 13) ** 2), lit = far[i] < to; if (x < 0 || x > 119) continue; if (lit) px[(y + 4) * 120 + x] = failed ? 11 : at < 1 && far[i] > to - 3 ? 6 : 3; else if (edge(i)) px[(y + 4) * 120 + x] = 11; }
-    paint(c, px);
+    paint(c, px, pines());
   };
   let t0 = -1, seen = -1, shown = 0, was = 0;                /* seen: how far the install had got; shown: how far the tree has */
   const step = (t) => {
@@ -25,7 +28,7 @@ function way(c) {
     const s = (t - t0) / 1000, want = p ? p.at : still.matches ? 1 : Math.min(1, s / 1.8); shown = still.matches || p?.failed ? want : p ? shown + Math.max(0, want - shown) * Math.min(1, dt * 8) : Math.max(shown, want); if (want - shown < .002) shown = want;
     draw(shown, !!p?.failed, shown < 1 || still.matches ? 0 : 1.6 * Math.sin(s * .9) + Math.sin(s * 2.3) * .7);
   };
-  const tick = (t) => { if (!document.hidden && t - was > 40) step(t); requestAnimationFrame(tick); }; c.redraw = () => { if (still.matches) step(performance.now()); };
+  const tick = (t) => { if (!document.hidden && t - was > 40) step(t); requestAnimationFrame(tick); }; c.redraw = () => { if (still.matches) step(performance.now()); }; addEventListener("themechange", () => step(performance.now()));
   step(performance.now()); requestAnimationFrame(tick);
 }
 function live(c, mod) {
@@ -42,10 +45,10 @@ function live(c, mod) {
     e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 4; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { press(BTN.SEL); press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
     else { press(BTN.ARP); for (let i = 0; i < 3; i++) e.enc(0, 1); part(-2); if (kind === "lock") { e.enc(6, 1); part(1); e.enc(6, 1); part(3); } } e.panel(3);
   }
-  const draw = () => paint(c, new Uint8Array(e.memory.buffer, page ? e.panel(.05) : e.draw(), 14400)), run = (s) => { for (let n = s * 22050; n > 0; n -= 1024) e.mix(1024); };
+  const draw = () => { e.set_day(+day()); const p = page ? e.panel(.05) : e.draw(); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); }, run = (s) => { for (let n = s * 22050; n > 0; n -= 1024) e.mix(1024); };
   if (kind === "grown") { e.grow(); e.grow(); } if (kind === "song") e.shape(1); if (kind === "club") { e.shape(4); e.set(V.BPM, 0, 124); }
   const start = () => kind === "club" ? e.go(1, 1, 3) : kind === "song" ? e.go(1, 1, 2) : e.go(1, 0, 0);
-  start(); run(kind === "club" ? 19 : 1.2); draw();
+  start(); run(kind === "club" ? 19 : 1.2); draw(); addEventListener("themechange", draw);
   let on = !still.matches, seen = false, was = 0, next = 0;
   new IntersectionObserver((r) => { seen = r[0].isIntersecting; }).observe(c); c.addEventListener("click", () => { on = !on; });
   const tick = (t) => { requestAnimationFrame(tick); const dt = Math.min((t - was) / 1000, .1); if (!on || !seen || dt < .045) { if (!on || !seen) was = t; return; } was = t; if (kind === "listen") listen(); run(dt); if (page && t > next) { if (next) turn(); next = t + 2600; } if (e.ended_()) start(); draw(); }; requestAnimationFrame(tick);
