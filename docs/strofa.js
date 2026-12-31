@@ -34,7 +34,7 @@ function way(c) {
 function live(c, mod) {
   const e = new WebAssembly.Instance(mod).exports, kind = c.dataset.do; e.init(22050); e.fresh(); e.set(V.PART, 0, 3); TUNE.forEach((n, i) => e.sample(+!i, n[0], n[1], n[2])); e.add();
   /* the pages on the FM-1's own buttons and knobs: a bar's versions; two parts locked, and all five going through theirs; a chord chosen by hand */
-  const BTN = { SEL: 1, GLO: 5, ARP: 8 }, page = kind === "listen" || kind === "perform" || kind === "bar" || kind === "lock" || kind === "chord", press = (b) => { e.btn(b, 1); e.btn(b, 0); }, part = (n) => { for (; n; n -= Math.sign(n)) e.enc(1, Math.sign(n)); };
+  const BTN = { SEL: 1, GLO: 5, SAVE: 7, ARP: 8 }, page = kind === "listen" || kind === "perform" || kind === "bar" || kind === "lock" || kind === "chord", press = (b) => { e.btn(b, 1); e.btn(b, 0); }, part = (n) => { for (; n; n -= Math.sign(n)) e.enc(1, Math.sign(n)); };
   let turns = 0, turn = () => { turns++; if (kind === "bar") e.enc(3, turns % 6 < 3 ? 1 : -1); if (kind === "lock") e.enc(3, turns % 8 < 4 ? 1 : -1); if (kind === "chord") e.enc(6, turns % 6 < 3 ? 1 : -1); };
   /* PERFORM: a build and its drop, a part out and back, one alone, a loop. Each is a key, and how long it is down */
   const KEYS = [[26, 3], [0, 0], [0, 0], [3, 2], [21, 1], [4, 0], [4, 0]]; let down = -1; if (kind === "perform") turn = () => { if (down >= 0) { e.key_(down, 0); down = -1; } const [k, held] = KEYS[turns++ % KEYS.length]; e.key_(k, 1); if (held) down = k; else e.key_(k, 0); };
@@ -43,7 +43,7 @@ function live(c, mod) {
   if (kind === "listen") turn = () => {};
   if (page) {
     e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 4; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { press(BTN.SEL); press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
-    else { press(BTN.ARP); for (let i = 0; i < 3; i++) e.enc(0, 1); part(-2); if (kind === "lock") { e.enc(6, 1); part(1); e.enc(6, 1); part(3); } } e.panel(3);
+    else { press(BTN.ARP); e.btn(BTN.SAVE, 1); for (let i = 0; i < 3; i++) e.enc(0, 1); e.btn(BTN.SAVE, 0); part(-2); if (kind === "lock") { e.enc(6, 1); part(1); e.enc(6, 1); part(3); } } e.panel(3);
   }
   const draw = () => { e.set_day(+day()); const p = page ? e.panel(.05) : e.draw(); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); }, run = (s) => { for (let n = s * 22050; n > 0; n -= 1024) e.mix(1024); };
   if (kind === "grown") { e.grow(); e.grow(); } if (kind === "song") e.shape(1); if (kind === "club") { e.shape(4); e.set(V.BPM, 0, 124); }

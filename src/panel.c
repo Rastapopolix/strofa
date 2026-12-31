@@ -125,7 +125,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
         else if (menu_ == ME_LIST && (i == 0 || i == 2 || i == 3)) { row_ = lim(row_ + k, 0, ROWS - 1); say_t = 0.f; } else if (menu_ == ME_LIST && i == 4) row_set(d); return;
     }
     sec_t *s = &g.s[g.cur]; const int o = d > 0 ? 1 : -1;
-    if (i == 0 && on_bars() && !save_) { bar_c = lim(bar_now() + o, 0, s->bars); knob_t = say_t = 0.f; return; }
+    if (i == 0 && on_bars() && save_) { used_ = 1; bar_c = lim(bar_now() + o, 0, s->bars); knob_t = say_t = 0.f; return; }
     if (i == 0 && group_of(page_) >= 0) { if (save_) used_ = 1; page_step(o, 0); return; }
     if (i == 0) { section_step(o); return; }
     if (i == 1 && on_bars()) { const int q = ((all_ ? PARTS : g.part) + o + PARTS + 1) % (PARTS + 1); all_ = q == PARTS; if (!all_) set(V_PART, 0, q); knob_t = say_t = 0.f; return; }
