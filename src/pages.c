@@ -34,11 +34,11 @@ static void tabs_(const char *const *t, int at, int n)       /* the group's page
     if (i < n) wedge_(119, -1);
 }
 #include "row.h"
-static void dials(int c)                                     /* kn_, kv_ and kf_, which knobs() has filled */
+static void dials(int c_)                                    /* kn_, kv_ and kf_, which knobs() has filled */
 {
     int n_[4], x_[4], w_[4]; char bx[4]; for (int i = 0; i < 4; i++) { bx[i] = kf_[i] < 0; n_[i] = !kn_[i][0] ? 0 : bx[i] ? wide(kv_[i]) : 15; } row_fit(n_, bx, x_, w_);
     for (int i = 0; i < 4; i++) {
-        const int cx = 15 + 30 * i, hot = knob_t > 0.f && i == knob_, w = wide(kv_[i]); if (!kn_[i][0]) continue;
+        const int cx = 15 + 30 * i, hot = knob_t > 0.f && i == knob_, w = wide(kv_[i]), c = page_ == PG_LEV ? lev_of(i) + 1 : c_; if (!kn_[i][0]) continue;
         text(cx - wide(kn_[i]) / 2, 12, kn_[i], hot ? INK_W : INK_W | MID);
         if (kf_[i] < 0) { const int b = w_[i], x = x_[i]; rect(x, 21, b, 15, hot ? INK_W : c); if (!hot) rect(x + 1, 22, b - 2, 13, 0); text(x + (b - w) / 2, 25, kv_[i], hot ? 0 : INK_W); for (int k = 0; k < i; k++) if (n_[k] && x_[k] + w_[k] >= x) box_bad = 1; if (x < 0 || x + b > SW || b < w + 4) box_bad = 1; continue; }
         const float a = .375f + .0075f * (float)kf_[i]; for (int k = 0; k < 64; k++) dot(near0_((float)cx + 7.f * turn1_((float)k / 64.f + .25f)), near0_(28.f + 7.f * turn1_((float)k / 64.f)), hot ? INK_W : c);
@@ -80,7 +80,15 @@ static void picture(int c)
         static const float T[9] = {.5f, 1.f, 1.3333333f, 2.f, 2.6666667f, 3.f, 4.f, 6.f, 8.f}; const float d = T[lim(f[FX_TIME] + 5, 0, 8)] * 3.75f, k = (float)(f[FX_FEED] + 42) * .01f; float h = 50.f; for (int i = 0; i < 8; i++) for (int j = 54; j < 107; j += 3) dot(i * 15, j, INK_W | FAINT);
         rect(0, 56, 2, 51, INK_W); h *= (float)(f[FX_ECHO] + 50) * .008f + .1f; for (float x = d; x < 118.f && h > 1.f; x += d) { const int t = (int)(h > 50.f ? 50.f : h); rect((int)x, 107 - t, 2, t, c); h *= k; } break; }
     case PG_VERB: { const float l = 6.f + (float)(f[FX_DECAY] + 50) * .9f; float h = 6.f + (float)(f[FX_VERB] + 50) * .44f; for (int x = 0; x < SW; x++) { const int t = (int)(h * (.55f + .45f * (dice_((u32)x + 9u) * .5f + .5f))); for (int j = 107 - t; j < 107; j++) if (h > 20.f || !((x + j) & 1)) dot(x, j, h > 8.f ? c : c | FAINT); h -= h / l; } break; }
-    case PG_MIX: for (int i = 0; i < PARTS; i++) { const int h = g.level[i] * 40 / 100, x = 6 + i * 23; for (int j = 54; j < 95; j += 2) { dot(x, j, (i + 1) | FAINT); dot(x + 14, j, (i + 1) | FAINT); } rect(x, 95 - h, 15, h, lit[i] ? INK_W : (i + 1) | (s->p[i].on ? 0 : FAINT)); text(x + 5, 99, P1_[i], i + 1); } break;
+    case PG_LEV:                                             /* the five levels: a part that is off is faint, the one you are on has its letter in a box, one that sounds is white */
+        for (int i = 0; i < PARTS; i++) { const int h = g.level[i] * 34 / 100, x = 6 + i * 23, k = (i + 1) | (s->p[i].on ? 0 : FAINT); for (int j = 53; j < 87; j += 2) { dot(x, j, (i + 1) | FAINT); dot(x + 14, j, (i + 1) | FAINT); } rect(x, 87 - h, 15, h, s->p[i].on && lit[i] ? INK_W : k); if (i == p) inv_(x + 5, 91, P1_[i], i + 1); else text(x + 5, 91, P1_[i], k); }
+        text(SW - 24, 100, "SAVE", save_ ? INK_W : INK_W | MID); break;
+    case PG_MIX: {                                           /* PUMP, over the section's first bar: the kicks below, and how the bass and the pads dip under each */
+        static const int Q[2] = {BASS, PADS}; const int si = sec_now(); const float back = 1.f - (spb / 7.5f) / (rate * .11f + spb / 7.5f); float d = 1.f, was[2] = {0.f, 0.f}; dotted(56, INK_W | FAINT);
+        for (int x = 0; x < SW; x++) {
+            for (int i = 0; i < bn[si][DRUMS]; i++) { const ev_t e = bk[si][DRUMS][i]; if (e.n == 36 && e.at < 16 && (e.at * 15 + 1) / 2 == x) { d = 1.f - .75f * (float)(e.vel & 127) * (1.f / 127.f); rect(x, 101, 3, 5, DRUMS + 1); } }
+            for (int k = 0; k < 2; k++) { const float t = 57.f + (1.f - dip_(Q[k], d)) * 40.f; if (x) seg_((float)(x - 1), was[k], (float)x, t, Q[k] + 1); was[k] = t; } d += (1.f - d) * (1.f - back);
+        } break; }
     case PG_KEY: {                                           /* the twelve notes from C: tall ones are the scale's, the white one its keynote. Then the FM-1's keys: which play, which of those are keynotes */
         static const char *const Q[QNTS] = {"EACH ITS OWN NOTE", "OTHERS SNAP DOWN", "SCALE ON WHITE KEYS", "ALL KEYS, IN SCALE", "NEAREST CHORD NOTE", "COUNT UP THE CHORD"};
         char b[24]; copy(b, knob_t > 0.f && knob_ == 3 ? Q[qnt()] : SCALE_[g.scale].title, 21); for (int i = 0; b[i]; i++) { if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); }

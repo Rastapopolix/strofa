@@ -1,10 +1,12 @@
 // every page, every value of every knob, every part, night and day and every colour: no word leaves the screen or touches another; every help card fits; and only Tessera's colours
 import fs from'fs';import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
-const PAGES=30,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR'.split(' ');
+const PAGES=31,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER'.split(' ');
 const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);e.next(1);e.set(V.CUR,0,0);let n=0;const bad=new Set,look=w=>{e.panel(.03);n++;const l=e.lint();if(l)bad.add(w+': '+l);if(e.boxes_bad())bad.add(w+': a box too tight')};
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}}}
 // PART's pages: each bar, all of them, each part and all five
 for(const g of[23,24]){e.page_to(g);for(let i=0;i<9;i++)e.enc(0,-1);for(let q=0;q<9;q++){for(let a=0;a<6;a++){look(`${NAME[g]} bar ${q} +${a}`);for(let k=3;k<7;k++)for(const d of[1,1,1,-1,-1,-1,-1,-1,1,1]){e.enc(k,d);look(`${NAME[g]} bar ${q} +${a} knob ${k-2}`)}e.enc(1,1)}e.enc(0,1)}}
+// MIXER with SAVE held: the counter
+e.page_to(30);e.panel(3);e.btn(7,1);for(let i=0;i<60;i++){e.enc(6,i<30?-9:9);look('mixer, SAVE')}e.btn(7,0);
 // PERFORM: every key, and what it says
 e.page_to(28);e.panel(3);for(let k=0;k<27;k++){e.key_(k,1);look('perform key '+k);e.key_(k,0);look('perform key '+k)}e.set(V.PF,0,0);
 e.page_to(0);e.panel(3);e.btn(6,1);e.panel(.5);e.btn(6,0);for(let r=0;r<15;r++){for(let i=0;i<18;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);assert.equal(e.row_now(),r);look('row '+r);if(r<13)for(let i=0;i<70;i++){e.enc(4,i<35?-1:1);look('row '+r)}}

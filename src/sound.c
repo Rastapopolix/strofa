@@ -166,12 +166,16 @@ static ST_HOT void riser_out(int i0, int m, float lev)
     rise_ += d;
 }
 IN_LINE float lim_1(float x) { return x < 0.f ? 0.f : x > 1.f ? 1.f : x; }
+IN_LINE float dip_(int p, float d)                           /* how far a part is let down under the kick: d is duck, 1 at rest. The pads most (in a track, nearly all the way), the bass a little; PUMP at 100 is twice this, at 0 none */
+{
+    const float k = 1.f + (float)g.fx[FX_PUMP] * .02f, x = 1.f - (1.f - d) * (p == PADS ? g.loop ? .95f : .6f : p == BASS ? .225f : 0.f) * k; return x < 0.f ? 0.f : x;
+}
 static ST_HOT void voices_out(int i0, int m)
 {
     static const float PAN[PARTS] = {.5f, .5f, .5f, .47f, .68f}; const u32 dv_ = inc_of(5.2f);
     static float x_[32];
     for (int k = 0; k < VOICES; k++) if (v[k].on) {
-        voice_t *o = &v[k]; const snd_t *s = o->s; const int p = o->part, e = s->wave; const now_t *z = &nw[p]; const float lev = (float)g.level[p] * .01f * z->lev, pump = 1.f + (float)g.fx[FX_PUMP] * .02f, pd = p == PADS ? lim_1(1.f - (1.f - duck) * (g.loop ? .95f : .6f) * pump) : p == BASS ? 1.f - (1.f - duck) * .45f * pump : 1.f, pan = lim_1((p == PADS ? (o->n & 1 ? .3f : .7f) : PAN[p]) + z->pan);
+        voice_t *o = &v[k]; const snd_t *s = o->s; const int p = o->part, e = s->wave; const now_t *z = &nw[p]; const float lev = (float)g.level[p] * .01f * z->lev, pd = dip_(p, duck), pan = lim_1((p == PADS ? (o->n & 1 ? .3f : .7f) : PAN[p]) + z->pan);
         const float tone = (float)g.tone[p] + z->tone, sw = (o->live || p == BASS ? 0.f : sweep_) + hand_, room = g.room[p] < 0 ? 1.f + (float)g.room[p] * .02f : 1.f + (float)g.room[p] * .05f, ec = sent_((s->echo + (g.room[p] > 0 ? (float)g.room[p] * .003f : 0.f)) * room, z->echo) * lev, ve = sent_((s->verb + (g.room[p] > 0 ? (float)g.room[p] * .004f : 0.f)) * room, z->verb) * lev;
         float mo = 1.f + tone * .017f + sw * .035f; if (mo < .05f) mo = .05f;                      /* TONE and a track's sweep, on the engines with no filter to turn */
         const int filt = e == SAW || e == SQUARE || e == SOFT || e == SWARM || e == CHIP; const float at = (filt ? s->cut + s->open * o->open + z->cut : open_(z)) + sw + tone * .6f + (float)g.syn[p][SY_ENV] * 1.2f * o->open + (float)(o->n - 60) * .45f, wf = filt || z->filt ? sweep_w(at, z->filt) : 0.f, w = e == AIR ? 6.2831853f * pitch_(o->n) * z->pit / rate : 0.f;
