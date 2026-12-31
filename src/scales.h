@@ -101,3 +101,5 @@ static const tune_t TUNE_[TUNES] = {
     {"41EDO", "41 equal steps", 41, 0},
     {"53EDO", "53 equal steps", 53, 0},
 };
+static const char *const TN_LIST[TUNES] = {"SCALE'S OWN", "JUST 12", "JUST 7-LIM", "HARM 16-32", "PARTCH 43", "PYTHAGOREAN", "1/4 MEANTONE", "1/3 MEANTONE", "1/6 MEANTONE", "WERCKMEISTER", "KIRNBERGER", "VALLOTTI", "YOUNG II", "SHRUTI 22", "BOHLEN JUST", "BOHLEN EQUAL", "9 EQUAL", "10 EQUAL", "13 EQUAL", "14 EQUAL", "15 EQUAL", "16 EQUAL", "17 EQUAL", "18 EQUAL", "19 EQUAL", "20 EQUAL", "21 EQUAL", "22 EQUAL", "23 EQUAL", "24 EQUAL", "26 EQUAL", "27 EQUAL", "29 EQUAL", "31 EQUAL", "34 EQUAL", "36 EQUAL", "41 EQUAL", "53 EQUAL"};      /* on the TUNING page */
+enum { TN_GROUPS = 5 }; static const char *const TN_GROUP[TN_GROUPS] = {"OWN", "JUST", "HISTORY", "OTHER", "EQUAL"}; static const u8 TN_FIRST[TN_GROUPS + 1] = {0,1,5,13,16,38};      /* its groups, and where each begins */

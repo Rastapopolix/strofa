@@ -36,5 +36,9 @@ console.log('knobs OK');
 // SCALE: groups by KNOB 1, scales by KNOB 2, over a group's end; every one reached; undo; KNOB 3 and 4 do nothing
 {const b=boot(),{e}=b,pr=k=>{e.btn(B[k],1);e.btn(B[k],0)},sc=()=>e.get(V.SCALE,0),sh=n=>{e.panel(2);fs.writeFileSync(`build/p/${n}.bin`,Buffer.from(new Uint8Array(e.memory.buffer,e.panel(.03),14400)))};b.play(3,TUNES.riff);e.set(V.SCALE,0,0);pr('SEL');pr('SEL');assert.equal(e.page_now(),31);
  const at=[];for(let i=0;i<7;i++){at.push(sc());e.enc(3,1)}assert.deepEqual(at,[0,7,16,21,29,31,38]);assert.equal(sc(),0,'round');e.enc(3,-1);assert.equal(sc(),38);e.enc(3,1);const seen=new Set;for(let i=0;i<40;i++){seen.add(sc());e.panel(.03);assert.equal(e.lint(),0,'scale '+i);e.enc(4,1)}assert.equal(seen.size,40);
- for(let i=0;i<10;i++)e.enc(4,1);assert.equal(sc(),10);sh('scale1');e.enc(5,1);e.enc(6,1);assert.equal(sc(),10);e.enc(3,1);assert.equal(sc(),16,'from the middle: the next group');for(let i=0;i<3;i++)e.enc(3,1);e.enc(4,1);sh('scale2');e.undo();assert.notEqual(sc(),32)}
-console.log('mixer OK, header OK, scale OK');
+ for(let i=0;i<10;i++)e.enc(4,1);assert.equal(sc(),10);sh('scale3');e.enc(5,1);e.enc(6,1);assert.equal(sc(),10);e.enc(3,1);assert.equal(sc(),16,'from the middle: the next group');for(let i=0;i<3;i++)e.enc(3,1);e.enc(4,1);sh('scale4');e.undo();assert.notEqual(sc(),32)}
+// TUNING: the same list
+{const b=boot(),{e}=b,tn=()=>e.get(V.TUNE,0),sh=n=>{e.panel(2);fs.writeFileSync(`build/p/${n}.bin`,Buffer.from(new Uint8Array(e.memory.buffer,e.panel(.03),14400)))};e.set(V.TUNE,0,0);e.page_to(8);
+ const at=[];for(let i=0;i<5;i++){at.push(tn());e.enc(3,1)}assert.deepEqual(at,[0,1,5,13,16]);assert.equal(tn(),0,'round');const seen=new Set;for(let i=0;i<38;i++){seen.add(tn());e.panel(.03);assert.equal(e.lint(),0,'tuning '+i);e.enc(4,1)}assert.equal(seen.size,38);assert.equal(tn(),0);
+ for(let i=0;i<6;i++)e.enc(4,1);sh('scale1');for(let i=0;i<18;i++)e.enc(4,1);sh('scale2');e.enc(5,1);e.enc(6,1);assert.equal(tn(),24)}
+console.log('mixer OK, header OK, scale OK, tuning OK');

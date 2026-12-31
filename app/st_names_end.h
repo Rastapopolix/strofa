@@ -1026,6 +1026,14 @@
 #pragma pop_macro("TIME_W")
 #undef TITLE_
 #pragma pop_macro("TITLE_")
+#undef TN_FIRST
+#pragma pop_macro("TN_FIRST")
+#undef TN_GROUP
+#pragma pop_macro("TN_GROUP")
+#undef TN_GROUPS
+#pragma pop_macro("TN_GROUPS")
+#undef TN_LIST
+#pragma pop_macro("TN_LIST")
 #undef TOUCHED
 #pragma pop_macro("TOUCHED")
 #undef TO_CUT
@@ -2220,6 +2228,8 @@
 #pragma pop_macro("link")
 #undef lint
 #pragma pop_macro("lint")
+#undef list_
+#pragma pop_macro("list_")
 #undef lit
 #pragma pop_macro("lit")
 #undef live_high
@@ -2668,8 +2678,6 @@
 #pragma pop_macro("scale_in")
 #undef scale_key
 #pragma pop_macro("scale_key")
-#undef scale_list
-#pragma pop_macro("scale_list")
 #undef scale_t
 #pragma pop_macro("scale_t")
 #undef scale_title
@@ -2880,6 +2888,8 @@
 #pragma pop_macro("timed")
 #undef timed_by
 #pragma pop_macro("timed_by")
+#undef tn_group
+#pragma pop_macro("tn_group")
 #undef to_
 #pragma pop_macro("to_")
 #undef to_chord
@@ -2894,6 +2904,8 @@
 #pragma pop_macro("tone_w")
 #undef tun_
 #pragma pop_macro("tun_")
+#undef tune_bars
+#pragma pop_macro("tune_bars")
 #undef tune_here
 #pragma pop_macro("tune_here")
 #undef tune_in
