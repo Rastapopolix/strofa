@@ -11,9 +11,9 @@ enum { FX_TIME, FX_FEED, FX_TONE, FX_ECHO, FX_DECAY, FX_DAMP, FX_VERB, FX_FROM, 
 enum { TO_OFF, TO_CUT, TO_RES, TO_PITCH, TO_TONE, TO_LEVEL, TO_PAN, TO_DRIVE, TO_ECHO, TO_VERB };
 #define LFO_(n) {"TO", "L" n " TO", 0, 9, 0, TO_W}, {"RATE", "L" n " RATE", -3, 20, 3, RATE_W}, {"DEPTH", "L" n " DEP", -125, 75, 25, 0}, {"WAVE", "L" n " WAVE", 0, 6, 0, WAVE_W}
 static const dial_t KNOB_[SYN + FXS] = {
-    {"TYPE", "FILTER", 0, 3, 0, TYPE_W}, {"CUT", "CUTOFF", -50, 50, 0, 0}, {"RES", "RESO", 0, 100, 0, 0}, {"ENV", "FLT ENV", -50, 50, 0, 0}, {"ATTK", "ATTACK", -50, 50, 0, 0}, {"DECAY", "DECAY", -50, 50, 0, 0}, {"SUST", "SUSTAIN", -50, 50, 0, 0}, {"REL", "RELEASE", -50, 50, 0, 0},
+    {"TYPE", "FILTER", 0, 3, 0, TYPE_W}, {"CUT", "CUTOFF", -50, 50, 0, 0}, {"RES", "RESO", 0, 100, 0, 0}, {"ENV", "FLT ENV", -50, 50, 0, 0}, {"ATK", "ATTACK", -50, 50, 0, 0}, {"DECAY", "DECAY", -50, 50, 0, 0}, {"SUST", "SUSTAIN", -50, 50, 0, 0}, {"REL", "RELEASE", -50, 50, 0, 0},
     LFO_("1"), LFO_("2"), {"DRIVE", "DRIVE", 0, 100, 0, 0}, {"ECHO", "ECHO", -50, 50, 0, 0}, {"VERB", "REVERB", -50, 50, 0, 0}, {"PAN", "PAN", -50, 50, 0, 0},
-    {"TIME", "TIME", -5, 3, 5, TIME_W}, {"FEED", "FEEDBK", -42, 63, 42, 0}, {"TONE", "TONE", -50, 50, 0, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"DECAY", "DECAY", -50, 50, 50, 0}, {"DAMP", "DAMP", -50, 50, 50, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"ECHO", "FR ECHO", -12, 88, 12, 0},
+    {"TIME", "TIME", -5, 3, 5, TIME_W}, {"FDBK", "FEEDBK", -42, 63, 42, 0}, {"TONE", "TONE", -50, 50, 0, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"DECAY", "DECAY", -50, 50, 50, 0}, {"DAMP", "DAMP", -50, 50, 50, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"ECHO", "FR ECHO", -12, 88, 12, 0},
     {"SAT", "SATUR", 0, 100, 0, 0}, {"PUMP", "PUMP", -50, 50, 50, 0}, {"LOW", "LO CUT", 0, 100, 0, 0}, {"WOW", "WOW", 0, 100, 0, 0}};
 static int none_(int p, int i) { return p == DRUMS && i >= SY_ENV && i <= SY_REL; }      /* the drums have no such thing */
 static i8 *knob_at(song_t *q, int p, int i) { return i < SYN ? &q->syn[p][i] : &q->fx[i - SYN]; }
