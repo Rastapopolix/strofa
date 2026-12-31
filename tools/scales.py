@@ -41,4 +41,9 @@ for t, n, title in TUNE:
     if t in EDO: rows.append(f'    {{"{n}", "{title}", {len(p) - 1}, 0}},'); assert all(abs(x - 120000 * i / (len(p) - 1)) < 1 for i, x in enumerate(p)); continue
     c = 'T_' + re.sub(r'\W', '_', t); out.append(f'static const u16 {c}[] = {{{",".join(str(round(x / 10)) for x in p)}}};'); rows.append(f'    {{"{n}", "{title}", {len(p) - 1}, {c}}},')
 out += ['static const tune_t TUNE_[TUNES] = {'] + rows + ['};']
+TLIST = dict(zip([t for t, *_ in TUNE[:15]], ['JUST 12', 'JUST 7-LIM', 'HARM 16-32', 'PARTCH 43', 'PYTHAGOREAN', '1/4 MEANTONE', '1/3 MEANTONE', '1/6 MEANTONE', 'WERCKMEISTER', 'KIRNBERGER', 'VALLOTTI', 'YOUNG II', 'SHRUTI 22', 'BOHLEN JUST', 'BOHLEN EQUAL']))      # on the TUNING page: twelve letters
+tl = ["SCALE'S OWN"] + [TLIST.get(t) or t[:-3] + ' EQUAL' for t, *_ in TUNE]; tg = [('OWN', 0), ('JUST', 1), ('HISTORY', 5), ('OTHER', 13), ('EQUAL', 16)]
+assert len(tl) == len(TUNE) + 1 and all(len(x) < 13 for x in tl) and tl[5] == 'PYTHAGOREAN' and tl[13] == 'SHRUTI 22' and tl[16] == '9 EQUAL'
+out += ['static const char *const TN_LIST[TUNES] = {' + ', '.join(f'"{x}"' for x in tl) + '};      /* on the TUNING page */',
+        f'enum {{ TN_GROUPS = {len(tg)} }}; static const char *const TN_GROUP[TN_GROUPS] = {{' + ', '.join(f'"{x}"' for x, _ in tg) + '}; static const u8 TN_FIRST[TN_GROUPS + 1] = {' + ','.join(str(k) for _, k in tg) + f',{len(tl)}' + '};      /* its groups, and where each begins */']
 (pathlib.Path(__file__).parent.parent / 'src/scales.h').write_text('\n'.join(out) + '\n')

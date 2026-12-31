@@ -1455,6 +1455,18 @@
 #pragma push_macro("TITLE_")
 #undef TITLE_
 #define TITLE_ st_TITLE_
+#pragma push_macro("TN_FIRST")
+#undef TN_FIRST
+#define TN_FIRST st_TN_FIRST
+#pragma push_macro("TN_GROUP")
+#undef TN_GROUP
+#define TN_GROUP st_TN_GROUP
+#pragma push_macro("TN_GROUPS")
+#undef TN_GROUPS
+#define TN_GROUPS st_TN_GROUPS
+#pragma push_macro("TN_LIST")
+#undef TN_LIST
+#define TN_LIST st_TN_LIST
 #pragma push_macro("TOUCHED")
 #undef TOUCHED
 #pragma push_macro("TO_CUT")
@@ -3240,6 +3252,9 @@
 #pragma push_macro("lint")
 #undef lint
 #define lint st_lint
+#pragma push_macro("list_")
+#undef list_
+#define list_ st_list_
 #pragma push_macro("lit")
 #undef lit
 #define lit st_lit
@@ -3912,9 +3927,6 @@
 #pragma push_macro("scale_key")
 #undef scale_key
 #define scale_key st_scale_key
-#pragma push_macro("scale_list")
-#undef scale_list
-#define scale_list st_scale_list
 #pragma push_macro("scale_t")
 #undef scale_t
 #define scale_t st_scale_t
@@ -4230,6 +4242,9 @@
 #pragma push_macro("timed_by")
 #undef timed_by
 #define timed_by st_timed_by
+#pragma push_macro("tn_group")
+#undef tn_group
+#define tn_group st_tn_group
 #pragma push_macro("to_")
 #undef to_
 #define to_ st_to_
@@ -4251,6 +4266,9 @@
 #pragma push_macro("tun_")
 #undef tun_
 #define tun_ st_tun_
+#pragma push_macro("tune_bars")
+#undef tune_bars
+#define tune_bars st_tune_bars
 #pragma push_macro("tune_here")
 #undef tune_here
 #define tune_here st_tune_here

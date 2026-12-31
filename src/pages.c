@@ -31,6 +31,10 @@ static void note_bars(int y)                                 /* the twelve notes
 {
     for (int n = 0; n < 12; n++) { int in = 0; for (int i = 0; i < SCALE_[g.scale].n; i++) in |= (g.key + SCALE_[g.scale].key[i]) % 12 == n; const int h = in ? 14 : 3; rect(1 + n * 10, y - h, 8, h, n == g.key ? INK_W : in ? INK_W | MID : INK_W | FAINT); }
 }
+static void tune_bars(int y)                                 /* how far each key from C is from the piano's: on the dotted line, not at all; the edges are half a semitone and more. The keynote is white */
+{
+    dotted(y, INK_W | FAINT); for (int n = 0; n < 12; n++) { const int off = lim((tun_[60 + n] - (60 + n) * 1000) * 7 / 500, -7, 7), x = 1 + n * 10; rect(x, off > 0 ? y - off : y, 8, iabs(off) + 1, INK_W | FAINT); rect(x, y - 1 - off, 8, 3, n == g.key ? INK_W : INK_W | MID); }
+}
 static void foot_(const char *s) { rect(0, 109, SW, 1, INK_W); if (s) mid_(112, s, INK_W | MID); }
 static int tabs_w(const char *const *t, int n) { int x = 1; for (int i = 0; i < n; i++) x += wide(t[i]) + 4; return x - 4; }
 static void wedge_(int x, int o) { for (int i = 0; i < 3; i++) rect(x + o * i, 115 - i, 1, 1 + 2 * i, INK_W | MID); }
@@ -108,10 +112,6 @@ static void picture(int c)
             if (dark) rect(x - 1, y, 5, h + 1, 0); if (n >= 0) rect(x, y, wd, h, c_); else { rect(x, y, wd, 1, c_); rect(x, y + h - 1, wd, 1, c_); rect(x, y, 1, h, c_); rect(x + wd - 1, y, 1, h, c_); }
         }
         break; }
-    case PG_TUNE: {                                          /* how far each key is from the piano's: on the dotted line, not at all */
-        char b[24]; copy(b, TUNE_[g.tune].title, 21); for (int i = 0; b[i]; i++) { if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); }
-        mid_(54, b, INK_W); dotted(86, INK_W | FAINT);
-        for (int n = 0; n < 12; n++) { const int off = lim((tun_[60 + n] - (60 + n) * 1000) * 18 / 500, -18, 18), x = 1 + n * 10; rect(x, off > 0 ? 86 - off : 86, 8, iabs(off) + 1, INK_W | FAINT); rect(x, 85 - off, 8, 3, n == g.key ? INK_W : c); } break; }
     case PG_ANS: { const int a = get(V_ASTATE, 0), q = answerer(calln ? call_p : p), w = calln ? call_p : p; text(1, 54, "YOU", a == 1 ? INK_W : INK_W | MID); lane_(w, 63, 16); dotted(82, INK_W | FAINT); text(1, 85, PART_N[q], a > 1 ? INK_W : INK_W | MID); lane_(q, 94, 14); if (!g.an_on) text(SW - 17, 54, "OFF", INK_W | MID); break; }
     case PG_HEAR: {                                          /* the section's chords, the ones you moved underlined; what was heard; the part that took it up */
         const int si = sec_now(), bars = g.s[si].bars, on = hk_here(si), by = on ? hk_by(si) : -1, W_ = SW / (bars > 4 ? 4 : bars);
