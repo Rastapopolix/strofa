@@ -17,19 +17,24 @@ static int said_(void)                                       /* what was just do
 {
     if (say_t <= 0.f) return 0; const int n = wide(say_); rect(0, 0, n + 3 > SW ? SW : n + 3, 9, INK_W); text(n + 1 > SW ? 0 : 1, 1, say_, 0); return 1;
 }
-static void head_(const char *title, int part, int at, int n)  /* part -1: the page is all the parts'. at of n: its place, shown when the tabs don't all fit; at -1, n 0: they do, or there are none */
+static void head_(const char *title, int part, int at, int n)  /* part -1: the page is all the parts'. at of n: its place among its button's pages; n 0 or 1: nothing to say */
 {
     rect(0, 9, SW, 1, INK_W); if (said_()) return; int x = 1; if (part >= 0) { rect(0, 0, 9, 9, part + 1); text(2, 1, P1_[part], 0); x = 13; } text(x, 1, title, INK_W);
     if (n > 1 && at >= 0) { char b[8]; num(b, at + 1); int k = 0; while (b[k]) k++; b[k++] = '/'; num(b + k, n); text(SW - 1 - wide(b), 1, b, INK_W | MID); }
 }
+static void parts_(const char *title, int part)              /* the five parts by the page's number: the one the page is for stands tall, one that is off is faint. Not beside a title too long for them, nor under what was just said */
+{
+    if (say_t > 0.f || wide(title) + (part >= 0 ? 13 : 1) > 75) return;
+    for (int i = 0; i < PARTS; i++) { const int h = i == part ? 7 : 3; rect(78 + i * 4, 8 - h, 3, h, (i + 1) | (g.s[g.cur].p[i].on ? 0 : FAINT)); }
+}
 static void foot_(const char *s) { rect(0, 109, SW, 1, INK_W); if (s) mid_(112, s, INK_W | MID); }
-static int tabs_fit(const char *const *t, int n) { int x = 1; for (int i = 0; i < n; i++) { if (x + wide(t[i]) > 119) return 0; x += wide(t[i]) + 5; } return 1; }
+static int tabs_w(const char *const *t, int n) { int x = 1; for (int i = 0; i < n; i++) x += wide(t[i]) + 4; return x - 4; }
 static void wedge_(int x, int o) { for (int i = 0; i < 3; i++) rect(x + o * i, 115 - i, 1, 1 + 2 * i, INK_W | MID); }
 static void tabs_(const char *const *t, int at, int n)       /* the group's pages, this one inverted; more than fit: from late enough to show it, and a wedge where there are more. As Tessera's mo_foot */
 {
-    const int fit = tabs_fit(t, n), x0 = fit ? 1 : 5, x1 = fit ? 119 : 113; int from = 0, x, i; rect(0, 109, SW, 1, INK_W);
-    for (;; from++) { for (x = x0, i = from; i <= at; i++) x += wide(t[i]) + 5; if (from >= at || x - 5 <= x1) break; }
-    for (x = x0, i = from; i < n && x + wide(t[i]) <= x1; i++) { if (i == at) inv_(x + 1, 112, t[i], INK_W); else text(x + 1, 112, t[i], INK_W | MID); x += wide(t[i]) + 5; }
+    const int gap = tabs_w(t, n) + n - 1 > 119 ? 4 : 5, fit = gap == 5 || tabs_w(t, n) <= 119, x0 = fit ? 1 : 5, x1 = fit ? 119 : 113; int from = 0, x, i; rect(0, 109, SW, 1, INK_W);
+    for (;; from++) { for (x = x0, i = from; i <= at; i++) x += wide(t[i]) + gap; if (from >= at || x - gap <= x1) break; }
+    for (x = x0, i = from; i < n && x + wide(t[i]) <= x1; i++) { if (i == at) inv_(x + 1, 112, t[i], INK_W); else text(x + 1, 112, t[i], INK_W | MID); x += wide(t[i]) + gap; }
     if (from) wedge_(0, 1);
     if (i < n) wedge_(119, -1);
 }

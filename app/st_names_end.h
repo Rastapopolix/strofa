@@ -2432,6 +2432,8 @@
 #pragma pop_macro("part_bar")
 #undef part_t
 #pragma pop_macro("part_t")
+#undef parts_
+#pragma pop_macro("parts_")
 #undef past
 #pragma pop_macro("past")
 #undef past_end
@@ -2834,10 +2836,10 @@
 #pragma pop_macro("tab_name")
 #undef tabs_
 #pragma pop_macro("tabs_")
-#undef tabs_fit
-#pragma pop_macro("tabs_fit")
 #undef tabs_of
 #pragma pop_macro("tabs_of")
+#undef tabs_w
+#pragma pop_macro("tabs_w")
 #undef taken
 #pragma pop_macro("taken")
 #undef taken_up

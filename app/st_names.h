@@ -3558,6 +3558,9 @@
 #pragma push_macro("part_t")
 #undef part_t
 #define part_t st_part_t
+#pragma push_macro("parts_")
+#undef parts_
+#define parts_ st_parts_
 #pragma push_macro("past")
 #undef past
 #define past st_past
@@ -4161,12 +4164,12 @@
 #pragma push_macro("tabs_")
 #undef tabs_
 #define tabs_ st_tabs_
-#pragma push_macro("tabs_fit")
-#undef tabs_fit
-#define tabs_fit st_tabs_fit
 #pragma push_macro("tabs_of")
 #undef tabs_of
 #define tabs_of st_tabs_of
+#pragma push_macro("tabs_w")
+#undef tabs_w
+#define tabs_w st_tabs_w
 #pragma push_macro("taken")
 #undef taken
 #define taken st_taken
