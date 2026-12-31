@@ -20,6 +20,18 @@ static void hold(unsigned b) { fm1_in.pressed |= 1u << ID[b]; fm1_in.buttons |= 
 static void let(unsigned b) { fm1_in.buttons &= ~(1u << ID[b]); app_frame(fm1_ms += 40); }
 static void press(unsigned b) { hold(b); let(b); }
 static void key(unsigned k, unsigned ms_) { fm1_in.notes_pressed |= 1u << k; fm1_in.notes |= 1u << k; app_frame(fm1_ms); run_(ms_); fm1_in.notes &= ~(1u << k); app_frame(fm1_ms); audio(20); }
+typedef struct { int bpm, key, stray, slot, n; } hc_t;
+#define HC_T hc_t
+#define HC_GET(q_) do { (q_)->bpm = st_g.bpm; (q_)->key = st_g.key; (q_)->stray = st_g.s[0].p[3].stray; (q_)->slot = st_g.slot; (q_)->n = st_g.nchain; } while (0)
+#define HC_EDIT(r) do { st_mark(); st_g.bpm = (uint8_t)(40 + (r) % 180); st_g.key = (uint8_t)((r) / 7 % 12); st_g.s[0].p[3].stray = (uint8_t)((r) / 11 % 100); } while (0)
+#define HC_CLEAR() (st_g.an_on = 0, st_undos = st_redos = 0, st_redo_at = st_UNDO_N)
+#define HC_UNDO() do { hold(st_B_SAVE); press(st_B_OCTD); let(st_B_SAVE); } while (0)
+#define HC_REDO() do { hold(st_B_SAVE); press(st_B_FX); let(st_B_SAVE); } while (0)
+#define HC_DEPTH st_UNDOS
+#define HC_TAP() do { fm1_in.buttons |= 1u << ID[st_B_SAVE]; fm1_in.pressed |= 1u << ID[st_B_SAVE]; press(st_B_REC); fm1_in.buttons &= ~(1u << ID[st_B_SAVE]); app_frame(fm1_ms); } while (0)
+#define HC_BPM st_g.bpm
+#define HC_EXT(x) (st_ext_ = (x))
+#include "hist_check.h"
 int main(void)
 {
     unsigned i, lit = 0, r = 7; float p;
@@ -63,6 +75,7 @@ int main(void)
         midi_enqueue(0x3u | 0xF2u << 8 | 37u << 16, 2u); audio(5); ok("  Song Position: 37 sixteenths in", st_steps_ == 37); RT_(0xFB, 2u); audio(5); was_ = STEP_; got_ = 0; PULSES_(96, 0); ok("  and Continue goes on from there", got_ == 16 && st_steps_ == 37 + 16);
         RT_(0xFC, 2u); audio(2000);
     }
+    hist_check();
     for (i = 0; i < 4000; i++) { r = r * 1103515245u + 12345u; switch (r >> 28 & 3) { case 0: { unsigned b = (r >> 8) % 14; if (fm1_in.buttons >> ID[b] & 1) let(b); else hold(b); break; } case 1: fm1_in.enc_steps[(r >> 8) % 7] = (int16_t)((int)(r >> 16 & 7) - 3); app_frame(fm1_ms += 40); break; default: { unsigned k = (r >> 8) % 27; if (fm1_in.notes >> k & 1) fm1_in.notes &= ~(1u << k); else { fm1_in.notes |= 1u << k; fm1_in.notes_pressed |= 1u << k; } app_frame(fm1_ms += 40); } } if (!(i & 3)) audio(20); }
     ok("4000 random presses, never past full", !over && !writes); puts(bad ? "FAILED" : "OK"); return bad;
 }
