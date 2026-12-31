@@ -311,3 +311,10 @@ EXPORT(perc_name) const char *perc_name(int i) { return PERC_N[lim(i, 0, PERCS -
 EXPORT(perc_hits) int perc_hits(int l, int step) { return perc_hit(g.perc[lim(l, 0, LAYERS - 1)], step); }
 EXPORT(slot_now) int slot_now(void) { return g.slot; }
 EXPORT(slot_at) int slot_at(void) { return (int)((u8 *)&g.slot - (u8 *)&g); }
+/* Song Position, before a Continue: that many 16ths from the top, in the song or round the section, whichever PLAY last played */
+EXPORT(song_at) void song_at(int n)
+{
+    int all = 0; steps_ = (u32)n; cut16_ = pulse_ = 0; ended = lap_ = 0; early_ = ~0u; if (song_) for (int i = 0; i < g.nchain; i++) all += item_len(i) * 16;
+    if (all) { int r = n % all; for (item = 0; r >= item_len(item) * 16; item++) r -= item_len(item) * 16; begun = steps_ - (u32)r; }
+    else { const int len = g.s[g.cur].bars * 16; lap_ = len ? n / len : 0; begun = steps_ - (u32)(len ? n % len : 0); }
+}

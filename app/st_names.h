@@ -2140,6 +2140,9 @@
 #pragma push_macro("ct_")
 #undef ct_
 #define ct_ st_ct_
+#pragma push_macro("cut16_")
+#undef cut16_
+#define cut16_ st_cut16_
 #pragma push_macro("cut_")
 #undef cut_
 #define cut_ st_cut_
@@ -3844,6 +3847,9 @@
 #pragma push_macro("song_")
 #undef song_
 #define song_ st_song_
+#pragma push_macro("song_at")
+#undef song_at
+#define song_at st_song_at
 #pragma push_macro("song_clear")
 #undef song_clear
 #define song_clear st_song_clear

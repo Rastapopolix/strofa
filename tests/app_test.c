@@ -45,6 +45,16 @@ int main(void)
     st_crow_is(1, 1); st_set(st_V_PLAYS, 1, 3); { uint8_t b[256]; uint32_t n, all = 0; press(st_B_PLAY); for (i = 0; i < 60; i++) { audio(20); if (crow_wants()) { n = crow_take(b, 255); b[n < 255 ? n : 255] = 0; if (!all) ok("crow is reset first", !strncmp((char *)b, "crow.reset()", 12)); all += n; } } ok("and plays the bass", all > 60); press(st_B_PLAY); } st_set(st_V_PLAYS, 1, 0); st_crow_is(0, 0);
     midi_enqueue(11u | 0xB0u << 8 | 35u << 16 | 0u << 24, 2u); run_(80); ok("a 16n by TRS: the lead's level", st_g.level[3] == 0); midi_enqueue(11u | 0xB0u << 8 | 35u << 16 | 100u << 24, 2u); run_(80); ok("  and up again", st_g.level[3] == 79);
     { int o = st_oct_; hold(st_B_OCTU); run_(700); ok("OCT+ held: help", st_octu_ && st_octu_t >= .4f); let(st_B_OCTU); ok("  and no octave", st_oct_ == o); press(st_B_OCTU); ok("  tapped, an octave", st_oct_ == o + 1); }
+    #define STEP_ ((int)st_steps_)
+    {   /* one clock at a time, and in step after a Stop inside a 16th (the audit of 2026-12-31) */
+        #define RT_(st, from) midi_enqueue(0xFu | (unsigned)(st) << 8, from)
+        #define PULSES_(n, both) do { int z_; for (z_ = 0; z_ < (n); z_++) { RT_(0xF8, 2u); audio(10), fm1_ms += 10; if (both) RT_(0xF8, 1u); audio(10), fm1_ms += 10; if (STEP_ != was_) { was_ = STEP_; got_++; } } } while (0)
+        int was_, got_ = 0, cut; audio(1000); RT_(0xFA, 2u); was_ = STEP_; PULSES_(48, 0); got_ = 0; PULSES_(96, 0); ok("a clock by TRS: 16 steps in 96 pulses", got_ == 16);
+        got_ = 0; PULSES_(96, 1); ok("  one by USB as well: still 16", got_ == 16); RT_(0xFA, 1u); RT_(0xFC, 1u); audio(5); got_ = 0; PULSES_(96, 0); ok("  its Start and Stop change nothing meanwhile", got_ == 16);
+        for (cut = 1; cut < 6; cut++) { int k, at = -1; RT_(0xFA, 2u); audio(5); PULSES_(48 + cut, 0); RT_(0xFC, 2u); audio(10), fm1_ms += 10; was_ = STEP_; RT_(0xFB, 2u); for (k = 0; k < 12 && at < 0; k++) { got_ = 0; PULSES_(1, 0); if (got_) at = k; } if (at != 6 - cut) { printf("     cut at %d: the next step on pulse %d\n", cut, at); break; } } ok("  Continue after a Stop inside a 16th: in step", cut == 6);
+        midi_enqueue(0x3u | 0xF2u << 8 | 37u << 16, 2u); audio(5); ok("  Song Position: 37 sixteenths in", st_steps_ == 37); RT_(0xFB, 2u); audio(5); was_ = STEP_; got_ = 0; PULSES_(96, 0); ok("  and Continue goes on from there", got_ == 16 && st_steps_ == 37 + 16);
+        RT_(0xFC, 2u); audio(2000);
+    }
     for (i = 0; i < 4000; i++) { r = r * 1103515245u + 12345u; switch (r >> 28 & 3) { case 0: { unsigned b = (r >> 8) % 14; if (fm1_in.buttons >> ID[b] & 1) let(b); else hold(b); break; } case 1: fm1_in.enc_steps[(r >> 8) % 7] = (int16_t)((int)(r >> 16 & 7) - 3); app_frame(fm1_ms += 40); break; default: { unsigned k = (r >> 8) % 27; if (fm1_in.notes >> k & 1) fm1_in.notes &= ~(1u << k); else { fm1_in.notes |= 1u << k; fm1_in.notes_pressed |= 1u << k; } app_frame(fm1_ms += 40); } } if (!(i & 3)) audio(20); }
     ok("4000 random presses, never past full", !over && !writes); puts(bad ? "FAILED" : "OK"); return bad;
 }

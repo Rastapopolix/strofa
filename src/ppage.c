@@ -38,7 +38,7 @@ static void ps_picture(void)                                 /* the keys, as the
     static const char T[16] = {'D', 'B', 'P', 'L', 'C', 'A', 'B', 'C', 'D', '1', '2', '4', '8', 'F', 'K', 'U'}; const int now = sec_now(); int w = 0;
     for (int k = 0; k < 27; k++) if (white(k) >= 0) {
         const int x = 4 + w * 7, part = w < PARTS, sect = w >= 5 && w < 9, there_ = !sect || g.s[w - 5].used, on = ps_[k] || (part && !(pf_out >> w & 1)) || (sect && now == w - 5) || (sect && pf_next == w - 5 && (!run || at_ & 2)), ink = part ? w + 1 : INK_W; const char s[2] = {T[w], 0};
-        rect(x, 54, 6, 33, on ? ink : ink | FAINT); if (!on) rect(x + 1, 55, 4, 31, 0); text(x + 1, 78, s, on ? 0 : there_ ? ink | (part ? FAINT : MID) : ink | FAINT); w++;
+        rect(x, 54, 6, 23, on ? ink : ink | FAINT); if (!on) rect(x + 1, 55, 4, 21, 0); text(x + 1, 79, s, on ? ink : there_ ? ink | MID : ink | FAINT); w++;      /* (the letter under its key: a key is as wide as a letter) */
     }
     w = 0; for (int k = 0; k < 27; k++) { if (white(k) >= 0) { w++; continue; } const int x = 4 + w * 7 - 3, b = black_(k), c = b < PARTS ? b + 1 : INK_W; rect(x, 53, 5, 20, 0); if (b < 7) rect(x + 1, 54, 3, 18, ps_[k] ? INK_W : c | (b < PARTS ? FAINT : MID)); else rect(x + 1, 54, 3, 18, INK_W | FAINT); }
     text(5, 90, "PARTS", INK_W | MID); text(40, 90, "SECT", INK_W | MID); text(68, 90, "LOOP", INK_W | MID); text(21, 99, "FILL BREAK BUILD", INK_W | MID);

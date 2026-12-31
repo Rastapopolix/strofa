@@ -274,9 +274,11 @@ static void sta_midi_in(void)                           /* clock, Start, Continu
         const uint32_t at = mi_r % MQ, q = midi_in_q[at], st = q >> 8 & 0xFFu, t = midi_in_time[at];
         if (midi_render_timed && (int32_t)(t - midi_render_time) > 0) break;   /* (a later block's) */
         mi_r++;
+        if (st >= 0xF0u && st != 0xFEu && !dev_clock(st, midi_in_source[at] == 2u ? 9u : uh.on ? 2u + (midi_in_q[at] >> 4 & 7u) : 1u, fm1_ms)) { RING_PUBLISH(); continue; }   /* (another clock is followed) */
         if (st == 0xF8u) st_clock_in(t, (float)FM1_TICKS_PER_US * 1000000.0f);
         else if (st == 0xFAu || st == 0xFBu) st_start_in(st == 0xFBu);
         else if (st == 0xFCu) st_stop_in();
+        else if (st == 0xF2u) st_song_at((int)(q >> 16 & 0x7Fu) | (int)(q >> 24 & 0x7Fu) << 7);
         else if (st >= 0x80u && st < 0xF0u) st_midi_in((int)st, (int)(q >> 16 & 0x7Fu), (int)(q >> 24 & 0x7Fu), midi_in_source[at] == 2u ? st_SRC_TRS : uh.on ? (int)(q >> 4 & 7u) : 0);
         RING_PUBLISH();
     }

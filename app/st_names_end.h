@@ -1486,6 +1486,8 @@
 #pragma pop_macro("cs_")
 #undef ct_
 #pragma pop_macro("ct_")
+#undef cut16_
+#pragma pop_macro("cut16_")
 #undef cut_
 #pragma pop_macro("cut_")
 #undef cv_
@@ -2622,6 +2624,8 @@
 #pragma pop_macro("song")
 #undef song_
 #pragma pop_macro("song_")
+#undef song_at
+#pragma pop_macro("song_at")
 #undef song_clear
 #pragma pop_macro("song_clear")
 #undef song_in
