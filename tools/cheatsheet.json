@@ -1,0 +1,265 @@
+{
+ "name": "STROFA",
+ "url": "rastapopolix.github.io/strofa/",
+ "ink": "#642882",
+ "icon": "icon.png",
+ "tag": "A SONG FROM YOUR PHRASES · CHEAT SHEET",
+ "manual": "../#buttons",
+ "manual_name": "HOW IT PLAYS",
+ "columns": [
+  [
+   {
+    "title": "FROM A PHRASE TO A SONG",
+    "rows": [
+     [
+      "The keys",
+      "Play a phrase on the part you are on"
+     ],
+     [
+      "REC",
+      "Keeps it: the other parts fit themselves to it"
+     ],
+     [
+      "SEQ, KNOB 3",
+      "Longer: 2, 4 or 8 bars"
+     ],
+     [
+      "SEQ twice",
+      "NEW: a white key makes a section, or a whole song or track"
+     ],
+     [
+      "PLAY",
+      "This section. SAVE + PLAY: the whole song"
+     ],
+     [
+      "KNOB 1, HOME",
+      "STRAY: how far a part goes from what you played"
+     ]
+    ]
+   },
+   {
+    "title": "KNOBS ON THE LEFT",
+    "rows": [
+     [
+      "SELECT",
+      "This button's pages. On HOME, the section"
+     ],
+     [
+      "ALGORITHM",
+      "The part: drums, bass, pads, lead, counter. On BARS, after the last: all five"
+     ],
+     [
+      "PRESETS",
+      "The part's sound"
+     ]
+    ]
+   },
+   {
+    "title": "BARS (ARP)",
+    "rows": [
+     [
+      "SAVE + SELECT",
+      "Picks a bar: it goes round alone. Far left: all"
+     ],
+     [
+      "WAY, KNOB 1",
+      "Other versions of it"
+     ],
+     [
+      "LOCK, KNOB 4",
+      "Nothing else changes it"
+     ],
+     [
+      "Play, REC",
+      "That bar is yours"
+     ]
+    ]
+   },
+   {
+    "title": "ANSWERS",
+    "text": "SAVE + ARP, play a phrase, then pause: a part answers. SAVE + REC keeps the answer. LISTEN: play over the song and it goes with you."
+   }
+  ],
+  [
+   {
+    "title": "SAVE",
+    "rows": [
+     [
+      "Tapped",
+      "Keeps the song"
+     ],
+     [
+      "+ OCT-",
+      "Undo"
+     ],
+     [
+      "+ FX",
+      "Redo"
+     ],
+     [
+      "+ PLAY",
+      "The whole song"
+     ],
+     [
+      "+ SEL",
+      "The songs: a white key opens one; SAVE + the key keeps it there"
+     ],
+     [
+      "+ ENV",
+      "The part on or off"
+     ],
+     [
+      "+ ARP",
+      "Answers on or off"
+     ],
+     [
+      "+ REC",
+      "Tap the tempo. With answers on: keeps the answer"
+     ],
+     [
+      "+ GLO",
+      "Night or day"
+     ],
+     [
+      "+ OCT+",
+      "The colours"
+     ],
+     [
+      "+ a fader",
+      "Learns it, for the knob you turned last"
+     ]
+    ]
+   },
+   {
+    "title": "PERFORM (GLO): THE KEYS",
+    "rows": [
+     [
+      "F G A B C",
+      "The parts, out and back; the black keys over them: one alone"
+     ],
+     [
+      "D E F G",
+      "Sections A to D"
+     ],
+     [
+      "A B C D",
+      "Held: loops a bar, half, a beat, half a beat"
+     ],
+     [
+      "E, F, G",
+      "Held: fill, break, build"
+     ],
+     [
+      "Last black keys",
+      "Every part back; the knobs at 0"
+     ]
+    ]
+   },
+   {
+    "title": "BUTTONS",
+    "rows": [
+     [
+      "HOME",
+      "The song; again, the mixer"
+     ],
+     [
+      "OCT-, OCT+",
+      "The keys an octave down or up"
+     ],
+     [
+      "OCT+ held",
+      "Help: what the page is. Then turn a knob, or press a button or key, for what that does. Nothing changes until you let go"
+     ]
+    ]
+   },
+   {
+    "title": "SETTINGS",
+    "text": "Hold HOME. KNOB 1 picks a row, KNOB 2 changes it, OCT+ is the next value or goes in, OCT- goes back: @SETTINGS@. Tap SAVE to keep them."
+   }
+  ]
+ ],
+ "groups": [
+  [
+   "HOME",
+   [
+    "HOME",
+    "MIXER"
+   ]
+  ],
+  [
+   "SEL",
+   [
+    "KEY",
+    "SCALE",
+    "CHORDS",
+    "TUNING"
+   ]
+  ],
+  [
+   "SEQ",
+   [
+    "SECTION",
+    "NEW",
+    "ORDER"
+   ]
+  ],
+  [
+   "ARP",
+   [
+    "BARS",
+    "PART",
+    "ANSWER",
+    "LISTEN"
+   ]
+  ],
+  [
+   "EDIT",
+   [
+    "MAP",
+    "LAYER 1",
+    "LAYER 2",
+    "LAYER 3",
+    "LAYERS",
+    "SOUND",
+    "FILTER"
+   ]
+  ],
+  [
+   "ENV",
+   [
+    "ENVELOPE"
+   ]
+  ],
+  [
+   "LFO",
+   [
+    "LFO 1",
+    "LFO 2"
+   ]
+  ],
+  [
+   "FX",
+   [
+    "SENDS",
+    "ECHO",
+    "REVERB",
+    "MIX"
+   ]
+  ],
+  [
+   "GLO",
+   [
+    "PERFORM",
+    "MIDI",
+    "FEEL",
+    "LAND"
+   ]
+  ],
+  [
+   "SAVE + SEL",
+   [
+    "SONGS"
+   ]
+  ]
+ ]
+}

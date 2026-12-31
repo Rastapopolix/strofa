@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STROFA cheat sheet</title>
+<meta name="description" content="STROFA on two printed pages: the buttons, the keys, what SAVE and the held buttons do, and every page's four knobs.">
+<link rel="icon" href="../img/icon.png">
+<!-- Made by tools/cheatsheet.py from the firmware's tables and tools/cheatsheet.json: change those, then run it. -->
+<style>
+@font-face { font-family: "Tessera Mono"; font-display: block; src: url("../tessera-mono.woff") format("woff"); }
+:root { --bg: #ece4d0; --ink: #642882; --text: #1c1a14; --px: "Tessera Mono", ui-monospace, monospace; --body: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: #b9b2a0; }
+body { margin: 0; color: var(--text); font: 10px/1.35 var(--body); -webkit-font-smoothing: antialiased; }
+a, h1, h2, h3, th, .bar button { color: var(--ink); }
+.bar { max-width: 210mm; margin: 16px auto; display: flex; justify-content: space-between; gap: 16px; font: 14px/1 var(--px); }
+.bar a, .bar button { font: inherit; border: 0; background: none; text-decoration: none; padding: 2px 3px; cursor: pointer; }
+.bar a:hover, .bar button:hover { background: var(--ink); color: var(--bg); }
+.sheet { width: 210mm; min-height: 287mm; margin: 0 auto 16px; padding: 11mm 12mm; background: var(--bg); display: flex; flex-direction: column; gap: 4mm; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; border-bottom: 2px solid var(--ink); padding-bottom: 2mm; }
+h1 { font: 26px/1 var(--px); margin: 0; letter-spacing: 1px; }
+header span { font: 11px/1.2 var(--px); text-align: right; }
+h2 { font: 13px/1 var(--px); margin: 0 0 1.5mm; letter-spacing: 1px; }
+h3 { font: 11px/1 var(--px); margin: 0 0 1mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+.col { display: flex; flex-direction: column; gap: 4mm; min-width: 0; }
+.box { border-top: 2px dotted var(--ink); padding-top: 2mm; }
+table { border-collapse: collapse; width: 100%; }
+th { font: 10px/1.35 var(--px); font-weight: 400; text-align: left; vertical-align: top; width: 27mm; padding: 0.6mm 3mm 0.6mm 0; }
+td { padding: 0.6mm 0; vertical-align: top; }
+tr + tr th, tr + tr td { border-top: 1px dotted rgba(28, 26, 20, 0.35); }
+p { margin: 0 0 1.5mm; }
+.btn { border-top: 2px dotted var(--ink); padding-top: 1.8mm; display: grid; grid-template-columns: 14mm 1fr; gap: 2mm; }
+.pgs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm 2.5mm; }
+.pg ol { margin: 0; padding: 0 0 0 3.6mm; font-size: 9px; }
+.pg p { font-size: 9px; margin: 0; }
+.says { columns: 2; column-gap: 7mm; }
+.says .pg { break-inside: avoid; border-top: 2px dotted var(--ink); padding: 1.8mm 0 3mm; }
+.says h3 { font-size: 13px; margin-bottom: 1.2mm; }
+.says h3 i { font-style: normal; color: var(--text); margin-right: 2mm; }
+.says b { font: 10px/1.2 var(--px); color: var(--ink); }
+.says .pg li { font-size: 9px; line-height: 1.3; margin-bottom: 0.4mm; }
+.btn > h2 { font-size: 11px; }
+.pg li::marker { font: 9px var(--px); }
+.foot { margin-top: auto; font-size: 9px; display: flex; justify-content: space-between; }
+@page { size: A4; margin: 0; }
+@media print {
+  html, .sheet { background: #fff; }
+  .bar { display: none; }
+  .sheet { margin: 0; break-after: page; height: 279mm; min-height: 0; padding: 9mm 12mm; }
+  .sheet:last-child { break-after: auto; }
+}
+@media screen and (max-width: 840px) {
+  .sheet { width: auto; min-height: 0; margin: 0 8px 16px; padding: 16px; }
+  body { font-size: 13px; }
+  th, .pg ol, .pg p { font-size: 12px; }
+  .cols { grid-template-columns: 1fr; }
+  .pgs { grid-template-columns: repeat(2, 1fr); }
+  .says { columns: 1; }
+  .says .pg li { font-size: 11px; }
+  .bar { margin: 16px 8px; }
+}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Pages"><a href="../">STROFA</a><span><button type="button" onclick="print()">PRINT</button> <a href="../#buttons">HOW IT PLAYS</a></span></nav>
+<div class="sheet">
+<header><h1>STROFA</h1><span>A SONG FROM YOUR PHRASES · CHEAT SHEET</span></header>
+<div class="cols">
+<div class="col"><div class="box"><h2>FROM A PHRASE TO A SONG</h2>
+<table>
+<tr><th>The keys</th><td>Play a phrase on the part you are on</td></tr>
+<tr><th>REC</th><td>Keeps it: the other parts fit themselves to it</td></tr>
+<tr><th>SEQ, KNOB 3</th><td>Longer: 2, 4 or 8 bars</td></tr>
+<tr><th>SEQ twice</th><td>NEW: a white key makes a section, or a whole song or track</td></tr>
+<tr><th>PLAY</th><td>This section. SAVE + PLAY: the whole song</td></tr>
+<tr><th>KNOB 1, HOME</th><td>STRAY: how far a part goes from what you played</td></tr>
+</table></div>
+<div class="box"><h2>KNOBS ON THE LEFT</h2>
+<table>
+<tr><th>SELECT</th><td>This button&#x27;s pages. On HOME, the section</td></tr>
+<tr><th>ALGORITHM</th><td>The part: drums, bass, pads, lead, counter. On BARS, after the last: all five</td></tr>
+<tr><th>PRESETS</th><td>The part&#x27;s sound</td></tr>
+</table></div>
+<div class="box"><h2>BARS (ARP)</h2>
+<table>
+<tr><th>SAVE + SELECT</th><td>Picks a bar: it goes round alone. Far left: all</td></tr>
+<tr><th>WAY, KNOB 1</th><td>Other versions of it</td></tr>
+<tr><th>LOCK, KNOB 4</th><td>Nothing else changes it</td></tr>
+<tr><th>Play, REC</th><td>That bar is yours</td></tr>
+</table></div>
+<div class="box"><h2>ANSWERS</h2>
+<p>SAVE + ARP, play a phrase, then pause: a part answers. SAVE + REC keeps the answer. LISTEN: play over the song and it goes with you.</p>
+</div></div>
+<div class="col"><div class="box"><h2>SAVE</h2>
+<table>
+<tr><th>Tapped</th><td>Keeps the song</td></tr>
+<tr><th>+ OCT-</th><td>Undo</td></tr>
+<tr><th>+ FX</th><td>Redo</td></tr>
+<tr><th>+ PLAY</th><td>The whole song</td></tr>
+<tr><th>+ SEL</th><td>The songs: a white key opens one; SAVE + the key keeps it there</td></tr>
+<tr><th>+ ENV</th><td>The part on or off</td></tr>
+<tr><th>+ ARP</th><td>Answers on or off</td></tr>
+<tr><th>+ REC</th><td>Tap the tempo. With answers on: keeps the answer</td></tr>
+<tr><th>+ GLO</th><td>Night or day</td></tr>
+<tr><th>+ OCT+</th><td>The colours</td></tr>
+<tr><th>+ a fader</th><td>Learns it, for the knob you turned last</td></tr>
+</table></div>
+<div class="box"><h2>PERFORM (GLO): THE KEYS</h2>
+<table>
+<tr><th>F G A B C</th><td>The parts, out and back; the black keys over them: one alone</td></tr>
+<tr><th>D E F G</th><td>Sections A to D</td></tr>
+<tr><th>A B C D</th><td>Held: loops a bar, half, a beat, half a beat</td></tr>
+<tr><th>E, F, G</th><td>Held: fill, break, build</td></tr>
+<tr><th>Last black keys</th><td>Every part back; the knobs at 0</td></tr>
+</table></div>
+<div class="box"><h2>BUTTONS</h2>
+<table>
+<tr><th>HOME</th><td>The song; again, the mixer</td></tr>
+<tr><th>OCT-, OCT+</th><td>The keys an octave down or up</td></tr>
+<tr><th>OCT+ held</th><td>Help: what the page is. Then turn a knob, or press a button or key, for what that does. Nothing changes until you let go</td></tr>
+</table></div>
+<div class="box"><h2>SETTINGS</h2>
+<p>Hold HOME. KNOB 1 picks a row, KNOB 2 changes it, OCT+ is the next value or goes in, OCT- goes back: COLOR · DAY OR NIGHT · MIDI CLOCK OUT · KEYS HEARD ON · USB HOST · CROW CLOCK · CROW IN 1 · CROW IN 2 · CROW 0 VOLTS · KNOB ACCEL · LIGHTS · SCREEN OFF · BATTERY · FADERS · MONITOR · ABOUT. Tap SAVE to keep them.</p>
+</div></div>
+</div>
+<div class="foot"><span>rastapopolix.github.io/strofa/</span><span>GPL-3.0 · built on Tessera · 1/2</span></div>
+</div>
+<div class="sheet">
+<header><h1>THE PAGES</h1><span>KNOB 1 · 2 · 3 · 4</span></header>
+<section class="btn"><h2>HOME</h2><div class="pgs"><div class="pg"><h3>HOME</h3><ol><li>STRAY</li><li>LEVEL</li><li>KEEP</li><li>TEMPO</li></ol></div><div class="pg"><h3>MIXER</h3><ol><li>DRUMS</li><li>BASS</li><li>PADS</li><li>LEAD</li></ol></div></div></section>
+<section class="btn"><h2>SEL</h2><div class="pgs"><div class="pg"><h3>KEY</h3><ol><li>KEY</li><li>SCALE</li><li>FIND</li><li>QNT</li></ol></div><div class="pg"><h3>SCALE</h3><ol><li>GROUP</li><li>SCALE</li><li>&nbsp;</li><li>&nbsp;</li></ol></div><div class="pg"><h3>CHORDS</h3><ol><li>WAY</li><li>LOOP</li><li>BAR</li><li>CHORD</li></ol></div><div class="pg"><h3>TUNING</h3><ol><li>GROUP</li><li>TUNE</li><li>&nbsp;</li><li>&nbsp;</li></ol></div></div></section>
+<section class="btn"><h2>SEQ</h2><div class="pgs"><div class="pg"><h3>SECTION</h3><ol><li>SECTION</li><li>TEMPO</li><li>BARS</li><li>SWING</li></ol></div><div class="pg"><h3>NEW</h3><p>no knobs</p></div><div class="pg"><h3>ORDER</h3><ol><li>AT</li><li>PLAYS</li><li>AS</li><li>LONG</li></ol></div></div></section>
+<section class="btn"><h2>ARP</h2><div class="pgs"><div class="pg"><h3>BARS</h3><ol><li>WAY</li><li>BUSY</li><li>REACH</li><li>LOCK</li></ol></div><div class="pg"><h3>PART</h3><ol><li>ENDS</li><li>FROM</li><li>YOURS</li><li>GRID</li></ol></div><div class="pg"><h3>ANSWER</h3><ol><li>BY</li><li>VARY</li><li>TIMES</li><li>WAIT</li></ol></div><div class="pg"><h3>LISTEN</h3><ol><li>WHEN</li><li>PULL</li><li>BY</li><li>HOLD</li></ol></div></div></section>
+<section class="btn"><h2>EDIT</h2><div class="pgs"><div class="pg"><h3>MAP</h3><ol><li>BANK</li><li>X</li><li>Y</li><li>DENSITY</li></ol></div><div class="pg"><h3>LAYER 1</h3><ol><li>SOUND</li><li>HITS</li><li>STEPS</li><li>TURN</li></ol></div><div class="pg"><h3>LAYER 2</h3><ol><li>SOUND</li><li>HITS</li><li>STEPS</li><li>TURN</li></ol></div><div class="pg"><h3>LAYER 3</h3><ol><li>SOUND</li><li>HITS</li><li>STEPS</li><li>TURN</li></ol></div><div class="pg"><h3>LAYERS</h3><ol><li>LEVEL 1</li><li>LEVEL 2</li><li>LEVEL 3</li><li>ODDS</li></ol></div><div class="pg"><h3>SOUND</h3><ol><li>SOUND</li><li>TONE</li><li>SHAPE</li><li>ROOM</li></ol></div><div class="pg"><h3>FILTER</h3><ol><li>TYPE</li><li>CUTOFF</li><li>RESONANCE</li><li>ENVELOPE</li></ol></div></div></section>
+<section class="btn"><h2>ENV</h2><div class="pgs"><div class="pg"><h3>ENVELOPE</h3><ol><li>ATTACK</li><li>DECAY</li><li>SUSTAIN</li><li>RELEASE</li></ol></div></div></section>
+<section class="btn"><h2>LFO</h2><div class="pgs"><div class="pg"><h3>LFO 1</h3><ol><li>TO</li><li>RATE</li><li>DEPTH</li><li>WAVE</li></ol></div><div class="pg"><h3>LFO 2</h3><ol><li>TO</li><li>RATE</li><li>DEPTH</li><li>WAVE</li></ol></div></div></section>
+<section class="btn"><h2>FX</h2><div class="pgs"><div class="pg"><h3>SENDS</h3><ol><li>DRIVE</li><li>TO THE ECHO</li><li>TO THE REVERB</li><li>PAN</li></ol></div><div class="pg"><h3>ECHO</h3><ol><li>TIME</li><li>FEEDBACK</li><li>TONE</li><li>LEVEL</li></ol></div><div class="pg"><h3>REVERB</h3><ol><li>DECAY</li><li>DAMP</li><li>LEVEL</li><li>FROM THE ECHO</li></ol></div><div class="pg"><h3>MIX</h3><ol><li>SATURATION</li><li>PUMP</li><li>LOW CUT</li><li>WOW</li></ol></div></div></section>
+<section class="btn"><h2>GLO</h2><div class="pgs"><div class="pg"><h3>PERFORM</h3><ol><li>ENERGY</li><li>SWEEP</li><li>ROOM</li><li>DIRT</li></ol></div><div class="pg"><h3>MIDI</h3><ol><li>PLAYS</li><li>WHERE THERE</li><li>TO</li><li>KEYS</li></ol></div><div class="pg"><h3>FEEL</h3><ol><li>FEEL</li><li>TOUCH</li><li>LIFE</li><li>DRIFT</li></ol></div><div class="pg"><h3>LAND</h3><ol><li>STRAY</li><li>LEVEL</li><li>KEEP</li><li>TEMPO</li></ol></div></div></section>
+<section class="btn"><h2>SAVE + SEL</h2><div class="pgs"><div class="pg"><h3>SONGS</h3><p>no knobs</p></div></div></section>
+<div class="foot"><span>OCT+ held, then turn a knob: its card on the FM-1. </span><span>2/2</span></div>
+</div>
+</body>
+</html>
