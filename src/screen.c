@@ -40,10 +40,10 @@ EXPORT(draw) const u8 *draw(void)
     int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | MID);
     if (run && song_ && g.how[item] >= I_BEATS && !get(V_ASTATE, 0)) { static const char *const HN[HOWS - I_BEATS] = {"BEATS", "GROOVE", "RIDE", "BREAK", "BUILD", "DROP", "OUT", "LIVE"}; text(38, 1, HN[g.how[item] - I_BEATS], g.how[item] == I_DROP ? 1 : INK_W); }
     if (as) { char w[12] = "ANSWER 0"; w[7] = (char)('0' + (as - 1) % 10); if (as == 1) text(38, 1, "YOU", INK_W); else text(38, 1, w, answerer(call_p) + 1); }
-    if (started(si)) { char sn[4]; copy_(sn, SCALE_[g.scale].name, 4); const char *k = pc_name(g.key); int x = SW - 18 - wide(k) - 5; x = text(x, 1, k, INK_W); text(SW - 17, 1, sn, INK_W | MID); }
+    if (started(si)) { char sn[6]; const char *k = pc_name(g.key); copy_(sn, SCALE_[g.scale].name, as || (run && song_ && g.how[item] >= I_BEATS) ? 4 : 6); text(SW - wide(sn) - 6 - wide(k), 1, k, INK_W); text(SW - wide(sn), 1, sn, INK_W | MID); }
     }
     rect(0, 9, SW, 1, INK_W);
-    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) text(x + 1, s->bars == 8 && i & 1 ? 19 : 12, chord_name(chord[si][i]), at >= 0 && at / 16 == i ? INK_W : INK_W | MID); for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
+    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) { const char *c = chord_name(chord[si][i]); const int r = SW - wide(c); text(x + 1 > r ? r : x + 1, s->bars == 8 && i & 1 ? 19 : 12, c, at >= 0 && at / 16 == i ? INK_W : INK_W | MID); } for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
     for (int p = 0; p < PARTS; p++) {
         int y = LY + p * LH, lo = 127, hi = 0, on = s->p[p].on && (at < 0 || heard(p, at)), c = p + 1; char l[2] = {NAME[p], 0}; if (p == g.part) { rect(0, y + 2, 7, 9, c); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[l[0] - 32][r] >> (4 - k) & 1) dot(1 + k, y + 3 + r, 0); } else text(1, y + 3, l, on ? c : c | FAINT);
         const ev_t *e = bk[si][p]; int en = bn[si][p]; static ev_t sh[NOTES]; int sn_ = 0;

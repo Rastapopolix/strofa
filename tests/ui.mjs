@@ -5,6 +5,8 @@ const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}}}
 // PART's pages: each bar, all of them, each part and all five
 for(const g of[23,24]){e.page_to(g);for(let i=0;i<9;i++)e.enc(0,-1);for(let q=0;q<9;q++){for(let a=0;a<6;a++){look(`${NAME[g]} bar ${q} +${a}`);for(let k=3;k<7;k++)for(const d of[1,1,1,-1,-1,-1,-1,-1,1,1]){e.enc(k,d);look(`${NAME[g]} bar ${q} +${a} knob ${k-2}`)}e.enc(1,1)}e.enc(0,1)}}
+// HOME in every key and scale: its name, and the chords, the last bar's too; still, and as it plays
+{const k=e.get(V.KEY,0),s=e.get(V.SCALE,0),o=e.get(V.OWNKEY,0);e.page_to(0);for(const a of[0,1]){if(a)e.go(1,0,0);for(let i=0;i<12;i++)for(let j=0;j<40;j++){e.set(V.KEY,0,i);e.set(V.SCALE,0,j);e.panel(.03);n++;if(e.lint()&1)bad.add(`home key ${i} scale ${j} ${a}: off the screen`)}}e.go(0,0,0);e.set(V.KEY,0,k);e.set(V.SCALE,0,s);e.set(V.OWNKEY,0,o)}
 // MIXER with SAVE held: the counter
 e.page_to(30);e.panel(3);e.btn(7,1);for(let i=0;i<60;i++){e.enc(6,i<30?-9:9);look('mixer, SAVE')}e.btn(7,0);
 // PERFORM: every key, and what it says

@@ -7,8 +7,8 @@ names = re.findall(r'"([^"]*)"', re.search(r'N_SCALE\[\] = \{(.*?)\};', S).group
 mask = [int(x, 16) for x in re.search(r'SCALE_MASK\[\] = \{(.*?)\};', S).group(1).split(',')]
 P = {names[i]: [k * 10000 for k in range(12) if m >> k & 1] + [120000] for i, m in enumerate(mask)}
 P.update({names[int(i)]: [int(x) for x in v.split(',')] for i, v in re.findall(r'SCALE_P(\d+)\[\] = \{(.*?)\};', S)}); assert set(P) == set(names)
-SCALE = [l.split(':') for l in '''MAJ:MAJOR:Major|MIN:MINOR:Minor|DOR:DORIA:Dorian|MIX:MIXO:Mixolydian|PHRY:PHRYG:Phrygian|LYD:LYDIA:Lydian|LOC:LOCRI:Locrian|HARM:HARM:Harmonic minor|MEL:MELOD:Melodic minor|PEN:PENTA:Major pentatonic
-MPEN:MPENT:Minor pentatonic|BLUES:BLUES:Blues|WHOLE:WHOLE:Whole tone|DIMHW:DIMHW:Half-whole dim|DIMWH:DIMWH:Whole-half dim|CHR:CHROM:Chromatic|JI-MAJ:JIMAJ:Just major|JI-MIN:JIMIN:Just minor|JI-7:JI-7:Just diatonic|HARM8:HARM8:Harmonics 8 to 16|HARRIS:HARRI:Harrison 8-tone
+SCALE = [l.split(':') for l in '''MAJ:MAJOR:Major|MIN:MINOR:Minor|DOR:DORIA:Dorian|MIX:MIXO:Mixolydian|PHRY:PHRYG:Phrygian|LYD:LYDIA:Lydian|LOC:LOCRI:Locrian|HARM:HARM:Harmonic minor|MEL:MELOD:Melodic minor|PEN:PNMAJ:Major pentatonic
+MPEN:PNMIN:Minor pentatonic|BLUES:BLUES:Blues|WHOLE:WHOLE:Whole tone|DIMHW:DIMHW:Half-whole dim|DIMWH:DIMWH:Whole-half dim|CHR:CHROM:Chromatic|JI-MAJ:JIMAJ:Just major|JI-MIN:JIMIN:Just minor|JI-7:JI-7:Just diatonic|HARM8:HARM8:Harmonics 8 to 16|HARRIS:HARRI:Harrison 8-tone
 RAST:RAST:Rast|BAYATI:BAYAT:Bayati|HIJAZ:HIJAZ:Hijaz|SABA:SABA:Saba|HUSAYN:HUSAY:Husayni|SIKAH:SIKAH:Sikah|RAST-J:RASTJ:Rast, just|SABA-J:SABAJ:Saba, just|SLENDR:SLNDR:Slendro|PELOG:PELOG:Pelog
 IN:IN:In|YO:YO:Yo|HIRA:HIRAJ:Hirajoshi|IWATO:IWATO:Iwato|KUMOI:KUMOI:Kumoi|RYUKYU:RYUKY:Ryukyu|MINYO:MINYO:Min'yo|5EDO:5EDO:5 equal steps|7EDO:7EDO:7 equal steps'''.replace('\n', '|').split('|')]
 TUNE = [l.split(':') for l in '''JI-12:JI-12:Just, 12 notes|JI-7L:JI-7L:Just, 7-limit|HARM16:HRM16:Harmonics 16 to 32|PARTCH:PRTCH:Partch, 43 notes|PYTH:PYTH:Pythagorean|MT-1/4:MT1/4:1/4-comma meantone|MT-1/3:MT1/3:1/3-comma meantone|MT-1/6:MT1/6:1/6-comma meantone
