@@ -94,7 +94,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | SEL | key and scale; chords; tuning | the songs |
 | ENV | the part's envelope | the part on, off |
 | LFO | LFO 1; LFO 2 | |
-| FX | sends; echo; reverb; mix | |
+| FX | sends; echo; reverb; mix | redo |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order | |
 | ARP | the part's bars; more for the part; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |

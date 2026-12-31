@@ -151,7 +151,7 @@ EXPORT(save_open) int save_open(int has)
     lines(); int n; const u8 *d = kept_(2, &n); if (d) midi_get(d, n);
     d = kept_(3, &n); if (d && n >= 5) { cw_clk = (u8)lim(d[0], 0, 4); cw_in[0] = (u8)lim(d[1], 0, INS - 1); cw_in[1] = (u8)lim(d[2], 0, INS - 1); cw_glide = (u8)lim(d[3], 0, 100); cw_zero = (u8)lim(d[4], 24, 84); } d = kept_(4, &n); if (d) fd_in(d, n);
     d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2; if (n >= 4) { set_look(d[2]); day_ = d[3] == 1; } if (n >= 7) { own_accel = d[4] != 0; own_lights = (u8)(d[5] % 7); own_dark = (u8)(d[6] % 5); }
-    if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = 0; return 1;
+    if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = redos = 0; redo_at = UNDO_N; return 1;
 }
 EXPORT(save_due) int save_due(void) { return sv_due && !run && sv_quiet >= 1.5f; }      /* the image is to be written now: the FM-1's sound stops for it */
 EXPORT(save_wants) int save_wants(void) { return sv_due; }                              /* (the browser's doesn't) */

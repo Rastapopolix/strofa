@@ -1,7 +1,7 @@
 /* The FM-1's panel: 14 buttons, 7 knobs, 27 keys, and what the screen shows of them (pages.c). Part of strofa.c's unit.
  * SELECT section, ALGORITHM part, PRESETS its sound; the four knobs by page. HOME is the song; eight buttons each open a group of pages (GROUP), the same doors as Tessera's, Soft Wax's and Reel's, and
  * again the group's next page, after the last the first. SELECT turns the same pages and stops at the ends; on PART's (ARP) it picks the bar, and SAVE + SELECT turns them.
- * REC adds, PLAY the section. SAVE tapped keeps the song. SAVE held: PLAY the song, OCT- undo, ENV the part on or off, ARP answers, REC keeps the answer, SEL the songs, GLO day or night, OCT+ the colours.
+ * REC adds, PLAY the section. SAVE tapped keeps the song. SAVE held: PLAY the song, OCT- undo, FX redo, ENV the part on or off, ARP answers, REC keeps the answer, SEL the songs, GLO day or night, OCT+ the colours.
  * HOME tapped goes home, as it is let go; held, it is the settings. OCT- and OCT+ the octave; OCT+ held, help (help.c). */
 enum { B_FX, B_SEL, B_ENV, B_LFO, B_EDIT, B_GLO, B_HOME, B_SAVE, B_ARP, B_SEQ, B_PLAY, B_REC, B_OCTD, B_OCTU, BUTTONS };
 enum { PG_SONG, PG_DRUM, PG_KEY, PG_NEW, PG_SOUND, PG_ANS, PG_SONGS, PG_MIDI, PG_TUNE, PG_FILT, PG_AMP, PG_LFO1, PG_LFO2, PG_SEND, PG_ECHO, PG_VERB, PG_MIX, PG_FEEL, PG_LAND, PG_PC1, PG_PC2, PG_PC3, PG_PCM, PG_BARS, PG_PART, PG_CHRD, PG_SECT, PG_ORD, PG_PERF, PG_HEAR, PAGES };      /* from PG_FILT, synth.c's knobs, four a page */
@@ -52,6 +52,15 @@ static void short_(char *d)
 }
 static void knobs(void) { knobs_as(); for (int i = 0; i < 4; i++) short_(kn_[i]); }
 static void turned(int k) { static int was = -1; int id = page_ * 8 + k + g.part * 512 + chosen_() * 4096; if (knob_t <= 0.f || id != was) mark(); was = id; knob_ = (u8)k; knob_t = 1.6f; say_t = 0.f; }      /* a knob's turn is one step of UNDO */
+#include "tap.c"
+static float ui_t;                                           /* seconds, by the pictures: the browser's clock; the FM-1 has its own */
+#ifndef UI_MS
+#define UI_MS() (u32)(ui_t * 1000.f)
+#endif
+static void tap_tempo(void)                                  /* SAVE + REC while no part answers (ANSWER keeps its own with it). A run of taps is one step of undo */
+{
+    if (ext_) { say("FOLLOWS A CLOCK"); return; } const int v = tap_(UI_MS()); say("TAP"); if (!v) return; if (tap_n == 2u) mark(); set(V_BPM, 0, v); say_[3] = ' '; num(say_ + 4, g.bpm);
+}
 static void sound_said(void) { say(SND[g.part][g.sound[g.part]].name); int k = 0; while (say_[k]) k++; copy(say_ + k, ", ", 3); copy(say_ + k + 2, engine_name(g.part, g.sound[g.part]), 9); }
 static const char *syn_name(int p, int k);
 static const char *fd_name(int to)
@@ -162,12 +171,14 @@ EXPORT(btn) void btn(int b, int on)
     switch (b) {
     case B_PLAY: if (page_ == PG_ORD && !save_) go(!run, 1, ord_at()); else if (save_) go(!(run && song_), 1, 0); else go(!run, 0, 0); break;
     case B_REC: if (page_ == PG_SONGS && !save_) { if (!g.slot || !filled(g.slot - 1)) say("NOTHING KEPT HERE"); else if (!clr) { clr = 1; say("REC AGAIN: CLEAR IT"); } else { clr = 0; song_clear(g.slot - 1); } break; }
+        if (save_ && !g.an_on) { tap_tempo(); break; }
         if (save_) { say(keep_answer() ? "THE ANSWER IS KEPT" : "NO ANSWER TO KEEP"); if (!run && any_mine(&g.s[g.cur])) go(1, 0, 0); break; } if (page_ == PG_PERF) { ps_rec(); break; } if (page_ == PG_HEAR && hk.on) { const int n = hk_keep(); if (n < 0) say("NO ROOM: UNLOCK SOME"); else { copy(say_, "KEPT: ", 8); num(say_ + 6, n); int k = 6; while (say_[k]) k++; copy(say_ + k, n == 1 ? " BAR" : " BARS", 8); say_t = 1.6f; knob_t = 0.f; } break; } if (bars_rec()) break; { int n = add(); if (n) { if (g.s[sec_now()].p[g.part].mine > M_ALL) say(g.s[sec_now()].p[g.part].mine == M_BEAT ? "KEPT: YOUR RHYTHM" : "KEPT: YOUR NOTES"); else { say("KEPT AS THE "); copy(say_ + 12, PART_N[g.part], 9); } if (!run) go(1, 0, 0); } else say("PLAY SOMETHING FIRST"); } break;
     case B_SEL: case B_ENV: case B_LFO: case B_FX: case B_SEQ: case B_ARP: case B_EDIT: case B_GLO:
         if (save_ && b == B_ARP) { if (g.an_on && page_ == PG_ANS) { set(V_ANS, 0, 0); page_ = PG_SONG; say("ANSWER OFF"); } else { set(V_ANS, 0, 1); to_page(PG_ANS); say("PLAY, THEN PAUSE"); } break; }
         if (save_ && b == B_ENV) { mark(); p->on = !p->on; say(PART_N[g.part]); int k = 0; while (say_[k]) k++; copy(say_ + k, p->on ? " ON" : " OFF", 5); break; }
         if (save_ && b == B_SEL) { to_page(page_ == PG_SONGS ? PG_SONG : PG_SONGS); break; }
         if (save_ && b == B_GLO) { day_ ^= 1; dirty = 1; say(day_ ? "DAY" : "NIGHT"); break; }
+        if (save_ && b == B_FX) { say(redo() ? "REDONE" : "NOTHING TO REDO"); break; }
         if (save_) break;
         if (b == B_ENV && g.part == DRUMS) { say("DRUMS HAVE NONE"); break; }
         { int gr = 0; while (GROUP[gr].b != b) gr++; if (group_of(page_) == gr) page_step(1, 1); else { u8 pg[7]; group_pages(gr, pg); to_page(pg[0]); } } break;
@@ -237,7 +248,7 @@ static void dial_page(void)                                  /* every other page
 EXPORT(panel) const u8 *panel(float dt)                      /* the screen */
 {
     draw(); { const char *w = host_news(usb_host); if (w) say(w); } { const int f = faders(dt); if (f) { if (f != FD_MOVED) { used_ = 1; dirty = 1; } if (menu_ != ME_FADERS || f != FD_MOVED) say(fd_say); } }
-    if (run) sv_quiet = 0.f; else sv_quiet += dt; if (sv_ask > 0.f) sv_ask -= dt; if (say_t > 0.f) say_t -= dt; if (knob_t > 0.f) knob_t -= dt; if (octu_) octu_t += dt;
+    ui_t += dt; if (run) sv_quiet = 0.f; else sv_quiet += dt; if (sv_ask > 0.f) sv_ask -= dt; if (say_t > 0.f) say_t -= dt; if (knob_t > 0.f) knob_t -= dt; if (octu_) octu_t += dt;
     if (home_ && (home_t += dt) >= .4f) { home_ = 0; menu_ = menu_ ? 0 : ME_LIST; say_t = 0.f; }
     if (sv_ask > 0.f) { card_page(H_ASK, "SAVE", "SAVE: REPLACE IT"); return fb; }
     if (boot_t * 100.f < BOOT_END) { boot_t += dt; if (boot_t * 100.f < BOOT_END && !run) { boot_page(); return fb; } boot_t = 9.f; }

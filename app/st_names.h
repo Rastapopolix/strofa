@@ -1528,6 +1528,8 @@
 #pragma push_macro("T_YOUNG2")
 #undef T_YOUNG2
 #define T_YOUNG2 st_T_YOUNG2
+#pragma push_macro("UI_MS")
+#undef UI_MS
 #pragma push_macro("UNDOS")
 #undef UNDOS
 #define UNDOS st_UNDOS
@@ -3274,6 +3276,9 @@
 #pragma push_macro("mark_")
 #undef mark_
 #define mark_ st_mark_
+#pragma push_macro("mark_on")
+#undef mark_on
+#define mark_on st_mark_on
 #pragma push_macro("mark_page")
 #undef mark_page
 #define mark_page st_mark_page
@@ -3712,6 +3717,21 @@
 #pragma push_macro("rect")
 #undef rect
 #define rect st_rect
+#pragma push_macro("redo")
+#undef redo
+#define redo st_redo
+#pragma push_macro("redo_at")
+#undef redo_at
+#define redo_at st_redo_at
+#pragma push_macro("redo_n")
+#undef redo_n
+#define redo_n st_redo_n
+#pragma push_macro("redo_slot")
+#undef redo_slot
+#define redo_slot st_redo_slot
+#pragma push_macro("redos")
+#undef redos
+#define redos st_redos
 #pragma push_macro("reed")
 #undef reed
 #define reed st_reed
@@ -4111,6 +4131,21 @@
 #pragma push_macro("tame_")
 #undef tame_
 #define tame_ st_tame_
+#pragma push_macro("tap_")
+#undef tap_
+#define tap_ st_tap_
+#pragma push_macro("tap_first")
+#undef tap_first
+#define tap_first st_tap_first
+#pragma push_macro("tap_last")
+#undef tap_last
+#define tap_last st_tap_last
+#pragma push_macro("tap_n")
+#undef tap_n
+#define tap_n st_tap_n
+#pragma push_macro("tap_tempo")
+#undef tap_tempo
+#define tap_tempo st_tap_tempo
 #pragma push_macro("tempo_")
 #undef tempo_
 #define tempo_ st_tempo_
@@ -4120,6 +4155,9 @@
 #pragma push_macro("there")
 #undef there
 #define there st_there
+#pragma push_macro("there_")
+#undef there_
+#define there_ st_there_
 #pragma push_macro("thin")
 #undef thin
 #define thin st_thin
@@ -4213,6 +4251,9 @@
 #pragma push_macro("u8")
 #undef u8
 #define u8 st_u8
+#pragma push_macro("ui_t")
+#undef ui_t
+#define ui_t st_ui_t
 #pragma push_macro("undo")
 #undef undo
 #define undo st_undo

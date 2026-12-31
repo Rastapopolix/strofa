@@ -108,6 +108,7 @@ static int uh_diag_line(uint32_t i, char *b);            /* usb_host.c */
 #define ST_BLOCK 128
 #define ST_BUILD MELODEE_VERSION
 #include "st_names.h"                                   /* its short names, apart from the platform's */
+#define UI_MS() fm1_ms
 #include "../src/strofa.c"
 #include "st_names_end.h"
 static int crow_wants(void) { return st_crow_wants_(); }
