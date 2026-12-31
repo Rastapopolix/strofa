@@ -30,4 +30,7 @@ console.log('knobs OK');
  pr('HOME');assert.equal(e.page_now(),0);e.btn(B.HOME,1);e.panel(.5);e.btn(B.HOME,0);assert.equal(e.page_now(),100,'held: the settings, as ever');pr('HOME');assert.equal(e.page_now(),0,'out of them: home, not the mixer')}
 // the bass gives way to the kick a little, and at PUMP 0 not at all
 {const lo=pump=>{const b=boot(),{e}=b;e.set(V.PART,0,1);e.set(V.SOUND,0,6);e.sample(1,0,32,36);e.add();for(let p=0;p<5;p++)if(p!==1){e.set(V.PART,0,p);e.set(V.LEVEL,0,0)}e.set(V.PART,0,1);e.set(V.KNOB,29,pump);e.go(1,0,0);let q=0;for(const x of b.run(.05))for(let j=0;j<512;j++)q+=x[j]**2;return Math.sqrt(q)};const z=lo(-50),m=lo(0),t=lo(50);assert(m<z*.95&&m>z*.8,'a little: '+m/z);assert(t<m)}
-console.log('mixer OK');
+// the header: five blocks, the part you are on tall, one that is off faint, none tall on a page for all of them, none at all on HOME, MIXER and NEW
+{const b=boot(),{e}=b;b.play(3,TUNES.riff);e.set(V.PART,0,3);const px=()=>new Uint8Array(e.memory.buffer,e.panel(.03),14400),tall=pg=>{e.page_to(pg);e.panel(3);const c=px();return[0,1,2,3,4].map(i=>c[7*120+78+i*4]!==i+1?c[7*120+78+i*4]===(i+1|8)?'f':'-':c[2*120+78+i*4]===i+1?'T':'s').join('')};
+ assert.equal(tall(9),'sssTs');assert.equal(tall(14),'sssss');e.enc(1,-1);assert.equal(tall(9).indexOf('T'),e.get(V.PART,0));e.set(V.PART,0,3);e.set(V.ON,2,0);assert.equal(tall(9),'ssfTs');for(const p of[0,3,30])assert.equal(tall(p),'-----','page '+p)}
+console.log('mixer OK, header OK');
