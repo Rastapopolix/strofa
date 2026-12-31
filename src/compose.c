@@ -226,7 +226,7 @@ static void chords_found(int si, const ev_t *tune, int nt)
     for (int b = 0; b < BARS; b++) for (int c = 0; c < 8; c++) likes[b][c] = 0.f;
     for (int i = 0; i < nt; i++) hear(tune + i, 1, bars, tune[i].vel & MINE ? 1.f : .4f, LEAD);
     if (hk_here(si) && g.hear[HL_WHEN] == HK_ROUND && hk.part != DRUMS) for (int b = 0; b < bars; b++) hear(hk.e[b], hk.n[b], bars, (float)g.hear[HL_PULL] * .04f, hk.part);
-    for (int p = BASS; p < PARTS; p++) if (p != LEAD && s->p[p].mine & 1 && s->p[p].on) { static phrase_t my; const phrase_t *f = &s->p[p].ph; if (s->p[p].mine == M_NOTES) { on_a_beat(si, p, &my); f = &my; } static ev_t t[NOTES]; for (int u = 0; u * f->bars < bars; u++) { for (int i = 0; i < f->n; i++) { t[i] = f->e[i]; t[i].at = (u8)(t[i].at + u * f->bars * 16); } hear(t, f->n, bars, p == PADS ? 1.6f : p == BASS ? 1.5f : .6f, p); } }
+    for (int p = BASS; p < PARTS; p++) if (p != LEAD && s->p[p].mine & 1 && s->p[p].on) { static phrase_t my; const phrase_t *f = yours(si, p); if (s->p[p].mine == M_NOTES) { on_a_beat(si, p, &my); f = &my; } static ev_t t[NOTES]; for (int u = 0; u * f->bars < bars; u++) { for (int i = 0; i < f->n; i++) { t[i] = f->e[i]; t[i].at = (u8)(t[i].at + u * f->bars * 16); } hear(t, f->n, bars, p == PADS ? 1.6f : p == BASS ? 1.5f : .6f, p); } }
     seed(s->cseed * 7u + 3u, (u32)si, s->kind);
     if (g.loop) {                                            /* a track keeps its loop from section to section, unless you play into one or ask for others */
         if (si && !s->cseed && !any_notes(s) && !hk_here(si)) for (int b = 0; b < BARS; b++) chord[si][b] = chord[0][b]; else loop_chords(si, lim(g.loop, 1, bars), minor ? MIN : MAJ, P[minor]);
@@ -355,31 +355,31 @@ static void grown(int si, int part, const phrase_t *f, int mine)      /* mine: 1
 }
 static const phrase_t *tune_of(int si, phrase_t *t, int *mine)          /* the tune a section grows, or 0: it has to make one up */
 {
-    const sec_t *s = &g.s[si]; *mine = 0; const int m = s->p[LEAD].ph.n ? s->p[LEAD].mine : 0, m0 = g.s[0].p[LEAD].ph.n ? g.s[0].p[LEAD].mine : 0; if (m == M_BEAT) return 0; if (m == M_NOTES) { *mine = 2; on_a_beat(si, LEAD, t); return t; } if (m) { *mine = 1; return &s->p[LEAD].ph; }
+    const sec_t *s = &g.s[si]; *mine = 0; const int m = s->p[LEAD].ph.n ? s->p[LEAD].mine : 0, m0 = g.s[0].p[LEAD].ph.n ? g.s[0].p[LEAD].mine : 0; if (m == M_BEAT) return 0; if (m == M_NOTES) { *mine = 2; on_a_beat(si, LEAD, t); return t; } if (m) { *mine = 1; return yours(si, LEAD); }
     if (!si || s->kind == K_OWN) return 0;
-    if (m0 == M_ALL) { turn_into(&g.s[0].p[LEAD].ph, t, s->kind, s->p[LEAD].seed + 3u); return t; }
-    static phrase_t a; if (m0 == M_NOTES) on_a_beat(0, LEAD, &a); else own_line(0, LEAD, &a, m0 == M_BEAT ? &g.s[0].p[LEAD].ph : 0); turn_into(&a, t, s->kind, s->p[LEAD].seed + 3u); return t;
+    if (m0 == M_ALL) { turn_into(yours(0, LEAD), t, s->kind, s->p[LEAD].seed + 3u); return t; }
+    static phrase_t a; if (m0 == M_NOTES) on_a_beat(0, LEAD, &a); else own_line(0, LEAD, &a, m0 == M_BEAT ? yours(0, LEAD) : 0); turn_into(&a, t, s->kind, s->p[LEAD].seed + 3u); return t;
 }
 static int started(int si) { for (int p = BASS; p < PARTS; p++) if (g.s[si].p[p].mine && g.s[si].p[p].ph.n) return 1; return g.s[si].kind != K_OWN; }
 #include "bars.c"
 static const phrase_t *tune_here(int si, int go, int *mine, int *beat)      /* what the lead grows; beat: only its rhythm was yours */
 {
     static phrase_t t, made; const sec_t *s = &g.s[si]; const phrase_t *f = tune_of(si, &t, mine); *beat = 0; if (f || !go) return f;
-    *beat = s->p[LEAD].mine == M_BEAT && s->p[LEAD].ph.n; own_line(si, LEAD, &made, *beat ? &s->p[LEAD].ph : 0); return &made;
+    *beat = s->p[LEAD].mine == M_BEAT && s->p[LEAD].ph.n; own_line(si, LEAD, &made, *beat ? yours(si, LEAD) : 0); return &made;
 }
 static void write_part(int si, int p, int go)                /* its notes, into W */
 {
     const sec_t *s = &g.s[si]; const part_t *a = &s->p[p]; static phrase_t my;
     if (p == LEAD) { int mine, beat; const phrase_t *f = tune_here(si, go, &mine, &beat); if (f && go) grown(si, LEAD, f, beat ? 3 : mine); }
-    else if (a->mine == M_ALL && a->ph.n) grown(si, p, &a->ph, 1);
+    else if (a->mine == M_ALL && a->ph.n) grown(si, p, yours(si, p), 1);
     else if (a->mine == M_NOTES && a->ph.n) { on_a_beat(si, p, &my); grown(si, p, &my, 2); }
-    else if (a->mine == M_BEAT && a->ph.n) { if (p == BASS) own_bass(si, &a->ph); else if (p == PADS) own_pads(si, &a->ph); else { own_line(si, p, &my, &a->ph); grown(si, p, &my, 3); } }
+    else if (a->mine == M_BEAT && a->ph.n) { if (p == BASS) own_bass(si, yours(si, p)); else if (p == PADS) own_pads(si, yours(si, p)); else { own_line(si, p, &my, yours(si, p)); grown(si, p, &my, 3); } }
     else if (p == DRUMS) own_drums(si);
     else if (go) {
-        const part_t *z = &g.s[0].p[BASS]; const phrase_t *zf = &z->ph; const int moved = p == BASS && si && s->kind != K_OWN && s->kind != K_BREAK && z->mine && z->ph.n; if (moved && z->mine == M_NOTES) { on_a_beat(0, BASS, &my); zf = &my; }
+        const part_t *z = &g.s[0].p[BASS]; const phrase_t *zf = yours(0, BASS); const int moved = p == BASS && si && s->kind != K_OWN && s->kind != K_BREAK && z->mine && z->ph.n; if (moved && z->mine == M_NOTES) { on_a_beat(0, BASS, &my); zf = &my; }
         if (moved && z->mine != M_BEAT) {                    /* your bass line's rhythm and shape, on this section's chords */
             const int len = zf->bars * 16; for (int at0 = 0; at0 < s->bars * 16; at0 += len) for (int i = 0; i < zf->n; i++) { ev_t e = zf->e[i]; int at = at0 + e.at, off, m = near_(chord_at(si, at) - chord[0][e.at >> 4]); int n = note_of(deg_of(e.n, &off) + m); while (n < 28) n += 12; if (at < s->bars * 16) put(at, e.len, n, e.vel); }
-        } else if (p == BASS) own_bass(si, moved ? &z->ph : 0); else if (p == PADS) own_pads(si, 0); else own_counter(si);
+        } else if (p == BASS) own_bass(si, moved ? zf : 0); else if (p == PADS) own_pads(si, 0); else own_counter(si);
     }
 }
 static void bake_one(int si)
@@ -392,7 +392,7 @@ static void bake_one(int si)
     static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER}; lean(si);
     for (int q = 0; q < PARTS; q++) bars_of(si, ORDER[q], go);      /* (the counter reads the lead: it comes after it) */
 }
-static void bake(void) { if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
+static void bake(void) { gr_have[0] = gr_have[1] = 0; if (!g.own_key) find_key(0); scale_in(); tune_in(); for (int i = 0; i < SECS; i++) bake_one(i); ST_LOCK(); baked_t *t = bw; bw = br; br = t; ST_FREE(); }
 #undef bk
 #undef bn
 #undef chord

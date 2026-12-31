@@ -1140,6 +1140,8 @@
 #pragma pop_macro("V_ENDS")
 #undef V_GLIDE
 #pragma pop_macro("V_GLIDE")
+#undef V_GRID
+#pragma pop_macro("V_GRID")
 #undef V_HAS
 #pragma pop_macro("V_HAS")
 #undef V_HEAR
@@ -1906,6 +1908,12 @@
 #pragma pop_macro("gm_")
 #undef go
 #pragma pop_macro("go")
+#undef gr_
+#pragma pop_macro("gr_")
+#undef gr_have
+#pragma pop_macro("gr_have")
+#undef gr_of
+#pragma pop_macro("gr_of")
 #undef group_of
 #pragma pop_macro("group_of")
 #undef group_pages
@@ -2340,6 +2348,8 @@
 #pragma pop_macro("on_a_beat")
 #undef on_bars
 #pragma pop_macro("on_bars")
+#undef on_grid
+#pragma pop_macro("on_grid")
 #undef open_
 #pragma pop_macro("open_")
 #undef ord_
@@ -2956,6 +2966,8 @@
 #pragma pop_macro("you_")
 #undef you_p
 #pragma pop_macro("you_p")
+#undef yours
+#pragma pop_macro("yours")
 #undef yours_
 #pragma pop_macro("yours_")
 #undef zoom_

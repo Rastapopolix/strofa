@@ -46,7 +46,7 @@ section, a little further from the call each time; the last one is an ending (in
 rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
 
 **Feel** (`src/feel.c`; GLO's FEEL page): a note's timing is kept in the four bits its record had to spare, in sixteenths of a sixteenth, so it costs no memory: read it with `off_()`, set it with `off_to()`, and build notes with
-`EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. What LIFE changes is worked out from
+`EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. *GRID* (`yours()`) puts a part's own notes on eighths or beats: the phrase is kept as played, and the bake reads it moved; two free bits of the part's first byte in a saved song, which older builds pass over. What LIFE changes is worked out from
 the round's number (`new_this()`), so nothing is kept and a song plays the same way every time. In a saved song the four knobs and the timing come after the 255 that ends it, where older builds stop reading.
 
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other

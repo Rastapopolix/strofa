@@ -25,9 +25,9 @@ static void bars_knobs(void)
         copy(kn_[0], "WAY", 6); num(kv_[0], g.b.way[c] + 1); copy(kn_[1], "BUSY", 6); num(kv_[1], busy_(q)); kf_[1] = (busy_(q) + 3) * 100 / 6; if (!drums) { copy(kn_[2], "REACH", 6); num(kv_[2], reach_(q)); kf_[2] = (reach_(q) + 3) * 100 / 6; }
         copy(kn_[3], "LOCK", 6); { const int l = locks(); copy(kv_[3], l == 2 ? "YES" : l ? "SOME" : "NO", 6); } return;
     }
-    static const char *const E[3][3] = {{"-", "REST", "ASK"}, {"-", "PLAIN", "FILL"}, {"-", "HELD", "CUT"}}, *const M[4] = {"NONE", "ALL", "BEAT", "NOTES"}; copy(kn_[0], "ENDS", 6); copy(kv_[0], E[drums ? 1 : pads ? 2 : 0][ends_(q)], 6);
+    static const char *const E[3][3] = {{"-", "REST", "ASK"}, {"-", "PLAIN", "FILL"}, {"-", "HELD", "CUT"}}, *const M[4] = {"NONE", "ALL", "BEAT", "NOTES"}, *const G_N[3] = {"16", "8", "4"}; copy(kn_[0], "ENDS", 6); copy(kv_[0], E[drums ? 1 : pads ? 2 : 0][ends_(q)], 6);
     copy(kn_[1], "FROM", 6); if (from_of != chosen_()) from_ = 0; if (!from_) copy(kv_[1], !all_ && g.b.flag[c] & C_OWN ? "OWN" : "-", 6); else { int si, b; from_at(from_, &si, &b); kv_[1][0] = (char)('A' + si); kv_[1][1] = bar_now() ? (char)('1' + b) : 0; kv_[1][2] = 0; }
-    if (!all_) { copy(kn_[2], "YOURS", 6); copy(kv_[2], a->ph.n ? M[a->mine] : "-", 6); copy(kn_[3], "ON", 6); copy(kv_[3], a->on ? "YES" : "NO", 6); }
+    if (!all_) { copy(kn_[2], "YOURS", 6); copy(kv_[2], a->ph.n ? M[a->mine] : "-", 6); copy(kn_[3], "GRID", 6); copy(kv_[3], timed(a) ? G_N[a->grid] : "-", 6); }
 }
 static void bars_turn(int i, int d, int o)                   /* mark() is done */
 {
@@ -37,7 +37,7 @@ static void bars_turn(int i, int d, int o)                   /* mark() is done *
         EACH_BAR if (!lock_(si, p, b, o > 0)) full = 1; bake(); if (full) say("NO ROOM: UNLOCK SOME"); return;
     }
     if (page_ == PG_PART && i == 2) { if (all_) return; if (!a->ph.n) say("NOTHING OF YOURS YET"); else set(V_MINE, g.part, lim(a->mine + o, 0, 3)); return; }
-    if (page_ == PG_PART && i == 3) { if (!all_) a->on = o > 0; return; }
+    if (page_ == PG_PART && i == 3) { if (all_) return; if (!a->ph.n) say("NOTHING OF YOURS YET"); else if (!timed(a)) say("YOURS: ALL OR BEAT"); else set(V_GRID, g.part, lim(a->grid + o, 0, 2)); return; }
     if (l == 2) { say("LOCKED"); return; }
     if (page_ == PG_PART && i == 1) {
         if (from_of != chosen_()) { from_ = 0; from_of = chosen_(); } if (!from_ && o < 0) { EACH_BAR if (!locked(si, p, b)) made_again(si, p, b); bake(); return; }
