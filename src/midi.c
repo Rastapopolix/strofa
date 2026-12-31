@@ -70,8 +70,9 @@ EXPORT(clock_in) void clock_in(u32 t, float per)
     ext_ = (int)(rate * .5f); if (run && pulse_ == 0) { due_ = 1; hold_ = steps_ & 1 ? spb * (float)g.swing * .01f : 0.f; } pulse_ = pulse_ == 5 ? 0 : pulse_ + 1;
 }
 static void start_(int whole, int from);
-EXPORT(start_in) void start_in(int again) { ext_ = (int)(rate * .5f); pulse_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
-EXPORT(stop_in) void stop_in(void) { if (run) { for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
+static int cut16_;                                             /* where in a 16th a Stop came: Continue goes on from there, or it would be out of step from then on */
+EXPORT(start_in) void start_in(int again) { ext_ = (int)(rate * .5f); pulse_ = again ? cut16_ : 0; cut16_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
+EXPORT(stop_in) void stop_in(void) { if (run) { cut16_ = pulse_; for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
 static int gm_(int n)                                        /* a drum as a drum machine sends it, as the key that plays it here */
 {
     static const u8 K[25] = {60, 60, 61, 62, 63, 62, 67, 64, 67, 64, 67, 65, 67, 67, 70, 67, 70, 70, 70, 63, 64, 70, 64, 70, 64};      /* from 35 */

@@ -54,6 +54,8 @@ int main(int argc, char **argv)
     other(); C->erases = 0;
     BOOT(ok("another firmware's data: a fresh song", !st_g.slot && !st_filled(0)); ok("  a restore asks", restore(0) == 4 && !C->erases); tune(3); tap(st_B_SAVE); wait_(200); ok("  SAVE asks", st_sv_ask > 0 && !C->erases); tap(st_B_SEQ); ok("  another button leaves it, and does nothing else", st_sv_ask <= 0 && st_g.s[0].bars == 2 && !C->erases && C->nor[0xF9000] == 'R'); tap(st_B_SAVE); wait_(17000); ok("  left alone it goes away", st_sv_ask <= 0 && !C->erases); tap(st_B_SAVE); tap(st_B_SAVE); wait_(200); ok("  SAVE twice: replaced", C->erases == 1 && says("SAVED AS SONG 1")); keep());
     BOOT(ok("  and there at the next power-on", same()));
+    BOOT(ok("the FM-1's own settings, as they come", st_own_accel == 1 && st_own_lights == 2 && !st_own_dark); st_own_accel = 0; st_own_lights = 5; st_own_dark = 3; st_dirty = 1; tap(st_B_SAVE); wait_(200));
+    BOOT(ok("  kept", !st_own_accel && st_own_lights == 5 && st_own_dark == 3 && same()));
     other(); BOOT(ok("restored over it, with a yes", restore(1) == 0 && st_filled(1)));
     for (k = 1; k < 40; k++) {                               /* the power goes at each operation of a save over good songs */
         blank(); C->cut = 0; BOOT(tune(4); tap(st_B_SAVE); wait_(80));

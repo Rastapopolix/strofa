@@ -113,9 +113,9 @@ static int uh_diag_line(uint32_t i, char *b);            /* usb_host.c */
 static int crow_wants(void) { return st_crow_wants_(); }
 static uint32_t crow_take(uint8_t *b, uint32_t max) { return st_crow_take_(b, max); }
 static void crow_in(const uint8_t *b, uint32_t n) { st_crow_in_(b, n); }
-#define DEV_LIGHTS 2
-#define DEV_DARK 0
-#define DEV_POWER(l) (void)(l)
+#define DEV_LIGHTS st_own_lights
+#define DEV_DARK st_own_dark
+#define DEV_POWER(l) st_power_is(l)
 #include "device.c"
 typedef char sta_block_fits[(uint32_t)CTL <= (uint32_t)ST_BLOCK ? 1 : -1];
 
@@ -249,7 +249,7 @@ static void app_frame(uint32_t m)
     for (i = 0; i < 14u; i++) if (i != 7u && press >> BTN[i] & 1u) st_btn((int)i, 1);
     up = (btns_were | press) & ~btns; btns_were = btns;
     for (i = 0; i < 14u; i++) if (up >> BTN[i] & 1u) st_btn((int)i, 0);
-    for (i = 0; i < 7u; i++) { int32_t d = fm1_enc_take(ENC[i]); if (d) { st_enc((int)i, d * dev_spin(i, d)); } }
+    for (i = 0; i < 7u; i++) { int32_t d = fm1_enc_take(ENC[i]); if (d) { { const int32_t by = dev_spin(i, d); st_enc((int)i, st_own_accel ? d * by : d); } } }
     dt = m - shown;
     if (dt < 33u) return;
     shown = m;
@@ -274,9 +274,11 @@ static void sta_midi_in(void)                           /* clock, Start, Continu
         const uint32_t at = mi_r % MQ, q = midi_in_q[at], st = q >> 8 & 0xFFu, t = midi_in_time[at];
         if (midi_render_timed && (int32_t)(t - midi_render_time) > 0) break;   /* (a later block's) */
         mi_r++;
+        if (st >= 0xF0u && st != 0xFEu && !dev_clock(st, midi_in_source[at] == 2u ? 9u : uh.on ? 2u + (midi_in_q[at] >> 4 & 7u) : 1u, fm1_ms)) { RING_PUBLISH(); continue; }   /* (another clock is followed) */
         if (st == 0xF8u) st_clock_in(t, (float)FM1_TICKS_PER_US * 1000000.0f);
         else if (st == 0xFAu || st == 0xFBu) st_start_in(st == 0xFBu);
         else if (st == 0xFCu) st_stop_in();
+        else if (st == 0xF2u) st_song_at((int)(q >> 16 & 0x7Fu) | (int)(q >> 24 & 0x7Fu) << 7);
         else if (st >= 0x80u && st < 0xF0u) st_midi_in((int)st, (int)(q >> 16 & 0x7Fu), (int)(q >> 24 & 0x7Fu), midi_in_source[at] == 2u ? st_SRC_TRS : uh.on ? (int)(q >> 4 & 7u) : 0);
         RING_PUBLISH();
     }
