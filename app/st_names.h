@@ -1105,6 +1105,9 @@
 #pragma push_macro("PG_PERF")
 #undef PG_PERF
 #define PG_PERF st_PG_PERF
+#pragma push_macro("PG_RHY")
+#undef PG_RHY
+#define PG_RHY st_PG_RHY
 #pragma push_macro("PG_SCL")
 #undef PG_SCL
 #define PG_SCL st_PG_SCL
@@ -1207,6 +1210,27 @@
 #pragma push_macro("RATE_W")
 #undef RATE_W
 #define RATE_W st_RATE_W
+#pragma push_macro("RHYMES")
+#undef RHYMES
+#define RHYMES st_RHYMES
+#pragma push_macro("RH_")
+#undef RH_
+#define RH_ st_RH_
+#pragma push_macro("RH_AABB")
+#undef RH_AABB
+#define RH_AABB st_RH_AABB
+#pragma push_macro("RH_ABAB")
+#undef RH_ABAB
+#define RH_ABAB st_RH_ABAB
+#pragma push_macro("RH_ABBA")
+#undef RH_ABBA
+#define RH_ABBA st_RH_ABBA
+#pragma push_macro("RH_N")
+#undef RH_N
+#define RH_N st_RH_N
+#pragma push_macro("RH_OFF")
+#undef RH_OFF
+#define RH_OFF st_RH_OFF
 #pragma push_macro("RING")
 #undef RING
 #define RING st_RING
@@ -1452,6 +1476,9 @@
 #pragma push_macro("TAB")
 #undef TAB
 #define TAB st_TAB
+#pragma push_macro("TAIL_N")
+#undef TAIL_N
+#define TAIL_N st_TAIL_N
 #pragma push_macro("TANH_Q15")
 #undef TANH_Q15
 #define TANH_Q15 st_TANH_Q15
@@ -1740,6 +1767,9 @@
 #pragma push_macro("V_REACH")
 #undef V_REACH
 #define V_REACH st_V_REACH
+#pragma push_macro("V_RHYME")
+#undef V_RHYME
+#define V_RHYME st_V_RHYME
 #pragma push_macro("V_ROOM")
 #undef V_ROOM
 #define V_ROOM st_V_ROOM
@@ -3246,6 +3276,9 @@
 #pragma push_macro("line_")
 #undef line_
 #define line_ st_line_
+#pragma push_macro("line_b")
+#undef line_b
+#define line_b st_line_b
 #pragma push_macro("line_out")
 #undef line_out
 #define line_out st_line_out
@@ -3831,6 +3864,48 @@
 #pragma push_macro("resting")
 #undef resting
 #define resting st_resting
+#pragma push_macro("rh_at")
+#undef rh_at
+#define rh_at st_rh_at
+#pragma push_macro("rh_fixed")
+#undef rh_fixed
+#define rh_fixed st_rh_fixed
+#pragma push_macro("rh_keep")
+#undef rh_keep
+#define rh_keep st_rh_keep
+#pragma push_macro("rh_last")
+#undef rh_last
+#define rh_last st_rh_last
+#pragma push_macro("rh_n")
+#undef rh_n
+#define rh_n st_rh_n
+#pragma push_macro("rh_note")
+#undef rh_note
+#define rh_note st_rh_note
+#pragma push_macro("rh_other")
+#undef rh_other
+#define rh_other st_rh_other
+#pragma push_macro("rh_put")
+#undef rh_put
+#define rh_put st_rh_put
+#pragma push_macro("rh_settle")
+#undef rh_settle
+#define rh_settle st_rh_settle
+#pragma push_macro("rh_verse")
+#undef rh_verse
+#define rh_verse st_rh_verse
+#pragma push_macro("rh_why")
+#undef rh_why
+#define rh_why st_rh_why
+#pragma push_macro("rhyme_")
+#undef rhyme_
+#define rhyme_ st_rhyme_
+#pragma push_macro("rhyme_picture")
+#undef rhyme_picture
+#define rhyme_picture st_rhyme_picture
+#pragma push_macro("rhymes_with")
+#undef rhymes_with
+#define rhymes_with st_rhymes_with
 #pragma push_macro("ring")
 #undef ring
 #define ring st_ring
@@ -4206,6 +4281,12 @@
 #pragma push_macro("tabs_w")
 #undef tabs_w
 #define tabs_w st_tabs_w
+#pragma push_macro("tail_of")
+#undef tail_of
+#define tail_of st_tail_of
+#pragma push_macro("tail_t")
+#undef tail_t
+#define tail_t st_tail_t
 #pragma push_macro("taken")
 #undef taken
 #define taken st_taken

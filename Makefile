@@ -21,6 +21,7 @@ test: build/strofa.wasm
 	node tests/listen.mjs
 	node tests/feel.mjs
 	node tests/grid.mjs
+	node tests/rhyme.mjs
 	node tests/panel.mjs
 	node tests/keys.mjs
 	node tests/boot.mjs

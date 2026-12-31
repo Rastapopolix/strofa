@@ -1,6 +1,6 @@
 // every page, every value of every knob, every part, night and day and every colour: no word leaves the screen or touches another; every help card fits; and only Tessera's colours
 import fs from'fs';import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
-const PAGES=32,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE'.split(' ');
+const PAGES=33,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE RHYME'.split(' ');
 const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);e.next(1);e.set(V.CUR,0,0);let n=0;const bad=new Set,look=w=>{e.panel(.03);n++;const l=e.lint();if(l)bad.add(w+': '+l);if(e.boxes_bad())bad.add(w+': a box too tight')};
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);const sc=e.get(V.SCALE,0);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}if(g===31)e.set(V.SCALE,0,sc)}}
 // PART's pages: each bar, all of them, each part and all five

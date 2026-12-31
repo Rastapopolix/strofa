@@ -111,8 +111,8 @@ static void write_part(int si, int p, int go);
 /* (a version of the drums is a step to one side on their map: drum_dx) */
 static void written(int si, int p, int go, int w, ev_t *to, int *n)      /* the whole part, the w-th way */
 {
-    static const i8 STEP[8][2] = {{0, 0}, {26, 10}, {-24, 16}, {14, -30}, {-34, -20}, {44, 34}, {-10, 48}, {52, -26}}; part_t *a = &g.s[si].p[p]; const u8 was = a->seed; a->seed = (u8)(a->seed + w); if (p == DRUMS && w) { drum_dx = STEP[w & 7][0] + (w >> 3) * 17; drum_dy = STEP[w & 7][1] - (w >> 3) * 13; }
-    W = to; wn = 0; write_part(si, p, go); sort(W, wn); *n = wn; a->seed = was; drum_dx = drum_dy = 0;
+    static const i8 STEP[8][2] = {{0, 0}, {26, 10}, {-24, 16}, {14, -30}, {-34, -20}, {44, 34}, {-10, 48}, {52, -26}}; part_t *a = &g.s[si].p[p]; const u8 was = a->seed, line = line_b; a->seed = (u8)(a->seed + w); if (p == DRUMS && w) { drum_dx = STEP[w & 7][0] + (w >> 3) * 17; drum_dy = STEP[w & 7][1] - (w >> 3) * 13; }
+    W = to; wn = 0; write_part(si, p, go); sort(W, wn); *n = wn; a->seed = was; drum_dx = drum_dy = 0; if (w) line_b = line;
 }
 static int taken_up(ev_t *a, int m, int si, int p, int b)    /* what you played over this bar, as this part has it: in its own range, on the chord where it counts, and each time round a little further from you. The drums add it to what they have */
 {

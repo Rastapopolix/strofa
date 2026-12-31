@@ -74,8 +74,19 @@ static int chord_turn(int o)                                 /* AUTO, then each 
     k = lim(k + o, 0, sc.roots); *q = k ? (u8)(CH_YOURS | (sc.rt[k - 1] + 1)) : 0; bake(); return 1;
 }
 static const char *const HOW_N[HOWS] = {"WHOLE", "INTRO", "OUTRO", "BEATS", "GROOV", "RIDE", "BREAK", "BUILD", "DROP", "OUT", "LIVE"}, *const KIND_N[4] = {"PLAYED", "CONTRAST", "LIFT", "BREAKDOWN"};
+static void rhyme_picture(void)                              /* the lead's lines, one under another, each with its letter and its ending in white. Eight are two verses, side by side */
+{
+    const int si = g.cur, n = lim(rh_n[si], 0, BARS), w = g.rhyme[si], why = rh_why(), two = n > 4; if (why == 1 || why == 2) { mid_(64, why == 1 ? "PLAY SOMETHING FIRST" : "IT NEEDS FOUR", INK_W); if (why == 2) { mid_(75, "PHRASES OF THE LEAD.", INK_W); mid_(91, "SECTION, BARS", INK_W | MID); } return; }
+    const ev_t *e = bk[si][LEAD]; const int len = g.s[si].bars * 16 / n, W_ = two ? 48 : 106; int lo = 127, hi = 0; for (int i = 0; i < bn[si][LEAD]; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
+    for (int u = 0; u < n; u++) { const int x = 1 + u / 4 * 61, y = 53 + u % 4 * 14; const char s[2] = {w ? (char)('A' + RH_[w][u & 3]) : '-', 0}; if (w && !why) inv_(x + 1, y + 3, s, RH_[w][u & 3] ? LEAD + 1 : INK_W); else text(x + 1, y + 3, s, INK_W | MID); if (u % 4) dotted(y - 1, INK_W | FAINT); }
+    for (int i = 0; i < bn[si][LEAD]; i++) {
+        const int u = e[i].at / len, x = 12 + u / 4 * 61 + e[i].at % len * W_ / len, y = 53 + u % 4 * 14 + (hi > lo ? 9 - (e[i].n - lo) * 9 / (hi - lo) : 5), end = w && !why && rh_at[si][u] < 128 && e[i].at >= rh_at[si][u];
+        rect(x, y, lim(e[i].len * W_ / len - 1, 1, W_ - e[i].at % len * W_ / len), 2, end ? INK_W : e[i].vel & MINE ? LEAD + 1 : (LEAD + 1) | FAINT);
+    }
+}
 static void song_pictures(void)
 {
+    if (page_ == PG_RHY) rhyme_picture();
     const int si = g.cur, here = run ? at_ / 16 : -1;
     if (page_ == PG_CHRD) for (int b = 0; b < g.s[si].bars; b++) {
         const int x = 1 + b % 4 * 30, y = 56 + b / 4 * 25, me = b == chord_bar(), now = here == b && sec_now() == si; const char *s = started(si) ? chord_name(chord[si][b]) : "-"; rect(x, y, 28, 21, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 26, 19, 0); text(x + (28 - wide(s)) / 2, y + 7, s, now ? 0 : INK_W);
