@@ -27,6 +27,10 @@ static void parts_(const char *title, int part)              /* the five parts b
     if (say_t > 0.f || wide(title) + (part >= 0 ? 13 : 1) > 75) return;
     for (int i = 0; i < PARTS; i++) { const int h = i == part ? 7 : 3; rect(78 + i * 4, 8 - h, 3, h, (i + 1) | (g.s[g.cur].p[i].on ? 0 : FAINT)); }
 }
+static void note_bars(int y)                                 /* the twelve notes from C, standing on y: the scale's are tall, its keynote white */
+{
+    for (int n = 0; n < 12; n++) { int in = 0; for (int i = 0; i < SCALE_[g.scale].n; i++) in |= (g.key + SCALE_[g.scale].key[i]) % 12 == n; const int h = in ? 14 : 3; rect(1 + n * 10, y - h, 8, h, n == g.key ? INK_W : in ? INK_W | MID : INK_W | FAINT); }
+}
 static void foot_(const char *s) { rect(0, 109, SW, 1, INK_W); if (s) mid_(112, s, INK_W | MID); }
 static int tabs_w(const char *const *t, int n) { int x = 1; for (int i = 0; i < n; i++) x += wide(t[i]) + 4; return x - 4; }
 static void wedge_(int x, int o) { for (int i = 0; i < 3; i++) rect(x + o * i, 115 - i, 1, 1 + 2 * i, INK_W | MID); }
@@ -98,7 +102,7 @@ static void picture(int c)
         static const char *const Q[QNTS] = {"EACH ITS OWN NOTE", "OTHERS SNAP DOWN", "SCALE ON WHITE KEYS", "ALL KEYS, IN SCALE", "NEAREST CHORD NOTE", "COUNT UP THE CHORD"};
         char b[24]; copy(b, knob_t > 0.f && knob_ == 3 ? Q[qnt()] : SCALE_[g.scale].title, 21); for (int i = 0; b[i]; i++) { if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); }
         mid_(53, b, INK_W);
-        for (int n = 0; n < 12; n++) { int in = 0; for (int i = 0; i < SCALE_[g.scale].n; i++) in |= (g.key + SCALE_[g.scale].key[i]) % 12 == n; const int h = in ? 14 : 3, x = 1 + n * 10; rect(x, 78 - h, 8, h, n == g.key ? INK_W : in ? INK_W | MID : INK_W | FAINT); if (n != 1 && n != 3 && n != 6 && n != 8 && n != 10) { static const char *const W[12] = {"C", "", "D", "", "E", "F", "", "G", "", "A", "", "B"}; text(x + 2, 80, W[n], n == g.key ? INK_W : INK_W | MID); } }
+        note_bars(78); for (int n = 0; n < 12; n++) { const int x = 1 + n * 10; if (n != 1 && n != 3 && n != 6 && n != 8 && n != 10) { static const char *const W[12] = {"C", "", "D", "", "E", "F", "", "G", "", "A", "", "B"}; text(x + 2, 80, W[n], n == g.key ? INK_W : INK_W | MID); } }
         for (int dark = 0, k; dark < 2; dark++) for (k = 0; k < 27; k++) {
             int w = 0; for (int i = 0; i < k; i++) w += white(i) >= 0; if ((white(k) < 0) != dark) continue; const int x = 4 + 7 * w - dark * 2, y = 91, h = dark ? 9 : 17, wd = dark ? 3 : 6, n = g.part == DRUMS ? -1 : key_note(k), in = n >= 0 && snapped(n) == n, c_ = n >= 0 && key_shines(k) ? INK_W : in ? INK_W | MID : INK_W | FAINT;
             if (dark) rect(x - 1, y, 5, h + 1, 0); if (n >= 0) rect(x, y, wd, h, c_); else { rect(x, y, wd, 1, c_); rect(x, y + h - 1, wd, 1, c_); rect(x, y, 1, h, c_); rect(x + wd - 1, y, 1, h, c_); }
