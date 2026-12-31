@@ -1626,6 +1626,9 @@
 #pragma push_macro("V_GLIDE")
 #undef V_GLIDE
 #define V_GLIDE st_V_GLIDE
+#pragma push_macro("V_GRID")
+#undef V_GRID
+#define V_GRID st_V_GRID
 #pragma push_macro("V_HAS")
 #undef V_HAS
 #define V_HAS st_V_HAS
@@ -2772,6 +2775,12 @@
 #pragma push_macro("go")
 #undef go
 #define go st_go
+#pragma push_macro("gr_")
+#undef gr_
+#define gr_ st_gr_
+#pragma push_macro("gr_of")
+#undef gr_of
+#define gr_of st_gr_of
 #pragma push_macro("group_of")
 #undef group_of
 #define group_of st_group_of
@@ -3426,6 +3435,9 @@
 #pragma push_macro("on_bars")
 #undef on_bars
 #define on_bars st_on_bars
+#pragma push_macro("on_grid")
+#undef on_grid
+#define on_grid st_on_grid
 #pragma push_macro("open_")
 #undef open_
 #define open_ st_open_
@@ -4386,6 +4398,9 @@
 #pragma push_macro("you_p")
 #undef you_p
 #define you_p st_you_p
+#pragma push_macro("yours")
+#undef yours
+#define yours st_yours
 #pragma push_macro("yours_")
 #undef yours_
 #define yours_ st_yours_

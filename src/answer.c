@@ -78,7 +78,7 @@ static int keep_answer(void)
     if (!g.an_on || !ao.n || !cq.n) return 0; const int half = cq.bars * 16, p = call_p, q = answerer(p); static phrase_t a, b; a = cq; b = ao; int two = half * 2 <= 128; if (p == q && cq.n + ao.n > NOTES) two = 0;
     mark(); sec_t *s = &g.s[sec_now()];
     if (two) { for (int i = 0; i < b.n; i++) b.e[i].at = (u8)(b.e[i].at + half); a.bars = b.bars = (u8)(cq.bars * 2); if (p == q) { for (int i = 0; i < b.n; i++) a.e[a.n++] = b.e[i]; b = a; } }
-    if (p != q) { s->p[p].ph = a; s->p[p].mine = s->p[p].on = 1; } s->p[q].ph = b; s->p[q].mine = s->p[q].on = 1; if (s->bars < b.bars) s->bars = b.bars;
+    if (p != q) { s->p[p].ph = a; s->p[p].mine = s->p[p].on = 1; s->p[p].grid = 0; } s->p[q].ph = b; s->p[q].mine = s->p[q].on = 1; s->p[q].grid = 0; if (s->bars < b.bars) s->bars = b.bars;
     caps = 0; hush(); bake(); return b.n;
 }
 EXPORT(think_) void think_(void) { think(); }

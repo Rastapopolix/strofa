@@ -36,7 +36,7 @@ enum { MINE = 0x80 };                                        /* in a baked note'
 typedef struct { u8 at : 7, ta : 1, len : 7, tb : 1, n : 7, tc : 1, vel; } ev_t;      /* sixteenths from the start; a MIDI note; 1..127. ta, tb, tc and vel's lowest bit: how far off the grid it was played (feel.c, off_) */
 #define EV_(a_, l_, n_, v_) {.at = (u8)(a_) & 127u, .len = (u8)(l_) & 127u, .n = (u8)(n_) & 127u, .vel = (u8)(v_)}
 typedef struct { u8 n, bars; ev_t e[NOTES]; } phrase_t;
-typedef struct { u8 mine, on, stray, seed; phrase_t ph; } part_t;       /* mine: what of ph is played: M_SUGG nothing (it is kept all the same), M_ALL, M_BEAT its rhythm on notes made up, M_NOTES its notes on a rhythm made up. An odd one's notes are yours */
+typedef struct { u8 mine, on, stray, seed, grid; phrase_t ph; } part_t;       /* mine: what of ph is played: M_SUGG nothing (it is kept all the same), M_ALL, M_BEAT its rhythm on notes made up, M_NOTES its notes on a rhythm made up. An odd one's notes are yours. grid: which place each goes to, 0 the nearest sixteenth, 1 eighth, 2 beat (feel.c, yours) */
 typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
 enum { CELLS = SECS * PARTS * BARS, HELD = 800, BAR_N = 64, WAYS = 31, C_LOCK = 1, C_OWN = 2, CH_YOURS = 128 };
 typedef struct { u8 way[CELLS], bend[CELLS], flag[CELLS], id[CELLS], ch[SECS * BARS]; u16 used; ev_t pool[HELD]; } bars_t;      /* a part's bars, one by one (bars.c) */

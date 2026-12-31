@@ -58,7 +58,7 @@ static void song_out(song_t *q)
     for (int i = 0; i < SECS; i++) if (q->s[i].used) {
         const sec_t *s = &q->s[i]; w_(i); w_(s->kind); w_(s->bars); w_(s->cseed); w_(s->bank); w_(s->x); w_(s->y); w_(s->dens);
         for (int p = 0; p < PARTS; p++) {
-            const part_t *a = &s->p[p]; w_((a->mine != 0) | a->on << 1 | (a->mine > M_ALL ? a->mine - 1 : 0) << 2); w_(a->stray); w_(a->seed); w_(a->ph.bars); w_(a->ph.n); u32 acc = 0; int nb = 0;
+            const part_t *a = &s->p[p]; w_((a->mine != 0) | a->on << 1 | (a->mine > M_ALL ? a->mine - 1 : 0) << 2 | a->grid << 4); w_(a->stray); w_(a->seed); w_(a->ph.bars); w_(a->ph.n); u32 acc = 0; int nb = 0;
             for (int k = 0; k < a->ph.n; k++) { const ev_t e = a->ph.e[k]; const u8 b[4] = {e.at, (u8)(e.len - 1), e.n, e.vel}; for (int j = 0; j < 4; j++) { acc |= (u32)(b[j] & 127) << nb; nb += 7; while (nb >= 8) { w_((int)(acc & 255u)); acc >>= 8; nb -= 8; } } }
             if (nb) w_((int)acc);
         }
@@ -85,7 +85,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
     while (at < n && d[at] != 255) {
         int i = R_; if (i >= SECS) return 0; sec_t *s = &q->s[i]; s->used = 1; s->kind = (u8)R_; s->bars = (u8)R_; s->cseed = (u8)R_; s->bank = (u8)R_; s->x = (u8)R_; s->y = (u8)R_; s->dens = (u8)R_;
         for (int p = 0; p < PARTS; p++) {
-            part_t *a = &s->p[p]; int f = R_; a->mine = (u8)(f & 1 ? 1 + (f >> 2 & 3) : 0); a->on = f >> 1 & 1; a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
+            part_t *a = &s->p[p]; int f = R_; a->mine = (u8)(f & 1 ? 1 + (f >> 2 & 3) : 0); a->on = f >> 1 & 1; a->grid = (u8)(f >> 4 & 3); a->stray = (u8)R_; a->seed = (u8)R_; a->ph.bars = (u8)R_; a->ph.n = (u8)R_; if (a->ph.n > NOTES) return 0; u32 acc = 0; int nb = 0;
             for (int k = 0; k < a->ph.n; k++) { u8 b[4]; for (int j = 0; j < 4; j++) { while (nb < 7) { acc |= (u32)R_ << nb; nb += 8; } b[j] = (u8)(acc & 127u); acc >>= 7; nb -= 7; } a->ph.e[k] = (ev_t)EV_(b[0], lim(b[1] + 1, 1, 127), b[2], b[3]); }
         }
     }
