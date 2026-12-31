@@ -86,14 +86,14 @@ EXPORT(midi_in) void midi_in(int st, int a, int b, int src)
     if ((st & 0xF0) == 0xB0 && (a == 120 || a == 123)) { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2) v[i].left = 0.f; return; }
     if ((!on && !off) || mi_.kin == KIN_OFF || a > 127) return;
     if (mi_.kin == KIN_CHAN) { for (p = 0; p < PARTS && (mi_.chan[p] != ch || uses_crow(mi_.out[p])); p++) {} if (p == PARTS) return; } else if (mi_.kch && ch != mi_.kch - 1) return;
-    const int n = p == DRUMS ? gm_(a) : a; src_ = src;
+    const int n = midi_plays(p, p == DRUMS ? gm_(a) : a, on); if (n < 0) return; src_ = src;
     if (on) note(p, n, b, -1.f, 2); else { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2 && v[i].left < 0.f && v[i].n == n) v[i].left = 0.f; out_up(n); }
     src_ = SRC_KEYS; if (mi_w - mi_r < IN_N) { const u32 i = mi_w % IN_N; mi_q[i].t = now_(); mi_q[i].n = (u8)n; mi_q[i].vel = (u8)(on ? b : 0); mi_q[i].p = (u8)p; ST_FENCE(); mi_w++; }
 }
 static void taken(int n, int vel, float t); static void let_go(int n, float t);
 static void midi_keep(void)                                  /* the screen's loop: what came in is kept as if from the keys */
 {
-    if (mi_went) { mi_went = 0; hush(); } if (key_want) { const int k = key_want - 1; key_want = 0; g.key = (u8)k; g.own_key = 1; bake(); }
+    if (mi_went) { mi_went = 0; hush(); } if (key_want) { const int k = key_want - 1; key_want = 0; g.key = (u8)k; g.own_key |= 1; bake(); }
     while (mi_r != mi_w) { const u32 i = mi_r % IN_N; const int p = mi_q[i].p; if (p != g.part && mi_q[i].vel) g.part = (u8)p, caps = 0; if (mi_q[i].vel) taken(mi_q[i].n, mi_q[i].vel, mi_q[i].t); else let_go(mi_q[i].n, mi_q[i].t); ST_FENCE(); mi_r++; }
 }
 enum { MIDI_KEPT = 3 * PARTS + 3 + HOST_PORTS };             /* the settings as the image has them (save.c, part 2) */
