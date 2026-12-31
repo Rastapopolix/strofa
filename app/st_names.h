@@ -897,6 +897,9 @@
 #pragma push_macro("ME_MARK")
 #undef ME_MARK
 #define ME_MARK st_ME_MARK
+#pragma push_macro("ME_MON")
+#undef ME_MON
+#define ME_MON st_ME_MON
 #pragma push_macro("MID")
 #undef MID
 #define MID st_MID
@@ -1249,6 +1252,9 @@
 #pragma push_macro("ROW_LOOK")
 #undef ROW_LOOK
 #define ROW_LOOK st_ROW_LOOK
+#pragma push_macro("ROW_MON")
+#undef ROW_MON
+#define ROW_MON st_ROW_MON
 #pragma push_macro("ROW_POWER")
 #undef ROW_POWER
 #define ROW_POWER st_ROW_POWER
@@ -3399,9 +3405,30 @@
 #pragma push_macro("mon_in")
 #undef mon_in
 #define mon_in st_mon_in
+#pragma push_macro("mon_line")
+#undef mon_line
+#define mon_line st_mon_line
+#pragma push_macro("mon_midi")
+#undef mon_midi
+#define mon_midi st_mon_midi
+#pragma push_macro("mon_min")
+#undef mon_min
+#define mon_min st_mon_min
+#pragma push_macro("mon_mout")
+#undef mon_mout
+#define mon_mout st_mon_mout
+#pragma push_macro("mon_n")
+#undef mon_n
+#define mon_n st_mon_n
 #pragma push_macro("mon_out")
 #undef mon_out
 #define mon_out st_mon_out
+#pragma push_macro("mon_s")
+#undef mon_s
+#define mon_s st_mon_s
+#pragma push_macro("mon_says")
+#undef mon_says
+#define mon_says st_mon_says
 #pragma push_macro("moving")
 #undef moving
 #define moving st_moving
@@ -3951,9 +3978,6 @@
 #pragma push_macro("seed")
 #undef seed
 #define seed st_seed
-#pragma push_macro("seen_in")
-#undef seen_in
-#define seen_in st_seen_in
 #pragma push_macro("seg_")
 #undef seg_
 #define seg_ st_seg_

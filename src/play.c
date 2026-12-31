@@ -119,6 +119,7 @@ EXPORT(add_bar) int add_bar(int b)                           /* what you just pl
     mark(); g.s[si].p[p].on = 1; caps = 0; hush(); if (!yours_(si, p, b, f.e, f.n, C_LOCK)) return -1; bake(); return f.n;
 }
 
+#include "mon.c"
 #include "crow.c"
 #include "midi.c"
 #include "perform.c"
