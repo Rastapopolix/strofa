@@ -29,7 +29,7 @@ breakdown), or play them. Chain them, or let a song shape do it.
 
 - *Key:* Krumhansl and Kessler's ratings, the last, first and lowest notes counting for more. Major or minor; the other scales by hand.
 - *Scale:* `src/scales.h`, made by `tools/scales.py` from Tessera's 77: 40 with steps of their own (SCALE), 37 ways to tune the keys (TUNE). `scale_in()` works out each step's chord: with seven
-  steps, thirds as ever; with 5, 6, 8 or 12, the scale's notes nearest a third and a fifth. `tune_in()` gives each key its pitch. Songs are saved with their numbers, so only add at the end.
+  steps, thirds as ever; with 5, 6, 8 or 12, the scale's notes nearest a third and a fifth. `tune_in()` gives each key its pitch. *QNT* (`src/keys.c`): how the keys and MIDI notes meet the scale, as Tessera: OFF, SNAP, WHITE, ALL, CHRD, HARM; kept in `own_key` above its first bit. Songs are saved with their numbers, so only add at the end.
 - *Chords:* one a bar, the best run of the scale's own over the whole section (Viterbi, two bars back so it doesn't swing between two). It weighs the notes in the bar, common
   moves, home at the start, a question half way, home at the end. B, C and D start away from home. Notes it made up count for .4 of played ones.
 - *Answer:* the head of the phrase kept, its tail moved along the scale, turned over or reversed; it doesn't end on the keynote. *Ending:* the tail walks home.

@@ -30,6 +30,7 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 32, SOUNDS = 13, KITS = 10, SYN = 20, FXS = 12, LAYERS = 3 };
 enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
 enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, I_LIVE, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
+enum { Q_OFF, Q_SNAP, Q_WHITE, Q_ALL, Q_CHRD, Q_HARM, QNTS };      /* how the keys meet the scale (keys.c) */
 enum { M_SUGG, M_ALL, M_BEAT, M_NOTES };
 enum { MINE = 0x80 };                                        /* in a baked note's vel: exactly as it was played */
 typedef struct { u8 at : 7, ta : 1, len : 7, tb : 1, n : 7, tc : 1, vel; } ev_t;      /* sixteenths from the start; a MIDI note; 1..127. ta, tb, tc and vel's lowest bit: how far off the grid it was played (feel.c, off_) */

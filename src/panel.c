@@ -14,15 +14,16 @@ static void say(const char *s) { copy(say_, s, 21); say_t = 1.6f; knob_t = 0.f; 
 static void num(char *d, int n) { char t[8]; int k = 0, m = n < 0 ? -n : n; do t[k++] = (char)('0' + m % 10); while ((m /= 10)); if (n < 0) t[k++] = '-'; while (k) *d++ = t[--k]; *d = 0; }
 #include "save.c"
 static const char *const PART_N[PARTS] = {"DRUMS", "BASS", "PADS", "LEAD", "COUNTER"};
+static const char *const QNT_N[QNTS] = {"OFF", "SNAP", "WHITE", "ALL", "CHRD", "HARM"};
 static const char *const BANK_N[GEN_AB_N] = {"ALL", "DUB", "REGGA", "TECHN", "HIPHP", "DNB", "HOUSE", "AMBNT", "BREAK", "ELCTR", "GARAG", "HALF", "DOWNT", "AFRO"};
 static void valued(char *d, int k) { const dial_t *q = &KNOB_[k]; const int x = *knob_at(&g, g.part, k); if (q->w) copy(d, q->w[x - q->lo], 6); else num(d, x + q->base); }      /* a synth.c knob, as it is shown */
 static int pc_at(int i) { return page_ == PG_PCM ? i == 3 ? PC_ALL - 1 : i * PC_SET + PC_LEVEL : (page_ - PG_PC1) * PC_SET + i; }      /* the knob's place among perc.c's settings */
 static int on_bars(void); static void bars_knobs(void); static void ps_knobs(void); static int chord_bar(void); static int ord_at(void); static const char *how_name(int k);
-static void knobs(void)                                      /* their names and values, on this page */
+static void knobs_as(void)                                    /* their names and values, on this page */
 {
     const sec_t *s = &g.s[g.cur]; const part_t *p = &s->p[g.part]; for (int i = 0; i < 4; i++) { kn_[i][0] = kv_[i][0] = 0; kf_[i] = -1; }
     if (page_ == PG_DRUM) { copy(kn_[0], "BANK", 6); copy(kn_[1], "X", 6); copy(kn_[2], "Y", 6); copy(kn_[3], "DENS", 6); copy(kv_[0], BANK_N[s->bank], 8); num(kv_[1], s->x); num(kv_[2], s->y); num(kv_[3], s->dens); kf_[1] = s->x * 100 / 255; kf_[2] = s->y * 100 / 255; kf_[3] = s->dens; }
-    else if (page_ == PG_KEY) { copy(kn_[0], "KEY", 6); copy(kn_[1], "SCALE", 6); copy(kn_[2], "FIND", 6); copy(kv_[0], pc_name(g.key), 8); copy(kv_[1], SCALE_[g.scale].name, 8); copy(kv_[2], g.own_key ? "NO" : "YES", 8); }
+    else if (page_ == PG_KEY) { copy(kn_[0], "KEY", 6); copy(kn_[1], "SCALE", 6); copy(kn_[2], "FIND", 6); copy(kv_[0], pc_name(g.key), 8); copy(kv_[1], SCALE_[g.scale].name, 8); copy(kv_[2], g.own_key ? "NO" : "YES", 8); copy(kn_[3], "QNT", 6); copy(kv_[3], QNT_N[qnt()], 8); }
     else if (on_bars()) bars_knobs();
     else if (page_ == PG_PERF) ps_knobs();
     else if (page_ == PG_HEAR) { static const char *const W[3] = {"OFF", "ROUND", "BAR"}, *const Q[PARTS] = {"NONE", "BASS", "PADS", "LEAD", "CNTR"}; copy(kn_[0], "WHEN", 6); copy(kv_[0], W[g.hear[0]], 6); copy(kn_[1], "PULL", 6); num(kv_[1], g.hear[1]); kf_[1] = g.hear[1]; copy(kn_[2], "BY", 6); copy(kv_[2], Q[g.hear[2]], 6); copy(kn_[3], "HOLD", 6); if (HOLDS[g.hear[3]]) num(kv_[3], HOLDS[g.hear[3]]); else copy(kv_[3], "STAY", 6); }
@@ -39,6 +40,15 @@ static void knobs(void)                                      /* their names and 
     else { copy(kn_[0], "STRAY", 6); copy(kn_[1], "LEVEL", 6); copy(kn_[2], "KEEP", 6); copy(kn_[3], "TEMPO", 6); num(kv_[0], p->stray); num(kv_[1], g.level[g.part]); num(kv_[2], keep_); if (ext_) copy(kv_[3], "SYNC", 8); else num(kv_[3], g.bpm); }
 }
 static int chosen_(void);
+/* Tessera's short names (its ui_mono.c, mo_abbr): four letters at most; longer, the first and the consonants after it (TEMPO, TMP); fewer than three of those, the first four */
+static void short_(char *d)
+{
+    char w[8]; int n = 0, k = 1; for (; d[n] && n < 7; n++) w[n] = d[n]; if (n <= 4) return;
+    for (int i = 1; i < n && k < 4; i++) if (w[i] != 'A' && w[i] != 'E' && w[i] != 'I' && w[i] != 'O' && w[i] != 'U') d[k++] = w[i];
+    if (k < 3) for (k = 1; k < 4; k++) d[k] = w[k];
+    d[k] = 0;
+}
+static void knobs(void) { knobs_as(); for (int i = 0; i < 4; i++) short_(kn_[i]); }
 static void turned(int k) { static int was = -1; int id = page_ * 8 + k + g.part * 512 + chosen_() * 4096; if (knob_t <= 0.f || id != was) mark(); was = id; knob_ = (u8)k; knob_t = 1.6f; say_t = 0.f; }      /* a knob's turn is one step of UNDO */
 static void sound_said(void) { say(SND[g.part][g.sound[g.part]].name); int k = 0; while (say_[k]) k++; copy(say_ + k, ", ", 3); copy(say_ + k + 2, engine_name(g.part, g.sound[g.part]), 9); }
 static const char *syn_name(int p, int k);
@@ -75,7 +85,7 @@ EXPORT(faders) int faders(float dt)                          /* each picture: wh
 typedef struct { u8 b, pg[7]; } group_t; enum { GROUPS = 8, NO_PG = 255 };
 static const group_t GROUP[GROUPS] = {{B_SEL, {PG_KEY, PG_CHRD, PG_TUNE, NO_PG}}, {B_ENV, {PG_AMP, NO_PG}}, {B_LFO, {PG_LFO1, PG_LFO2, NO_PG}}, {B_FX, {PG_SEND, PG_ECHO, PG_VERB, PG_MIX, NO_PG}}, {B_SEQ, {PG_SECT, PG_NEW, PG_ORD, NO_PG}},
     {B_ARP, {PG_BARS, PG_PART, PG_ANS, PG_HEAR, NO_PG}}, {B_EDIT, {PG_DRUM, PG_PC1, PG_PC2, PG_PC3, PG_PCM, PG_SOUND, PG_FILT}}, {B_GLO, {PG_PERF, PG_MIDI, PG_FEEL, PG_LAND, NO_PG}}};
-static const char *tab_name(int pg) { static const char *const T[PAGES] = {[PG_DRUM] = "MAP", [PG_KEY] = "KEY", [PG_NEW] = "NEW", [PG_SOUND] = "SND", [PG_ANS] = "ANSW", [PG_MIDI] = "MIDI", [PG_TUNE] = "TUNING", [PG_FILT] = "FILT", [PG_AMP] = "ENVELOPE", [PG_LFO1] = "LFO 1", [PG_LFO2] = "LFO 2", [PG_SEND] = "SEND", [PG_ECHO] = "ECHO", [PG_VERB] = "VERB", [PG_MIX] = "MIX", [PG_FEEL] = "FEEL", [PG_LAND] = "LAND", [PG_PC1] = "LAY1", [PG_PC2] = "LAY2", [PG_PC3] = "LAY3", [PG_PCM] = "LAYS", [PG_BARS] = "BARS", [PG_PART] = "PART", [PG_CHRD] = "CHORDS", [PG_SECT] = "SECTION", [PG_ORD] = "ORDER", [PG_PERF] = "PERF", [PG_HEAR] = "HEAR"}; return T[pg]; }
+static const char *tab_name(int pg) { static const char *const T[PAGES] = {[PG_DRUM] = "MAP", [PG_KEY] = "KEY", [PG_NEW] = "NEW", [PG_SOUND] = "SND", [PG_ANS] = "ANSW", [PG_MIDI] = "MIDI", [PG_TUNE] = "TUNE", [PG_FILT] = "FILT", [PG_AMP] = "ENV", [PG_LFO1] = "LFO1", [PG_LFO2] = "LFO2", [PG_SEND] = "SEND", [PG_ECHO] = "ECHO", [PG_VERB] = "VERB", [PG_MIX] = "MIX", [PG_FEEL] = "FEEL", [PG_LAND] = "LAND", [PG_PC1] = "LAY1", [PG_PC2] = "LAY2", [PG_PC3] = "LAY3", [PG_PCM] = "LAYS", [PG_BARS] = "BARS", [PG_PART] = "PART", [PG_CHRD] = "CHRD", [PG_SECT] = "SECT", [PG_ORD] = "ORDR", [PG_PERF] = "PERF", [PG_HEAR] = "HEAR"}; return T[pg]; }
 static int beats_(int pg) { return pg == PG_DRUM || (pg >= PG_PC1 && pg <= PG_PCM); }      /* the drums' own pages */
 static int group_of(int pg) { for (int i = 0; i < GROUPS; i++) for (int k = 0; k < 7 && GROUP[i].pg[k] != NO_PG; k++) if (GROUP[i].pg[k] == pg) return i; return -1; }
 static int group_pages(int gr, u8 *pg) { int n = 0; for (int k = 0; k < 7 && GROUP[gr].pg[k] != NO_PG; k++) if (!(beats_(GROUP[gr].pg[k]) && g.part != DRUMS)) pg[n++] = GROUP[gr].pg[k]; return n; }      /* those there are for this part */
@@ -117,7 +127,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
     if (page_ == PG_PERF) { knob_ = (u8)i; knob_t = 1.6f; say_t = 0.f; fd_knob = (u8)fader_of(i); set(V_PF, i, pf_k[i] + 2 * d); return; }      /* (the hands, not the song: no step of undo) */
     turned(i); fd_knob = (u8)fader_of(i);
     if (page_ == PG_DRUM) set(i == 0 ? V_BANK : i == 1 ? V_X : i == 2 ? V_Y : V_DENS, 0, (i == 0 ? s->bank + o : i == 1 ? s->x + 3 * d : i == 2 ? s->y + 3 * d : s->dens + d));
-    else if (page_ == PG_KEY) { if (i == 0) set(V_KEY, 0, (g.key + o + 12) % 12); else if (i == 1) { set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); } else if (i == 2) set(V_OWNKEY, 0, o < 0); }
+    else if (page_ == PG_KEY) { if (i == 0) set(V_KEY, 0, (g.key + o + 12) % 12); else if (i == 1) { set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); } else if (i == 2) set(V_OWNKEY, 0, o < 0); else set(V_QNT, 0, lim(qnt() + o, 0, QNTS - 1)); }
     else if (on_bars()) bars_turn(i, d, o);
     else if (page_ == PG_HEAR) set(V_HEAR, i, g.hear[i] + (i == 1 ? d : o));
     else if (page_ == PG_CHRD) { if (i == 0) set(V_CSEED, 0, s->cseed + o); else if (i == 1) set(V_LOOP, 0, o > 0 ? g.loop ? g.loop * 2 : 1 : g.loop / 2); else if (i == 2) ch_bar = lim(chord_bar() + o, 0, s->bars - 1); else if (!started(g.cur)) say("PLAY SOMETHING FIRST"); else if (!chord_turn(o)) say("LOCKED NOTES HOLD IT"); }
@@ -164,6 +174,14 @@ EXPORT(btn) void btn(int b, int on)
     }
 }
 static int white(int k) { static const i8 W[12] = {-1, -1, -1, -1, -1, 0, -1, 1, -1, 2, -1, 3}; int n = LOW_KEY + k, o = n / 12 - 4; static const i8 C[12] = {4, -1, 5, -1, 6, 7, -1, 8, -1, 9, -1, 10}; return !o ? W[n % 12] : C[n % 12] < 0 ? -1 : (o - 1) * 7 + C[n % 12]; }      /* its number among the white keys, from 0; -1: a black one */
+static int key_note(int k)                                   /* what it plays on this part, -1 nothing */
+{
+    const int up = 12 * (oct_ + (g.part == BASS ? -2 : 0)); return g.part == DRUMS ? lim(LOW_KEY + k + up, 0, 127) : key_plays(LOW_KEY + k, up);
+}
+static int key_shines(int k)                                 /* its keynotes: with CHRD and HARM, the root of the chord there is now */
+{
+    const int n = key_note(k), c = qnt() >= Q_CHRD ? song_chord() : -1; return n >= 0 && (n - g.key - (c < 0 ? 0 : sc.key[c]) + 240) % 12 == 0;
+}
 #include "ppage.c"
 EXPORT(key_) void key_(int k, int on)
 {
@@ -180,39 +198,39 @@ EXPORT(key_) void key_(int k, int on)
         if (w < 4) { int i = next(KIND[w]); if (!i) { say("ALL FOUR ARE USED"); return; } to_page(PG_SONG); say("SECTION "); say_[8] = (char)('A' + i); say_[9] = 0; } else { shape(w - 4); go(1, 1, 0); say(w < 7 ? "A WHOLE SONG" : "A WHOLE TRACK"); }
         return;
     }
-    if (on) { int n = lim(LOW_KEY + k + 12 * (oct_ + (g.part == BASS ? -2 : g.part == PADS ? 0 : g.part == LEAD ? 0 : 0)), 0, 127); down_[k] = (u8)(n + 1); down(n, 100); } else if (down_[k]) { up(down_[k] - 1); down_[k] = 0; }
+    if (on) { const int n = key_note(k); if (n < 0) return; down_[k] = (u8)(n + 1); down(n, 100); } else if (down_[k]) { const int n = down_[k]; int more = 0; down_[k] = 0; for (int i = 0; i < 27; i++) more |= down_[i] == n; if (!more) up(n - 1); }      /* (two keys may play one note: it ends with the last) */
 }
 EXPORT(load_is) void load_is(int pct) { load_ = pct; if (pct > load_top) load_top = pct; }
 EXPORT(lights) const u8 *lights(void)                        /* 0 off, 1 dim, 2 lit */
 {
     for (int i = 0; i < 14; i++) led_[i] = 1; led_[B_PLAY] = run ? 2 : 1; led_[B_REC] = pf_rec ? (steps_ & 2 ? 1 : 2) : caps ? 2 : 1; { const int gr = group_of(page_); if (gr >= 0) led_[GROUP[gr].b] = 2; } if (g.an_on) led_[B_ARP] = 2; led_[B_SAVE] = save_ || (dirty && any_mine(&g.s[0])) ? 2 : 1; led_[B_HOME] = menu_ || page_ == PG_SONG ? 2 : 1; led_[B_OCTU] = octu_ ? 2 : 1; if (menu_) for (int i = 0; i < GROUPS; i++) led_[GROUP[i].b] = 1;
-    for (int k = 0; k < 27; k++) { int w = white(k); led_[14 + k] = page_ == PG_PERF && !menu_ ? ps_light(k) : page_ == PG_SONGS ? w < 0 || w >= SLOTS ? 0 : w + 1 == g.slot ? 2 : filled(w) : page_ == PG_NEW ? w >= 0 && w < 10 ? 1 : 0 : down_[k] ? 2 : g.part != DRUMS && started(g.cur) && (LOW_KEY + k - g.key + 120) % 12 == 0 ? 1 : g.part == DRUMS && w >= 0 ? 1 : 0; }
+    for (int k = 0; k < 27; k++) { int w = white(k); led_[14 + k] = page_ == PG_PERF && !menu_ ? ps_light(k) : page_ == PG_SONGS ? w < 0 || w >= SLOTS ? 0 : w + 1 == g.slot ? 2 : filled(w) : page_ == PG_NEW ? w >= 0 && w < 10 ? 1 : 0 : down_[k] ? 2 : g.part != DRUMS && (started(g.cur) || qnt()) && key_shines(k) ? 1 : g.part == DRUMS && w >= 0 ? 1 : 0; }
     return led_;
 }
+static int tabs_of(const char **t, int *n) { u8 pg[7]; int at = 0; *n = group_pages(group_of(page_), pg); for (int i = 0; i < *n; i++) { t[i] = tab_name(pg[i]); if (pg[i] == page_) at = i; } return at; }      /* this page's group: its tabs, and which this one is */
 static void songs_page(void)
 {
-    char b[8]; head_("SONGS", -1, 0, 0); num(b, sv_full); int x = text(SW - wide(b) - 36, 1, b, INK_W | MID); text(x, 1, "% FULL", INK_W | MID);
+    char b[8]; head_("SONGS", -1, 0, 0); num(b, sv_full); if (say_t <= 0.f) { const int x = text(SW - wide(b) - 36, 1, b, INK_W | MID); text(x, 1, "% FULL", INK_W | MID); }
     for (int i = 0; i < SLOTS; i++) { const int y = 15 + i * 12, me = g.slot == i + 1; if (me) rect(0, y - 2, SW, 11, INK_W); b[0] = (char)('1' + i); b[1] = 0; text(2, y, b, me ? 0 : INK_W | MID); if (line_[i][0]) { text(16, y, line_[i], me ? 0 : INK_W); if (me && dirty) text(112, y, "*", 0); } else rect(16, y + 3, 5, 1, me ? 0 : INK_W | FAINT); }
     foot_(save_ ? "WHITE KEY: KEEP IT" : "WHITE KEY: OPEN IT");
 }
 static void new_page(void)
 {
     static const char *const N[10] = {"F CONTRAST", "G LIFT", "A BREAKDOWN", "B EMPTY", "C SHORT", "D FULL", "E SLOW", "F LAYERS", "G CLUB", "A DROPS"};      /* the white keys, from the left */
-    head_("NEW", -1, 1, 3); text(1, 14, "LOW: A NEW SECTION", INK_W | MID); dotted(66, INK_W | FAINT); text(1, 70, "HIGH: SONG", INK_W | MID); text(64, 70, "TRACK", INK_W | MID);
+    const char *t[7]; int n, at = tabs_of(t, &n); head_("NEW", -1, 0, 0); if (say_t <= 0.f) text(SW - 54, 1, "WHITE KEY", INK_W | MID); text(1, 14, "LOW: A NEW SECTION", INK_W | MID); dotted(66, INK_W | FAINT); text(1, 70, "HIGH: SONG", INK_W | MID); text(64, 70, "TRACK", INK_W | MID);
     for (int i = 0; i < 10; i++) { int x = i > 6 ? 65 : 2, y = i < 4 ? 25 + i * 10 : 81 + (i - (i > 6 ? 7 : 4)) * 10; char k[2] = {N[i][0], 0}; inv_(x, y, k, INK_W); text(x + 10, y, N[i] + 2, INK_W); }
-    foot_("PRESS A WHITE KEY");
+    tabs_(t, at, n);
 }
 static float dt_;
 static void dial_page(void)                                  /* every other page: the four knobs, their picture, the tabs */
 {
-    const char *t[7]; u8 pg[7]; const int gr = group_of(page_), n = group_pages(gr, pg), all = page_ == PG_HEAR || (page_ >= PG_ECHO && page_ <= PG_MIX) || page_ == PG_KEY || page_ == PG_TUNE || page_ >= PG_CHRD, c = all ? INK_W : g.part + 1; int at = 0;
-    for (int i = 0; i < n; i++) { t[i] = tab_name(pg[i]); if (pg[i] == page_) at = i; }
-    if (page_ == PG_LAND) { land_page(dt_); head_("LAND", -1, at, n); if (knob_t > 0.f) { knobs(); rect(0, 11, SW, 40, 0); dials(INK_W); } tabs_(t, at, n); return; }
+    const char *t[7]; int n; const int at_p = tabs_of(t, &n), at = tabs_fit(t, n) ? -1 : at_p, all = page_ == PG_HEAR || (page_ >= PG_ECHO && page_ <= PG_MIX) || page_ == PG_KEY || page_ == PG_TUNE || page_ >= PG_CHRD, c = all ? INK_W : g.part + 1;
+    if (page_ == PG_LAND) { land_page(dt_); head_("LAND", -1, at, n); if (knob_t > 0.f) { knobs(); rect(0, 11, SW, 40, 0); dials(INK_W); } tabs_(t, at_p, n); return; }
     if (on_bars()) {
         char b[20]; const int q = bar_now(); copy(b, q ? "BAR 0" : "ALL BARS", 12); if (q) b[4] = (char)('0' + q); if (all_) { int k = 0; while (b[k]) k++; copy(b + k, q ? ", ALL PARTS" : ", PARTS", 12); }
-        head_(b, all_ ? -1 : g.part, at, n); knobs(); dials(all_ ? INK_W : g.part + 1); bars_picture(); if (save_) tabs_(t, at, n); else foot_(tab_name(page_)); return;
+        head_(b, all_ ? -1 : g.part, at, n); knobs(); dials(all_ ? INK_W : g.part + 1); bars_picture(); tabs_(t, at_p, n); return;
     }
-    head_(TITLE_[page_], all ? -1 : g.part, at, n); knobs(); dials(c); picture(c); song_pictures(); if (page_ == PG_PERF) { ps_picture(); if (ps_foot() && say_t <= 0.f) { foot_(ps_foot()); return; } } tabs_(t, at, n);
+    head_(TITLE_[page_], all ? -1 : g.part, at, n); knobs(); dials(c); picture(c); song_pictures(); if (page_ == PG_PERF) { ps_picture(); if (ps_foot()) { foot_(ps_foot()); return; } } tabs_(t, at_p, n);
 }
 EXPORT(panel) const u8 *panel(float dt)                      /* the screen */
 {
@@ -225,13 +243,13 @@ EXPORT(panel) const u8 *panel(float dt)                      /* the screen */
     ps_frame(); zoom_ = on_bars() && !menu_ ? bar_now() - 1 : -1;
     if (menu_) { wiped(); menu_page(); return fb; }
     if (page_ != PG_SONG) { wiped(); if (page_ == PG_SONGS) songs_page(); else if (page_ == PG_NEW) new_page(); else { dt_ = dt; dial_page(); } return fb; }
-    if (say_t > 0.f || knob_t > 0.f) rect(0, 101, SW, 19, 0);
-    if (say_t > 0.f) mid_(107, say_, INK_W);
-    else if (knob_t > 0.f) { knobs(); for (int i = 0; i < 4; i++) { const int cx = 15 + 30 * i, x = cx - wide(kv_[i]) / 2; text(cx - wide(kn_[i]) / 2, 102, kn_[i], i == knob_ ? INK_W : INK_W | MID); if (i == knob_) inv_(x, 112, kv_[i], INK_W); else text(x, 112, kv_[i], INK_W); } }
+    if (knob_t > 0.f) { rect(0, 101, SW, 19, 0); knobs(); for (int i = 0; i < 4; i++) { const int cx = 15 + 30 * i, x = cx - wide(kv_[i]) / 2; text(cx - wide(kn_[i]) / 2, 102, kn_[i], i == knob_ ? INK_W : INK_W | MID); if (i == knob_) inv_(x, 112, kv_[i], INK_W); else text(x, 112, kv_[i], INK_W); } }
     return fb;
 }
 #ifndef STROFA_FM1
 /* for the tests: what is wrong with the words on the screen (1 off it, 2 touching), and whether a card's words fit */
+EXPORT(last_note) int last_note(void) { return caps ? cap[caps - 1].n : -1; }
+EXPORT(live_notes) int live_notes(void) { int n = 0; for (int i = 0; i < VOICES; i++) n += v[i].on && v[i].live && v[i].left < 0.f; return n; }
 EXPORT(lint) int lint(void) { int bad = 0; for (int i = 0; i < txn; i++) { const int x = tx_[i].x, y = tx_[i].y, w = tx_[i].n * 6 - 1; if (x < 0 || y < 0 || x + w > SW || y + 7 > SW) bad |= 1; for (int j = 0; j < i; j++) if (x <= tx_[j].x + tx_[j].n * 6 - 1 && tx_[j].x <= x + w && y < tx_[j].y + 8 && tx_[j].y < y + 8) bad |= 2; } return bad; }
 EXPORT(card_fits) int card_fits(int id) { return card_page(card(id), "OCT+", ""); }
 EXPORT(page_now) int page_now(void) { return page_ + 100 * menu_; }

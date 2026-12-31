@@ -832,6 +832,22 @@
 #pragma pop_macro("P_FILL")
 #undef P_N
 #pragma pop_macro("P_N")
+#undef QNTS
+#pragma pop_macro("QNTS")
+#undef QNT_N
+#pragma pop_macro("QNT_N")
+#undef Q_ALL
+#pragma pop_macro("Q_ALL")
+#undef Q_CHRD
+#pragma pop_macro("Q_CHRD")
+#undef Q_HARM
+#pragma pop_macro("Q_HARM")
+#undef Q_OFF
+#pragma pop_macro("Q_OFF")
+#undef Q_SNAP
+#pragma pop_macro("Q_SNAP")
+#undef Q_WHITE
+#pragma pop_macro("Q_WHITE")
 #undef RATE_
 #pragma pop_macro("RATE_")
 #undef RATE_HZ
@@ -1162,6 +1178,8 @@
 #pragma pop_macro("V_PF")
 #undef V_PLAYS
 #pragma pop_macro("V_PLAYS")
+#undef V_QNT
+#pragma pop_macro("V_QNT")
 #undef V_REACH
 #pragma pop_macro("V_REACH")
 #undef V_ROOM
@@ -2010,6 +2028,8 @@
 #pragma pop_macro("image_is")
 #undef in_
 #pragma pop_macro("in_")
+#undef in_as
+#pragma pop_macro("in_as")
 #undef in_chord
 #pragma pop_macro("in_chord")
 #undef inc_of
@@ -2064,6 +2084,12 @@
 #pragma pop_macro("key_")
 #undef key_name
 #pragma pop_macro("key_name")
+#undef key_note
+#pragma pop_macro("key_note")
+#undef key_plays
+#pragma pop_macro("key_plays")
+#undef key_shines
+#pragma pop_macro("key_shines")
 #undef key_want
 #pragma pop_macro("key_want")
 #undef kf_
@@ -2092,6 +2118,8 @@
 #pragma pop_macro("knob_word")
 #undef knobs
 #pragma pop_macro("knobs")
+#undef knobs_as
+#pragma pop_macro("knobs_as")
 #undef knobs_ok
 #pragma pop_macro("knobs_ok")
 #undef kv_
@@ -2108,6 +2136,8 @@
 #pragma pop_macro("lap_of")
 #undef last_chord
 #pragma pop_macro("last_chord")
+#undef last_note
+#pragma pop_macro("last_note")
 #undef late
 #pragma pop_macro("late")
 #undef later
@@ -2160,6 +2190,8 @@
 #pragma pop_macro("lit")
 #undef live_high
 #pragma pop_macro("live_high")
+#undef live_notes
+#pragma pop_macro("live_notes")
 #undef load_
 #pragma pop_macro("load_")
 #undef load_is
@@ -2226,6 +2258,8 @@
 #pragma pop_macro("midi_in")
 #undef midi_keep
 #pragma pop_macro("midi_keep")
+#undef midi_plays
+#pragma pop_macro("midi_plays")
 #undef midi_set
 #pragma pop_macro("midi_set")
 #undef midi_take
@@ -2460,6 +2494,8 @@
 #pragma pop_macro("pulses_out")
 #undef put
 #pragma pop_macro("put")
+#undef qnt
+#pragma pop_macro("qnt")
 #undef r32_
 #pragma pop_macro("r32_")
 #undef rate
@@ -2530,6 +2566,8 @@
 #pragma pop_macro("s16_")
 #undef said
 #pragma pop_macro("said")
+#undef said_
+#pragma pop_macro("said_")
 #undef said_i
 #pragma pop_macro("said_i")
 #undef said_t0
@@ -2600,6 +2638,8 @@
 #pragma pop_macro("set_look")
 #undef shape
 #pragma pop_macro("shape")
+#undef short_
+#pragma pop_macro("short_")
 #undef shrink
 #pragma pop_macro("shrink")
 #undef shrink_
@@ -2614,6 +2654,8 @@
 #pragma pop_macro("slot_now")
 #undef sn
 #pragma pop_macro("sn")
+#undef snapped
+#pragma pop_macro("snapped")
 #undef snd_t
 #pragma pop_macro("snd_t")
 #undef soft_
@@ -2622,6 +2664,8 @@
 #pragma pop_macro("song")
 #undef song_
 #pragma pop_macro("song_")
+#undef song_chord
+#pragma pop_macro("song_chord")
 #undef song_clear
 #pragma pop_macro("song_clear")
 #undef song_in
@@ -2672,6 +2716,10 @@
 #pragma pop_macro("start_in")
 #undef started
 #pragma pop_macro("started")
+#undef step_down
+#pragma pop_macro("step_down")
+#undef step_note
+#pragma pop_macro("step_note")
 #undef steps_
 #pragma pop_macro("steps_")
 #undef stir_
@@ -2720,6 +2768,10 @@
 #pragma pop_macro("tab_name")
 #undef tabs_
 #pragma pop_macro("tabs_")
+#undef tabs_fit
+#pragma pop_macro("tabs_fit")
+#undef tabs_of
+#pragma pop_macro("tabs_of")
 #undef taken
 #pragma pop_macro("taken")
 #undef taken_up
@@ -2756,6 +2808,8 @@
 #pragma pop_macro("to_page")
 #undef tone_
 #pragma pop_macro("tone_")
+#undef tone_at
+#pragma pop_macro("tone_at")
 #undef tone_w
 #pragma pop_macro("tone_w")
 #undef tun_
@@ -2848,6 +2902,8 @@
 #pragma pop_macro("wave_")
 #undef web_send
 #pragma pop_macro("web_send")
+#undef wedge_
+#pragma pop_macro("wedge_")
 #undef weigh
 #pragma pop_macro("weigh")
 #undef when_

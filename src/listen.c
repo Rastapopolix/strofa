@@ -41,5 +41,5 @@ static int hk_keep(void)                                     /* REC on its page:
 {
     if (!hk.on) return 0; const int si = hk.si, p = hk_by(si); int n = 0, full = 0; mark();
     for (int b = 0; b < g.s[si].bars; b++) { u8 *q = &g.b.ch[si * BARS + b]; int did = 0; if (!*q && hk.part != DRUMS && (hk.ch[b] || (g.hear[HL_WHEN] == HK_ROUND))) { *q = (u8)(CH_YOURS | (br->c[si][b] + 1)); did = hk.ch[b] || hk.n[b]; } if (p >= 0 && hk.n[b] && !locked(si, p, b)) { ev_t a[BAR_N]; const int m = part_bar(si, p, b, a); if (!yours_(si, p, b, a, m, 0)) full = 1; else did = 1; } n += did; }
-    g.own_key = 1; hk_clear(); caps = 0; bake(); return full ? -1 : n;
+    g.own_key |= 1; hk_clear(); caps = 0; bake(); return full ? -1 : n;
 }

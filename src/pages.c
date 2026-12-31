@@ -12,17 +12,26 @@ static void inv_(int x, int y, const char *s, int c) { rect(x - 1, y - 1, wide(s
 static void mid_(int y, const char *s, int c) { text((SW - wide(s)) / 2, y, s, c); }
 static void big_(int y, const char *s, int c) { int x = (SW - 2 * wide(s)) / 2; for (; *s; s++, x += 12) for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[*s - 32][r] >> (4 - k) & 1) rect(x + 2 * k, y + 2 * r, 2, 2, c); }
 static const char P1_[PARTS][2] = {"D", "B", "P", "L", "C"};
-static void head_(const char *title, int part, int at, int n)  /* part -1: the page is all the parts'. at of n: its place; n 0: it has none */
+static int white(int k); static int key_note(int k); static int key_shines(int k);
+static int said_(void)                                       /* what was just done, in the title's place, inverted: the header's words wait */
 {
-    int x = 1; if (part >= 0) { rect(0, 0, 9, 9, part + 1); text(2, 1, P1_[part], 0); x = 13; } text(x, 1, title, INK_W); rect(0, 10, SW, 1, INK_W | FAINT);
-    if (n > 1) { char b[8]; num(b, at + 1); int k = 0; while (b[k]) k++; b[k++] = '/'; num(b + k, n); text(SW - 1 - wide(b), 1, b, INK_W | MID); }
+    if (say_t <= 0.f) return 0; const int n = wide(say_); rect(0, 0, n + 3 > SW ? SW : n + 3, 9, INK_W); text(n + 1 > SW ? 0 : 1, 1, say_, 0); return 1;
 }
-static void foot_(const char *s) { rect(0, 109, SW, 1, INK_W | FAINT); if (say_t > 0.f) mid_(112, say_, INK_W); else if (s) mid_(112, s, INK_W | MID); }
-static void tabs_(const char *const *t, int at, int n)       /* four in sight; an arrow where there are more */
+static void head_(const char *title, int part, int at, int n)  /* part -1: the page is all the parts'. at of n: its place, shown when the tabs don't all fit; at -1, n 0: they do, or there are none */
 {
-    int from = lim(at - 1, 0, n > 4 ? n - 4 : 0), x = n > 4 ? 8 : 1; if (say_t > 0.f) { foot_(0); return; } rect(0, 109, SW, 1, INK_W | FAINT);
-    if (from) for (int i = 0; i < 3; i++) { dot(i, 115 - i, INK_W | MID); dot(i, 115 + i, INK_W | MID); } if (n > from + 4) for (int i = 0; i < 3; i++) { dot(119 - i, 115 - i, INK_W | MID); dot(119 - i, 115 + i, INK_W | MID); }
-    for (int i = from; i < n && i < from + 4; i++) { if (i == at) inv_(x, 112, t[i], INK_W); else text(x, 112, t[i], INK_W | MID); x += wide(t[i]) + 5; }
+    rect(0, 9, SW, 1, INK_W); if (said_()) return; int x = 1; if (part >= 0) { rect(0, 0, 9, 9, part + 1); text(2, 1, P1_[part], 0); x = 13; } text(x, 1, title, INK_W);
+    if (n > 1 && at >= 0) { char b[8]; num(b, at + 1); int k = 0; while (b[k]) k++; b[k++] = '/'; num(b + k, n); text(SW - 1 - wide(b), 1, b, INK_W | MID); }
+}
+static void foot_(const char *s) { rect(0, 109, SW, 1, INK_W); if (s) mid_(112, s, INK_W | MID); }
+static int tabs_fit(const char *const *t, int n) { int x = 1; for (int i = 0; i < n; i++) { if (x + wide(t[i]) > 119) return 0; x += wide(t[i]) + 5; } return 1; }
+static void wedge_(int x, int o) { for (int i = 0; i < 3; i++) rect(x + o * i, 115 - i, 1, 1 + 2 * i, INK_W | MID); }
+static void tabs_(const char *const *t, int at, int n)       /* the group's pages, this one inverted; more than fit: from late enough to show it, and a wedge where there are more. As Tessera's mo_foot */
+{
+    const int fit = tabs_fit(t, n), x0 = fit ? 1 : 5, x1 = fit ? 119 : 113; int from = 0, x, i; rect(0, 109, SW, 1, INK_W);
+    for (;; from++) { for (x = x0, i = from; i <= at; i++) x += wide(t[i]) + 5; if (from >= at || x - 5 <= x1) break; }
+    for (x = x0, i = from; i < n && x + wide(t[i]) <= x1; i++) { if (i == at) inv_(x + 1, 112, t[i], INK_W); else text(x + 1, 112, t[i], INK_W | MID); x += wide(t[i]) + 5; }
+    if (from) wedge_(0, 1);
+    if (i < n) wedge_(119, -1);
 }
 #include "row.h"
 static void dials(int c)                                     /* kn_, kv_ and kf_, which knobs() has filled */
@@ -72,11 +81,19 @@ static void picture(int c)
         rect(0, 56, 2, 51, INK_W); h *= (float)(f[FX_ECHO] + 50) * .008f + .1f; for (float x = d; x < 118.f && h > 1.f; x += d) { const int t = (int)(h > 50.f ? 50.f : h); rect((int)x, 107 - t, 2, t, c); h *= k; } break; }
     case PG_VERB: { const float l = 6.f + (float)(f[FX_DECAY] + 50) * .9f; float h = 6.f + (float)(f[FX_VERB] + 50) * .44f; for (int x = 0; x < SW; x++) { const int t = (int)(h * (.55f + .45f * (dice_((u32)x + 9u) * .5f + .5f))); for (int j = 107 - t; j < 107; j++) if (h > 20.f || !((x + j) & 1)) dot(x, j, h > 8.f ? c : c | FAINT); h -= h / l; } break; }
     case PG_MIX: for (int i = 0; i < PARTS; i++) { const int h = g.level[i] * 40 / 100, x = 6 + i * 23; for (int j = 54; j < 95; j += 2) { dot(x, j, (i + 1) | FAINT); dot(x + 14, j, (i + 1) | FAINT); } rect(x, 95 - h, 15, h, lit[i] ? INK_W : (i + 1) | (s->p[i].on ? 0 : FAINT)); text(x + 5, 99, P1_[i], i + 1); } break;
-    case PG_KEY: {                                           /* the twelve notes from C: tall ones are the scale's, the solid white one its keynote */
-        char b[24]; copy(b, SCALE_[g.scale].title, 21); for (int i = 0; b[i]; i++) if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); mid_(54, b, INK_W);
-        for (int n = 0; n < 12; n++) { int in = 0; for (int i = 0; i < SCALE_[g.scale].n; i++) in |= (g.key + SCALE_[g.scale].key[i]) % 12 == n; const int h = in ? 30 : 4, x = 1 + n * 10; rect(x, 96 - h, 8, h, n == g.key ? INK_W : in ? c : INK_W | FAINT); if (n != 1 && n != 3 && n != 6 && n != 8 && n != 10) { static const char *const W[12] = {"C", "", "D", "", "E", "F", "", "G", "", "A", "", "B"}; text(x + 2, 99, W[n], n == g.key ? INK_W : INK_W | MID); } } break; }
+    case PG_KEY: {                                           /* the twelve notes from C: tall ones are the scale's, the white one its keynote. Then the FM-1's keys: which play, which of those are keynotes */
+        static const char *const Q[QNTS] = {"EACH ITS OWN NOTE", "OTHERS SNAP DOWN", "SCALE ON WHITE KEYS", "ALL KEYS, IN SCALE", "NEAREST CHORD NOTE", "COUNT UP THE CHORD"};
+        char b[24]; copy(b, knob_t > 0.f && knob_ == 3 ? Q[qnt()] : SCALE_[g.scale].title, 21); for (int i = 0; b[i]; i++) { if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); }
+        mid_(53, b, INK_W);
+        for (int n = 0; n < 12; n++) { int in = 0; for (int i = 0; i < SCALE_[g.scale].n; i++) in |= (g.key + SCALE_[g.scale].key[i]) % 12 == n; const int h = in ? 14 : 3, x = 1 + n * 10; rect(x, 78 - h, 8, h, n == g.key ? INK_W : in ? INK_W | MID : INK_W | FAINT); if (n != 1 && n != 3 && n != 6 && n != 8 && n != 10) { static const char *const W[12] = {"C", "", "D", "", "E", "F", "", "G", "", "A", "", "B"}; text(x + 2, 80, W[n], n == g.key ? INK_W : INK_W | MID); } }
+        for (int dark = 0, k; dark < 2; dark++) for (k = 0; k < 27; k++) {
+            int w = 0; for (int i = 0; i < k; i++) w += white(i) >= 0; if ((white(k) < 0) != dark) continue; const int x = 4 + 7 * w - dark * 2, y = 91, h = dark ? 9 : 17, wd = dark ? 3 : 6, n = g.part == DRUMS ? -1 : key_note(k), in = n >= 0 && snapped(n) == n, c_ = n >= 0 && key_shines(k) ? INK_W : in ? INK_W | MID : INK_W | FAINT;
+            if (dark) rect(x - 1, y, 5, h + 1, 0); if (n >= 0) rect(x, y, wd, h, c_); else { rect(x, y, wd, 1, c_); rect(x, y + h - 1, wd, 1, c_); rect(x, y, 1, h, c_); rect(x + wd - 1, y, 1, h, c_); }
+        }
+        break; }
     case PG_TUNE: {                                          /* how far each key is from the piano's: on the dotted line, not at all */
-        char b[24]; copy(b, TUNE_[g.tune].title, 21); for (int i = 0; b[i]; i++) if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); mid_(54, b, INK_W); dotted(86, INK_W | FAINT);
+        char b[24]; copy(b, TUNE_[g.tune].title, 21); for (int i = 0; b[i]; i++) { if (b[i] >= 'a' && b[i] <= 'z') b[i] = (char)(b[i] - 32); }
+        mid_(54, b, INK_W); dotted(86, INK_W | FAINT);
         for (int n = 0; n < 12; n++) { const int off = lim((tun_[60 + n] - (60 + n) * 1000) * 18 / 500, -18, 18), x = 1 + n * 10; rect(x, off > 0 ? 86 - off : 86, 8, iabs(off) + 1, INK_W | FAINT); rect(x, 85 - off, 8, 3, n == g.key ? INK_W : c); } break; }
     case PG_ANS: { const int a = get(V_ASTATE, 0), q = answerer(calln ? call_p : p), w = calln ? call_p : p; text(1, 54, "YOU", a == 1 ? INK_W : INK_W | MID); lane_(w, 63, 16); dotted(82, INK_W | FAINT); text(1, 85, PART_N[q], a > 1 ? INK_W : INK_W | MID); lane_(q, 94, 14); if (!g.an_on) text(SW - 17, 54, "OFF", INK_W | MID); break; }
     case PG_HEAR: {                                          /* the section's chords, the ones you moved underlined; what was heard; the part that took it up */
@@ -129,12 +146,12 @@ static void menu_page(void)
 {
     if (menu_ == ME_MARK) { mark_page(); return; }
     if (menu_ == ME_ABOUT) {
-        static const char *const BY[4] = {"BY THEO DAINIS", "ON TESSERA'S", "PLATFORM, FROM", "MELODEE, FELUCCA"}; char b[8]; head_("ABOUT", -1, 0, 2); big_(16, "STROFA", INK_W); mid_(35, ST_BUILD, INK_W);
+        static const char *const BY[4] = {"BY THEO DAINIS", "ON TESSERA'S", "PLATFORM, FROM", "MELODEE, FELUCCA"}; char b[8]; head_("ABOUT", -1, 0, 0); big_(16, "STROFA", INK_W); mid_(35, ST_BUILD, INK_W);
         int x = text(16, 46, "LOAD ", INK_W | MID); num(b, load_); x = text(x, 46, b, INK_W); x = text(x, 46, "%", INK_W); x = text(x + 6, 46, "TOP ", INK_W | MID); num(b, load_top); x = text(x, 46, b, INK_W); text(x, 46, "%", INK_W);
-        dotted(57, INK_W | FAINT); for (int i = 0; i < 4; i++) mid_(61 + 9 * i, BY[i], i ? INK_W | MID : INK_W); mid_(99, "GPL-3.0", INK_W | MID); { static const char *const T[2] = {"ABOUT", "THE MARK"}; tabs_(T, 0, 2); } return;
+        dotted(57, INK_W | FAINT); for (int i = 0; i < 4; i++) mid_(61 + 9 * i, BY[i], i ? INK_W | MID : INK_W); mid_(99, "GPL-3.0", INK_W | MID); { static const char *const T[2] = {"INFO", "MARK"}; tabs_(T, 0, 2); } return;
     }
     if (menu_ == ME_FADERS) {
-        const int top = lim(fd_at - 4, 0, FD_N - 7); char b[12]; static const char *const K[4] = {"LINK", "CC", "SETS", "FROM"}; head_("FADERS", -1, 0, 0); text(SW - wide(fd_whose()), 1, fd_whose(), INK_W | MID); for (int i = 0; i < 4; i++) text(15 + 30 * i - wide(K[i]) / 2, 13, K[i], INK_W | MID); dotted(22, INK_W | FAINT);
+        const int top = lim(fd_at - 4, 0, FD_N - 7); char b[12]; static const char *const K[4] = {"LINK", "CC", "SETS", "FROM"}; head_("FADERS", -1, 0, 0); if (say_t <= 0.f) text(SW - wide(fd_whose()), 1, fd_whose(), INK_W | MID); for (int i = 0; i < 4; i++) text(15 + 30 * i - wide(K[i]) / 2, 13, K[i], INK_W | MID); dotted(22, INK_W | FAINT);
         for (int i = 0; i < 7; i++) {                        /* its CC, what it sets, and where it is */
             const int k = top + i, Y = 26 + i * 12, me = k == fd_at, c = !fd_to[k] ? INK_W | MID : fd_to[k] < FT_DENS ? (fd_to[k] - 1) % 5 + 1 : INK_W; if (me) rect(0, Y - 2, 116, 11, INK_W);
             if (fd_cc[k] == FD_NONE) copy(b, "-", 4); else num(b, fd_cc[k]); text(2, Y, b, me ? 0 : INK_W | MID); text(23, Y, fd_name(fd_to[k]), me ? 0 : c); if (fd_v[k]) { rect(92, Y + 3, 22, 1, me ? 0 : INK_W | FAINT); rect(92 + (fd_v[k] - 1) * 20 / 127, Y, 2, 7, me ? 0 : INK_W); }
