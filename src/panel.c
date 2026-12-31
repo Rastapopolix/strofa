@@ -74,7 +74,7 @@ static const char *fd_name(int to)
 }
 static const char *syn_name(int p, int k)                    /* "BASS CUTOFF" */
 {
-    static const char *const Q[PARTS] = {"DRUM ", "BASS ", "PADS ", "LEAD ", "CNTR "}, *const F[3] = {"ECHO ", "VERB ", ""}; static char b[14]; copy(b, k < SYN ? Q[p] : F[(k - SYN) / 4], 7); int n = 0; while (b[n]) n++; copy(b + n, KNOB_[k].full, 8); b[11] = 0; return b;
+    static const char *const Q[PARTS] = {"DRUM ", "BASS ", "PADS ", "LEAD ", "CNTR "}, *const F[3] = {"ECHO ", "RVRB ", ""}; static char b[14]; copy(b, k < SYN ? Q[p] : F[(k - SYN) / 4], 7); int n = 0; while (b[n]) n++; copy(b + n, KNOB_[k].full, 8); b[11] = 0; return b;
 }
 static u8 fd_knob; static int bake_due; static float fd_t;
 static void fd_set(int to, int x)                            /* a fader at x, 0-127, over the setting's range. A run of moves is one step of undo */
@@ -100,7 +100,7 @@ EXPORT(faders) int faders(float dt)                          /* each picture: wh
 typedef struct { u8 b, pg[7]; } group_t; enum { GROUPS = 8, NO_PG = 255 };
 static const group_t GROUP[GROUPS] = {{B_SEL, {PG_KEY, PG_SCL, PG_CHRD, PG_TUNE, NO_PG}}, {B_ENV, {PG_AMP, NO_PG}}, {B_LFO, {PG_LFO1, PG_LFO2, NO_PG}}, {B_FX, {PG_SEND, PG_ECHO, PG_VERB, PG_MIX, NO_PG}}, {B_SEQ, {PG_SECT, PG_NEW, PG_ORD, NO_PG}},
     {B_ARP, {PG_BARS, PG_PART, PG_ANS, PG_HEAR, NO_PG}}, {B_EDIT, {PG_DRUM, PG_PC1, PG_PC2, PG_PC3, PG_PCM, PG_SOUND, PG_FILT}}, {B_GLO, {PG_PERF, PG_MIDI, PG_FEEL, PG_LAND, NO_PG}}};
-static const char *tab_name(int pg) { static const char *const T[PAGES] = {[PG_DRUM] = "MAP", [PG_KEY] = "KEY", [PG_NEW] = "NEW", [PG_SOUND] = "SND", [PG_ANS] = "ANSW", [PG_MIDI] = "MIDI", [PG_TUNE] = "TUNE", [PG_FILT] = "FILT", [PG_AMP] = "ENV", [PG_LFO1] = "LFO1", [PG_LFO2] = "LFO2", [PG_SEND] = "SEND", [PG_ECHO] = "ECHO", [PG_VERB] = "VERB", [PG_MIX] = "MIX", [PG_FEEL] = "FEEL", [PG_LAND] = "LAND", [PG_PC1] = "LAY1", [PG_PC2] = "LAY2", [PG_PC3] = "LAY3", [PG_PCM] = "LAYS", [PG_BARS] = "BARS", [PG_PART] = "PART", [PG_CHRD] = "CHRD", [PG_SECT] = "SECT", [PG_ORD] = "ORDR", [PG_PERF] = "PERF", [PG_HEAR] = "HEAR", [PG_SCL] = "SCALE"}; return T[pg]; }
+static const char *tab_name(int pg) { static const char *const T[PAGES] = {[PG_DRUM] = "MAP", [PG_KEY] = "KEY", [PG_NEW] = "NEW", [PG_SOUND] = "SND", [PG_ANS] = "ANSW", [PG_MIDI] = "MIDI", [PG_TUNE] = "TUNE", [PG_FILT] = "FILT", [PG_AMP] = "ENV", [PG_LFO1] = "LFO1", [PG_LFO2] = "LFO2", [PG_SEND] = "SEND", [PG_ECHO] = "ECHO", [PG_VERB] = "RVRB", [PG_MIX] = "MIX", [PG_FEEL] = "FEEL", [PG_LAND] = "LAND", [PG_PC1] = "LAY1", [PG_PC2] = "LAY2", [PG_PC3] = "LAY3", [PG_PCM] = "LAYS", [PG_BARS] = "BARS", [PG_PART] = "PART", [PG_CHRD] = "CHRD", [PG_SECT] = "SECT", [PG_ORD] = "ORDR", [PG_PERF] = "PERF", [PG_HEAR] = "HEAR", [PG_SCL] = "SCALE"}; return T[pg]; }
 static int beats_(int pg) { return pg == PG_DRUM || (pg >= PG_PC1 && pg <= PG_PCM); }      /* the drums' own pages */
 static int group_of(int pg) { for (int i = 0; i < GROUPS; i++) for (int k = 0; k < 7 && GROUP[i].pg[k] != NO_PG; k++) if (GROUP[i].pg[k] == pg) return i; return -1; }
 static int group_pages(int gr, u8 *pg) { int n = 0; for (int k = 0; k < 7 && GROUP[gr].pg[k] != NO_PG; k++) if (!(beats_(GROUP[gr].pg[k]) && g.part != DRUMS)) pg[n++] = GROUP[gr].pg[k]; return n; }      /* those there are for this part */

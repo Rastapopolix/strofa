@@ -2,7 +2,7 @@
  * strofa.c's unit. Every setting is kept as how far it is from the sound as it comes, so all noughts (a new song, or an older one) sound as before, and cost nothing.
  * FIXED: the numbers of the settings, and of each one's words, are saved: only add to the end of a list */
 typedef struct { char name[6], full[8]; i8 lo, hi, base; const char *const *w; } dial_t;      /* base: what nought is shown as. w: its words, if it has them */
-static const char *const TYPE_W[] = {"LOW", "BAND", "HIGH", "NOTCH"}, *const TO_W[] = {"OFF", "CUT", "RES", "PITCH", "TONE", "LEVEL", "PAN", "DRIVE", "ECHO", "VERB"}, *const WAVE_W[] = {"SINE", "TRI", "RAMP", "SAW", "SQR", "STEPS", "DRIFT"},
+static const char *const TYPE_W[] = {"LOW", "BAND", "HIGH", "NOTCH"}, *const TO_W[] = {"OFF", "CUT", "RES", "PITCH", "TONE", "LEVEL", "PAN", "DRIVE", "ECHO", "RVRB"}, *const WAVE_W[] = {"SINE", "TRI", "RAMP", "SAW", "SQR", "STEPS", "DRIFT"},
     *const RATE_W[] = {"8BAR", "4BAR", "2BAR", "1BAR", "1/2D", "1/2", "1/4D", "1/4", "1/8D", "1/4T", "1/8", "1/8T", "1/16", ".1HZ", ".2HZ", ".5HZ", "1HZ", "2HZ", "3HZ", "4HZ", "5HZ", "6HZ", "8HZ", "12HZ"}, *const TIME_W[] = {"1/32", "1/16", "1/8T", "1/8", "1/4T", "1/8D", "1/4", "1/4D", "1/2"};
 static const float RATE_[24] = {128.f, 64.f, 32.f, 16.f, 12.f, 8.f, 6.f, 4.f, 3.f, 2.6666667f, 2.f, 1.3333333f, 1.f, .1f, .2f, .5f, 1.f, 2.f, 3.f, 4.f, 5.f, 6.f, 8.f, 12.f};      /* sixteenths; from RATE_HZ on, turns a second */
 enum { RATE_HZ = 13 };
@@ -12,7 +12,7 @@ enum { TO_OFF, TO_CUT, TO_RES, TO_PITCH, TO_TONE, TO_LEVEL, TO_PAN, TO_DRIVE, TO
 #define LFO_(n) {"TO", "L" n " TO", 0, 9, 0, TO_W}, {"RATE", "L" n " RATE", -3, 20, 3, RATE_W}, {"DEPTH", "L" n " DEP", -125, 75, 25, 0}, {"WAVE", "L" n " WAVE", 0, 6, 0, WAVE_W}
 static const dial_t KNOB_[SYN + FXS] = {
     {"TYPE", "FILTER", 0, 3, 0, TYPE_W}, {"CUT", "CUTOFF", -50, 50, 0, 0}, {"RES", "RESO", 0, 100, 0, 0}, {"ENV", "FLT ENV", -50, 50, 0, 0}, {"ATK", "ATTACK", -50, 50, 0, 0}, {"DECAY", "DECAY", -50, 50, 0, 0}, {"SUST", "SUSTAIN", -50, 50, 0, 0}, {"REL", "RELEASE", -50, 50, 0, 0},
-    LFO_("1"), LFO_("2"), {"DRIVE", "DRIVE", 0, 100, 0, 0}, {"ECHO", "ECHO", -50, 50, 0, 0}, {"VERB", "REVERB", -50, 50, 0, 0}, {"PAN", "PAN", -50, 50, 0, 0},
+    LFO_("1"), LFO_("2"), {"DRIVE", "DRIVE", 0, 100, 0, 0}, {"ECHO", "ECHO", -50, 50, 0, 0}, {"RVRB", "REVERB", -50, 50, 0, 0}, {"PAN", "PAN", -50, 50, 0, 0},
     {"TIME", "TIME", -5, 3, 5, TIME_W}, {"FDBK", "FEEDBK", -42, 63, 42, 0}, {"TONE", "TONE", -50, 50, 0, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"DECAY", "DECAY", -50, 50, 50, 0}, {"DAMP", "DAMP", -50, 50, 50, 0}, {"LEVEL", "LEVEL", -50, 50, 50, 0}, {"ECHO", "FR ECHO", -12, 88, 12, 0},
     {"SAT", "SATUR", 0, 100, 0, 0}, {"PUMP", "PUMP", -50, 50, 50, 0}, {"LOW", "LO CUT", 0, 100, 0, 0}, {"WOW", "WOW", 0, 100, 0, 0}};
 static int none_(int p, int i) { return p == DRUMS && i >= SY_ENV && i <= SY_REL; }      /* the drums have no such thing */
