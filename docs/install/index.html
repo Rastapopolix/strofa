@@ -26,7 +26,7 @@ input[type=file] { font: 14px var(--body); color: var(--text); max-width: 100%; 
 pre { white-space: pre-wrap; font-size: 13px; max-height: 240px; overflow: auto; } .box { margin-bottom: 40px; }
 </style>
 <div class="two"><div><h1>Install</h1><p>Connect the FM-1 by USB and open this page in Chrome or Edge. Strofa goes on over Tessera, Soft Wax or any of their relatives. An FM-1 on the official firmware needs Tessera first.</p>
-<button class="btn solid" id="rel-go" type="button" disabled>INSTALL STROFA</button><p class="note" id="rel-build" style="margin-top:12px">Looking for the build...</p>
+<button class="btn solid" id="rel-go" type="button" disabled>INSTALL STROFA</button><p class="note" id="rel-build" style="margin-top:12px">Looking for the build...</p><p class="note" id="rel-dl" hidden></p>
 <div class="status" id="status" role="status" aria-live="polite"></div><div class="bar" id="bar" hidden><i></i></div><details style="margin-top:16px"><summary>Details</summary><pre id="log"></pre></details></div>
 <div><canvas id="way" class="pix" data-do="install" role="img" aria-label="Strofa's pine. It grows from the ground up as Strofa is written."></canvas></div></div>
 <div class="box"><p><b>This is an early test build.</b> Back up your projects and presets first. You can put your other firmware back at any time.</p><p><b>Its songs share a place</b> with what Reel, Rinse, Insular, Achuma, Carpincho and Ferric save, and with a project of Tessera MIDI's. Strofa asks on the screen before it replaces theirs. Not all of them ask before replacing Strofa's, so <a href="#songs">back your songs up</a> first.</p><p>If this page can't find the FM-1, USB may be set to HOST: switch the FM-1 off and on.</p><p>If the FM-1 doesn't start: hold <b>OCT-</b> alone while you switch on, then install again.</p></div>
@@ -72,9 +72,10 @@ function check(raw) {
     const r = await fetch("../strofa.fwsc", { cache: "no-cache" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     rel = check(new Uint8Array(await r.arrayBuffer()));
-    let name = "The newest build";
-    try { const b = await (await fetch("../build.json", { cache: "no-cache" })).json(); if (b.build) name = `Build ${b.build}, ${b.builtAt} (${b.commit.slice(0, 7)})`; } catch (_) {}
+    let name = "The newest build", nr = 0;
+    try { const b = await (await fetch("../build.json", { cache: "no-cache" })).json(); if (b.build) name = `Build ${nr = b.build}, ${b.builtAt} (${b.commit.slice(0, 7)})`; } catch (_) {}
     $("rel-build").textContent = name;
+    const a = document.createElement("a"); a.href = "../strofa.fwsc"; a.download = a.textContent = nr ? `strofa-build-${nr}.fwsc` : "strofa.fwsc"; $("rel-dl").append("Download: ", a); $("rel-dl").hidden = false;
   } catch (e) { $("rel-build").textContent = "The build didn't load here. Take one from GitHub's Actions page and pick it below."; log(`build: ${e.message}`); }
   lock(false);
 })();
