@@ -17,7 +17,6 @@ static u8 use_, was_crow, as_in[2], act_[4], act_v[4]; static int act_ms[4], gli
 static struct { u8 on, p; int left, key; } jf_[6]; static int jf_last;    /* JF's voices still held, in samples; key: which of your keys holds it, -1 none */
 static char cl_[40]; static int cln_; static volatile u8 edge_, reset_, volt_; static volatile int volts_in;
 static volatile int key_want;                                            /* crow's key, + 1: for the screen's loop to set, as the parts are worked out again */
-static char mon_out[20], mon_in[20];                                     /* the last line each way, for MONITOR */
 static void crow_boot(void) { key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
 EXPORT(crow_wants_) int crow_wants_(void) { return cqw_ != cqr_; }
 EXPORT(crow_take_) u32 crow_take_(u8 *b, u32 most)                       /* whole lines, as many as fit; a long one in pieces */
@@ -39,7 +38,7 @@ static int line_out(const char *b, char *e)                              /* 0: n
 {
     *e++ = '\n'; u32 n = (u32)(e - b), i; if (CQ - (cqw_ - cqr_) < n) return 0;
     for (i = 0; i < n; i++) cq_[(cqw_ + i) & (CQ - 1)] = b[i];
-    CROW_PUB(); cqw_ += n; for (i = 0; i < 19u && i + 1u < n; i++) mon_out[i] = b[i]; mon_out[i] = 0; return 1;
+    CROW_PUB(); cqw_ += n; mon_line(mon_out, b, n - 1u); return 1;
 }
 static int volts_(int nt, int zero) { int s = tun_[nt & 127] - zero * 1000; return (s + (s < 0 ? -6 : 6)) / 12; }
 /* output o fires a pulse, or an envelope of ms at v tenths of a volt; its action is sent when it changes */
@@ -114,7 +113,7 @@ EXPORT(crow_in_) void crow_in_(const u8 *b, u32 n)
                 volts_in = (neg ? -v_ : v_) * 3 / 25; CROW_PUB(); volt_ = 1;
             }
         }
-        { int k = 0; while (k < 19 && cl_[k]) { mon_in[k] = cl_[k] > 124 || cl_[k] < 32 ? '?' : cl_[k]; k++; } mon_in[k] = 0; }
+        mon_line(mon_in, cl_, (u32)cln_);
         cln_ = 0;
     }
 }

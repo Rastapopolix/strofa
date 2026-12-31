@@ -9,7 +9,7 @@ static struct { u8 on, p, ch, n, dev, live, key; int left; } mo_n[OUT_N];       
 static int was_run, again_; static float pulse_left;
 static u32 ct_[CLK_N]; static int cn_, pulse_, due_; static volatile int ext_; static float hold_;      /* a clock in: its pulses' times, how many, the place in the 16th; ext_: samples until it counts as gone; hold_: swing */
 static struct { float t; u8 n, vel, p; } mi_q[IN_N]; static volatile u32 mi_w, mi_r; static volatile int mi_went;      /* what was played by MIDI, for the screen's loop to keep */
-static u32 seen_in; static int src_fd(int src) { return src == SRC_TRS ? FD_TRS : src; }
+static int src_fd(int src) { return src == SRC_TRS ? FD_TRS : src; }
 /* where a part's channel can go: MIDI's sixteen; crow's pairs and triggers, the drums' four triggers (0) or one; a voice of JF's or W/'s, 0 any (the drums: a voice a drum) */
 static int chan_top(int p, int o) { return p == DRUMS && o == O_CROW ? 4 : CH_TOP[o]; }
 static const char *chan_name(int p)
@@ -28,7 +28,7 @@ static void crow_edges(int n)
     edge_t = 0; ext_ = (int)(rate * 2.2f); if (run) { due_ = 1; hold_ = steps_ & 1 ? spb * (float)g.swing * .01f : 0.f; }
 }
 
-static void send_(int dev, int st, int a, int b) { to_ = (u8)(dev ? 1 << (dev - 1) : 0); ST_SEND(st, a, b); to_ = 0; }
+static void send_(int dev, int st, int a, int b) { mon_midi(&mon_mout, (u32)st, (u32)a, (u32)b); to_ = (u8)(dev ? 1 << (dev - 1) : 0); ST_SEND(st, a, b); to_ = 0; }
 static void let_(int i) { mo_n[i].on = 0; send_(mo_n[i].dev, 0x80 | mo_n[i].ch, mo_n[i].n, 0); }
 static void let_part(int p) { for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && (p < 0 || mo_n[i].p == p)) let_(i); }
 static int thru(int p) { return src_ == SRC_KEYS || src_ == SRC_TRS || (usb_host && src_ > 0 && as_dev[p] && as_dev[p] != src_); }      /* what came by USB does not go back where it came from */
@@ -56,7 +56,7 @@ static void midi_block(int n)                                /* at the start of 
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live && (mo_n[i].left -= n) <= 0) let_(i);
     { u32 w = cw_clk ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } crow_edges(n);
     if (ext_ && (ext_ -= n) <= 0) { ext_ = 0; due_ = 0; left_ = 0.f; }
-    if (run != was_run || (again_ && run)) { if (mi_.clk && !ext_) { if (was_run) ST_SEND(0xFC, 0, 0); if (run) ST_SEND(0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = run; pulse_left = 0.f; }
+    if (run != was_run || (again_ && run)) { if (mi_.clk && !ext_) { if (was_run) send_(0, 0xFC, 0, 0); if (run) send_(0, 0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = run; pulse_left = 0.f; }
     again_ = 0;
 }
 static void pulses_out(int m) { if (!run || !mi_.clk || ext_) return; while (pulse_left <= 0.f) { ST_SEND(0xF8, 0, 0); pulse_left += spb * (1.f / 6.f); } pulse_left -= (float)m; }      /* even, whatever the swing */
@@ -71,8 +71,8 @@ EXPORT(clock_in) void clock_in(u32 t, float per)
 }
 static void start_(int whole, int from);
 static int cut16_;                                             /* where in a 16th a Stop came: Continue goes on from there, or it would be out of step from then on */
-EXPORT(start_in) void start_in(int again) { ext_ = (int)(rate * .5f); pulse_ = again ? cut16_ : 0; cut16_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
-EXPORT(stop_in) void stop_in(void) { if (run) { cut16_ = pulse_; for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
+EXPORT(start_in) void start_in(int again) { mon_midi(&mon_min, again ? 0xFB : 0xFA, 0, 0); ext_ = (int)(rate * .5f); pulse_ = again ? cut16_ : 0; cut16_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
+EXPORT(stop_in) void stop_in(void) { mon_midi(&mon_min, 0xFC, 0, 0); if (run) { cut16_ = pulse_; for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
 static int gm_(int n)                                        /* a drum as a drum machine sends it, as the key that plays it here */
 {
     static const u8 K[25] = {60, 60, 61, 62, 63, 62, 67, 64, 67, 64, 67, 65, 67, 67, 70, 67, 70, 70, 70, 63, 64, 70, 64, 70, 64};      /* from 35 */
@@ -81,7 +81,7 @@ static int gm_(int n)                                        /* a drum as a drum
 /* any message but a clock's: a note plays a part at once, and waits in mi_q to be kept with the time it was played */
 EXPORT(midi_in) void midi_in(int st, int a, int b, int src)
 {
-    const int ch = st & 15, on = (st & 0xF0) == 0x90 && b, off = (st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !b); int p = g.part; seen_in = (u32)st | (u32)a << 8 | (u32)b << 16;
+    const int ch = st & 15, on = (st & 0xF0) == 0x90 && b, off = (st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !b); int p = g.part; mon_midi(&mon_min, (u32)st, (u32)a, (u32)b);
     if ((st & 0xF0) == 0xB0) fd_heard(src_fd(src), a, b);
     if ((st & 0xF0) == 0xB0 && (a == 120 || a == 123)) { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2) v[i].left = 0.f; return; }
     if ((!on && !off) || mi_.kin == KIN_OFF || a > 127) return;
