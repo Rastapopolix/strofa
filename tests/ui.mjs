@@ -7,9 +7,9 @@ for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1
 for(const g of[23,24]){e.page_to(g);for(let i=0;i<9;i++)e.enc(0,-1);for(let q=0;q<9;q++){for(let a=0;a<6;a++){look(`${NAME[g]} bar ${q} +${a}`);for(let k=3;k<7;k++)for(const d of[1,1,1,-1,-1,-1,-1,-1,1,1]){e.enc(k,d);look(`${NAME[g]} bar ${q} +${a} knob ${k-2}`)}e.enc(1,1)}e.enc(0,1)}}
 // PERFORM: every key, and what it says
 e.page_to(28);e.panel(3);for(let k=0;k<27;k++){e.key_(k,1);look('perform key '+k);e.key_(k,0);look('perform key '+k)}e.set(V.PF,0,0);
-e.page_to(0);e.panel(3);e.btn(6,1);e.panel(.5);e.btn(6,0);for(let r=0;r<11;r++){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);assert.equal(e.row_now(),r);look('row '+r);if(r<9)for(let i=0;i<70;i++){e.enc(4,i<35?-1:1);look('row '+r)}}
+e.page_to(0);e.panel(3);e.btn(6,1);e.panel(.5);e.btn(6,0);for(let r=0;r<15;r++){for(let i=0;i<18;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);assert.equal(e.row_now(),r);look('row '+r);if(r<13)for(let i=0;i<70;i++){e.enc(4,i<35?-1:1);look('row '+r)}}
 for(const r of[9,10]){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);e.btn(13,1);e.btn(13,0);look('in '+r);if(r===9)for(let k=3;k<7;k++)for(let i=0;i<220;i++){e.enc(k,k===3&&i>110?-1:1);look('faders')}for(let id=0;id<24;id++)if(!e.card_fits(id)||e.lint())bad.add('card '+r+' '+id);e.btn(12,1);e.btn(12,0)}
-for(let r=0;r<11;r++){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);if(!e.card_fits(0)||e.lint())bad.add('card row '+r)}e.btn(6,1);e.btn(6,0);
+for(let r=0;r<15;r++){for(let i=0;i<14;i++)e.enc(3,-1);for(let i=0;i<r;i++)e.enc(3,1);if(!e.card_fits(0)||e.lint())bad.add('card row '+r)}e.btn(6,1);e.btn(6,0);
 for(const p of[0,3]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){e.page_to(g);for(let id=0;id<24;id++)if(!e.card_fits(id)||e.lint())bad.add(`card ${NAME[g]} ${id}`)}}if(!e.ask_fits()||e.lint())bad.add('ask');
 assert.deepEqual([...bad],[]);
 const T=[[240,240,240],[96,255,128],[255,208,32],[136,192,255],[255,112,100],[255,144,40],[255,176,216],[255,88,176],[192,150,255],[64,224,208],[0,230,255],[255,90,230],[180,255,0],[255,140,0]].join('|'),L=[[34,34,34],[100,60,8],[16,84,34],[30,50,140],[140,16,46],[100,40,130],[0,80,84],[0,0,0]].join('|');

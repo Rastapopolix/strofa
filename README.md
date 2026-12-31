@@ -99,7 +99,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | ARP | the part's bars; more for the part; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
 | GLO | PERFORM; where the part plays; feel; the pine | day or night |
-| HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, faders, ABOUT with LOAD) | |
+| HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |
 | PLAY, REC | the section; ADD | the whole song; keep the answer |
 | OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
 

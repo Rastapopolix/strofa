@@ -45,6 +45,14 @@ int main(void)
     st_crow_is(1, 1); st_set(st_V_PLAYS, 1, 3); { uint8_t b[256]; uint32_t n, all = 0; press(st_B_PLAY); for (i = 0; i < 60; i++) { audio(20); if (crow_wants()) { n = crow_take(b, 255); b[n < 255 ? n : 255] = 0; if (!all) ok("crow is reset first", !strncmp((char *)b, "crow.reset()", 12)); all += n; } } ok("and plays the bass", all > 60); press(st_B_PLAY); } st_set(st_V_PLAYS, 1, 0); st_crow_is(0, 0);
     midi_enqueue(11u | 0xB0u << 8 | 35u << 16 | 0u << 24, 2u); run_(80); ok("a 16n by TRS: the lead's level", st_g.level[3] == 0); midi_enqueue(11u | 0xB0u << 8 | 35u << 16 | 100u << 24, 2u); run_(80); ok("  and up again", st_g.level[3] == 79);
     { int o = st_oct_; hold(st_B_OCTU); run_(700); ok("OCT+ held: help", st_octu_ && st_octu_t >= .4f); let(st_B_OCTU); ok("  and no octave", st_oct_ == o); press(st_B_OCTU); ok("  tapped, an octave", st_oct_ == o + 1); }
+    {   /* the FM-1's own settings, on the settings list, and kept */
+        #define ROW_TO(r, d) do { st_row_ = (r); fm1_in.enc_steps[3] = (int16_t)(d); app_frame(fm1_ms += 200); } while (0)
+        int k; hold(st_B_HOME); run_(500); let(st_B_HOME); ok("the settings again", st_menu_ == st_ME_LIST);
+        ROW_TO(st_ROW_ACCEL, -1); ok("KNOB ACCEL off", !st_own_accel); ROW_TO(st_ROW_ACCEL, 1); ok("  and on", st_own_accel); ROW_TO(st_ROW_LIGHTS, 1); ok("LIGHTS: HIGH", st_own_lights == 3); ROW_TO(st_ROW_DARK, 1); ok("SCREEN OFF: 5 MIN", st_own_dark == 1);
+        ROW_TO(st_ROW_POWER, 1); ok("BATTERY is only to read", st_own_lights == 3 && st_own_dark == 1); for (k = 0; k < 6 && dev_st == DEV_ON; k++) app_frame(fm1_ms += 60000u); ok("  untouched for five minutes: dark", dev_st == DEV_OFF && k == 5);
+        { int was = st_row_; for (k = 0; k < 5; k++) app_frame(fm1_ms += 40); fm1_in.enc_steps[0] = 1; for (k = 0; k < 20; k++) app_frame(fm1_ms += 40); ok("  a knob wakes it, and does nothing else", dev_st == DEV_ON && st_row_ == was); }
+        ROW_TO(st_ROW_DARK, -1); ROW_TO(st_ROW_LIGHTS, -1); ok("  and back", !st_own_dark && st_own_lights == 2); press(st_B_HOME); run_(200);
+    }
     #define STEP_ ((int)st_steps_)
     {   /* one clock at a time, and in step after a Stop inside a 16th (the audit of 2026-12-31) */
         #define RT_(st, from) midi_enqueue(0xFu | (unsigned)(st) << 8, from)

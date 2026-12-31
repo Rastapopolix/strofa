@@ -1210,12 +1210,18 @@
 #pragma push_macro("ROW_ABOUT")
 #undef ROW_ABOUT
 #define ROW_ABOUT st_ROW_ABOUT
+#pragma push_macro("ROW_ACCEL")
+#undef ROW_ACCEL
+#define ROW_ACCEL st_ROW_ACCEL
 #pragma push_macro("ROW_CLOCK")
 #undef ROW_CLOCK
 #define ROW_CLOCK st_ROW_CLOCK
 #pragma push_macro("ROW_CWCLK")
 #undef ROW_CWCLK
 #define ROW_CWCLK st_ROW_CWCLK
+#pragma push_macro("ROW_DARK")
+#undef ROW_DARK
+#define ROW_DARK st_ROW_DARK
 #pragma push_macro("ROW_DAY")
 #undef ROW_DAY
 #define ROW_DAY st_ROW_DAY
@@ -1231,9 +1237,15 @@
 #pragma push_macro("ROW_KCH")
 #undef ROW_KCH
 #define ROW_KCH st_ROW_KCH
+#pragma push_macro("ROW_LIGHTS")
+#undef ROW_LIGHTS
+#define ROW_LIGHTS st_ROW_LIGHTS
 #pragma push_macro("ROW_LOOK")
 #undef ROW_LOOK
 #define ROW_LOOK st_ROW_LOOK
+#pragma push_macro("ROW_POWER")
+#undef ROW_POWER
+#define ROW_POWER st_ROW_POWER
 #pragma push_macro("ROW_USB")
 #undef ROW_USB
 #define ROW_USB st_ROW_USB
@@ -3430,21 +3442,33 @@
 #pragma push_macro("out_up")
 #undef out_up
 #define out_up st_out_up
+#pragma push_macro("own_accel")
+#undef own_accel
+#define own_accel st_own_accel
 #pragma push_macro("own_bass")
 #undef own_bass
 #define own_bass st_own_bass
 #pragma push_macro("own_counter")
 #undef own_counter
 #define own_counter st_own_counter
+#pragma push_macro("own_dark")
+#undef own_dark
+#define own_dark st_own_dark
 #pragma push_macro("own_drums")
 #undef own_drums
 #define own_drums st_own_drums
+#pragma push_macro("own_lights")
+#undef own_lights
+#define own_lights st_own_lights
 #pragma push_macro("own_line")
 #undef own_line
 #define own_line st_own_line
 #pragma push_macro("own_pads")
 #undef own_pads
 #define own_pads st_own_pads
+#pragma push_macro("own_power")
+#undef own_power
+#define own_power st_own_power
 #pragma push_macro("p0_")
 #undef p0_
 #define p0_ st_p0_
@@ -3601,6 +3625,9 @@
 #pragma push_macro("pow2_q16")
 #undef pow2_q16
 #define pow2_q16 st_pow2_q16
+#pragma push_macro("power_is")
+#undef power_is
+#define power_is st_power_is
 #pragma push_macro("pp_was")
 #undef pp_was
 #define pp_was st_pp_was
