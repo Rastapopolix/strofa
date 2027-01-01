@@ -87,6 +87,9 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
 
+**An octave up or down** (OCT, KNOB 1 on a part's SOUND page; `g.oct`): `moved_()` shifts a note in `note()`, as it is struck, so for the FM-1's own sound and for MIDI, crow, Just Friends and W/ alike, yours, made up or played now. What is written stays:
+locked bars, the chords, the bars' pictures. A voice keeps the note as written, by which it is let go. Just Friends' and W/'s own octaves (`ii_oct`) come on top. Kept in a song's part 8, only if a part is moved.
+
 **The chips** (`src/chip.c`): NES and SID, by what they do and not cycle by cycle. NES: a pulse of 12.5, 25 or 50 percent (TONE picks another), a triangle of 32 stairs, loudness in fifteen steps, noise from a 15-bit shift
 register. SID: a pulse whose width wanders, a saw, ring modulation and sync, through Strofa's own resonant filter. Some sounds go round an octave or a chord, a note each 1/60 s (SID 1/50 s): `index` in `SND` says which. Of the pads' `ARP_ALL` sounds
 only one voice sounds at a time (`chip_gate()`). Its loops are `ST_LOOP`: they go in the FM-1's low fast memory (`.dsp_text`), since the audio arena has about 2 KB to spare. Put there, they may not call anything that stays in flash.

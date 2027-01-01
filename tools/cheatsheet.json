@@ -49,6 +49,10 @@
      [
       "PRESETS",
       "The part's sound. The last six are chips: NES and SID"
+     ],
+     [
+      "EDIT, KNOB 1",
+      "The part's octave, two down to two up. The drums: their kit"
      ]
     ]
    },
