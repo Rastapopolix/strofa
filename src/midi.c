@@ -5,7 +5,7 @@
 enum { O_FM1, O_BOTH, O_MIDI, O_CROW, O_JF, O_WS, KIN_OFF = 0, KIN_HERE, KIN_CHAN, KINS, OUT_N = 40, CLK_N = 24, IN_N = 64, SRC_KEYS = -1, SRC_USB = 0, SRC_TRS = 9 };      /* a source from 1 to 4: a device on the hub */
 static struct { u8 out[PARTS], chan[PARTS], dev[PARTS], clk, kin, kch; } mi_ = {{0, 0, 0, 0, 0}, {9, 0, 1, 2, 3}, {0, 0, 0, 0, 0}, 0, KIN_HERE, 0};      /* the settings: they are the FM-1's, not a song's. kch: the channel heard, 0 all */
 static u8 as_out[PARTS], as_ch[PARTS], as_dev[PARTS], to_; static int src_ = SRC_KEYS, usb_host;      /* as the sound has them; to_: the ports what goes out now is for, a bit each, 0 all */
-static struct { u8 on, p, ch, n, dev, live, key; int left; } mo_n[OUT_N];                 /* the notes out and not yet let go; key: which key of yours it was */
+static struct { u8 on, p, ch, n, dev, live, key, gen; int left; } mo_n[OUT_N];                 /* the notes out and not yet let go; key: which key of yours it was */
 static int was_run, again_; static float pulse_left;
 static u32 ct_[CLK_N]; static int cn_, pulse_, due_; static volatile int ext_; static float hold_;      /* a clock in: its pulses' times, how many, the place in the 16th; ext_: samples until it counts as gone; hold_: swing */
 static struct { float t; u8 n, vel, p; } mi_q[IN_N]; static volatile u32 mi_w, mi_r; static volatile int mi_went;      /* what was played by MIDI, for the screen's loop to keep */
@@ -51,13 +51,16 @@ static int out_note(int p, int n, int key, int vel, float secs, int live)
         if (secs == 0.f) secs = .08f; jf_last = -1; crow_note(p, o, c, k, vel, secs < 0.f ? .3f : secs); if (jf_last >= 0 && live && p != DRUMS) jf_[jf_last].key = key; return 1;
     }
     if (live && !thru(p)) return as_out[p] == O_MIDI; int ch = as_ch[p], at = 0, k = p == DRUMS && live ? as_drum(n) : n; const int dev = as_dev[p]; if (p == DRUMS) { const int l = lane_of(k); if (ln_.ch[l]) ch = ln_.ch[l] - 1; if (ln_.note[l] < 128) k = ln_.note[l]; }
+    int gone = -1; if (tying) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].p == p && !mo_n[i].live && tie_old(mo_n[i].gen)) { if (mo_n[i].n == k && mo_n[i].ch == ch && mo_n[i].dev == dev) { mo_n[i].left = (int)(secs * rate); mo_n[i].gen = tie_gen; return as_out[p] == O_MIDI; } if (gone < 0 && !tie_has(mo_n[i].n)) gone = i; }      /* TIED (tie.c) */
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].ch == ch && mo_n[i].n == k && mo_n[i].dev == dev) let_(i);                 /* the same note again: let go first */
     if (p == BASS || p == LEAD) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].p == p && !mo_n[i].live && !live) let_(i);      /* one line */
     for (int i = 0; i < OUT_N; i++) { if (!mo_n[i].on) { at = i; break; } if (!mo_n[i].live && (mo_n[at].live || mo_n[i].left < mo_n[at].left)) at = i; }
     if (mo_n[at].on) let_(at);
-    mo_n[at].on = 1; mo_n[at].p = (u8)p; mo_n[at].ch = (u8)ch; mo_n[at].n = (u8)k; mo_n[at].dev = (u8)dev; mo_n[at].live = (u8)(live && p != DRUMS); mo_n[at].key = (u8)key; mo_n[at].left = lim(secs < 0.f ? 0 : (int)(secs * rate), (int)(rate * .04f), 1 << 28);
-    send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
+    mo_n[at].on = 1; mo_n[at].gen = tying ? tie_gen : 0; mo_n[at].p = (u8)p; mo_n[at].ch = (u8)ch; mo_n[at].n = (u8)k; mo_n[at].dev = (u8)dev; mo_n[at].live = (u8)(live && p != DRUMS); mo_n[at].key = (u8)key; mo_n[at].left = lim(secs < 0.f ? 0 : (int)(secs * rate), (int)(rate * .04f), 1 << 28);
+    send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); if (gone >= 0 && gone != at && mo_n[gone].on) let_(gone);      /* (the new one first) */
+    return as_out[p] == O_MIDI;
 }
+static void tie_off(void) { for (int i = 0; i < VOICES; i++) v[i].gen = 0; for (int i = 0; i < II_V; i++) jf_[i].gen = 0; for (int i = 0; i < OUT_N; i++) mo_n[i].gen = 0; }      /* nothing that sounds now is tied to: another sound, octave, tuning or key */
 static void out_up(int n) { for (int i = 0; i < II_V; i++) if (jf_[i].on && jf_[i].key == n) jf_let(i); for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }
 #include "gear_cc.c"
 static void mv_turned(int n); static void mv_block(int n); static void mv_heard(int cc, int src);

@@ -83,7 +83,7 @@ static const snd_t SND[PARTS][SOUNDS] = {
   {"SHINE", SID, 0.f, 0.f, 84.0f, 24.0f, 0.1f, 0.6f, 0.002f, 0.25f, 0.12f, 0.15f, 1.0f, 0.0f, 0.0f, 0.38f, 0.28f, 0.421f},
   {"TWIRL", NES, 0.f, 0.f, 138.0f, 0.0f, 0.1f, 1.0f, 0.001f, 0.3f, 0.15f, 0.06f, 0.25f, 2.0f, 0.0f, 0.38f, 0.28f, 0.432f}}};
 static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
-typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, f1, f2, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
+typedef struct { u8 on, part, live, gen, hn; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, f1, f2, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
 typedef struct { u8 on, n; u32 a, ia, a2, ia2; float amp, da, bend, db, base, noise, dn, lo, lo2, was, tone, cut, low, two; } drum_t;
 static float hand_, hand_to, gear_; static volatile u8 mv_src; static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop. gear_: the same for what plays outside, -1 to 1; mv_src: whose CC SWEEP is, if it is the one sent (move.c) */
@@ -144,16 +144,18 @@ static int as_drum(int n) { static const u8 D[12] = {36, 37, 38, 39, 42, 46, 42,
 enum { OCTS = 2 };                                           /* OCT: so many octaves, down and up */
 static int moved_(int p, int n, int by) { if (p == DRUMS) return n; n += 12 * by; while (n > 127) n -= 12; while (n < 0) n += 12; return n; }      /* a note of the part's, where it is heard */
 static int out_note(int p, int n, int key, int vel, float secs, int live); static void heard_play(int p);
+#include "tie.c"
 static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up. live: 1 a key, 2 by MIDI */
 {
     const int key = n; if (live) heard_play(part); n = moved_(part, n, g.oct[part]);      /* key: as written or played, which is how it is let go */
     if (out_note(part, n, key, vel, secs, live)) { lit[part] = 6; return 0; }
     if (part == DRUMS) { drum(live ? as_drum(n) : n, vel); return 0; }
+    if (tying && tie_here(n, secs)) { lit[part] = 6; return 0; }
     static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
     if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && !v[i].live == !live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
     if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
     float bright = 1.f; voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
-    o->on = 1; o->part = (u8)part; o->live = (u8)live; o->n = key; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
+    o->on = 1; o->part = (u8)part; o->live = (u8)live; o->gen = tying ? tie_gen : 0; o->hn = (u8)n; o->n = key; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
     o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP) { o->a = a0; o->b = a0 * 3u; }
     if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len;
         int w = -1; float q = 9.f; for (int i = 0; i < WIRES; i++) { const voice_t *z = &v[wired[i]]; const float a = z->on && z != o && z->s->wave == STRING && z->on_wire == i ? z->env * (z->live && z->left < 0.f ? 4.f : 1.f) : -1.f; if (a < q) { q = a; w = i; } }
