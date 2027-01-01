@@ -50,7 +50,7 @@
      ],
      [
       "PRESETS",
-      "The part's sound"
+      "The part's sound. The last six are chips: NES and SID"
      ]
     ]
    },
@@ -200,7 +200,8 @@
    [
     "SECTION",
     "NEW",
-    "ORDER"
+    "ORDER",
+    "RHYME"
    ]
   ],
   [

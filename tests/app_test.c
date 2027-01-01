@@ -75,6 +75,15 @@ int main(void)
         midi_enqueue(0x3u | 0xF2u << 8 | 37u << 16, 2u); audio(5); ok("  Song Position: 37 sixteenths in", st_steps_ == 37); RT_(0xFB, 2u); audio(5); was_ = STEP_; got_ = 0; PULSES_(96, 0); ok("  and Continue goes on from there", got_ == 16 && st_steps_ == 37 + 16);
         RT_(0xFC, 2u); audio(2000);
     }
+    {   /* the travelling phrase, through the platform's own SysEx (src/travel.c): taken, asked for again, and two in one go: the second is let be */
+        static const unsigned char IN_[] = {240, 125, 84, 80, 2, 0, 1, 1, 0, 20, 2, 41, 5, 3, 0, 62, 2, 40, 6, 65, 2, 80, 9, 69, 3, 120, 247}, ASK_[] = {240, 125, 84, 80, 1, 247}; unsigned char m_[200]; unsigned k_, n_; int t_;
+        #define WIRE_(b, n) for (k_ = 0; k_ < (n); k_++) app_sysex_byte((b)[k_])
+        #define BACK_() do { n_ = 0; for (t_ = 0; t_ < 6; t_++) app_service(fm1_ms); while (so_r != so_w) { const unsigned q_ = sx_out_q[so_r++ % 64u], c_ = q_ & 15u, w_ = c_ == 4 || c_ == 7 ? 3 : c_ == 6 ? 2 : 1; for (k_ = 0; k_ < w_; k_++) m_[n_++] = (unsigned char)(q_ >> (8 + 8 * k_)); } } while (0)
+        usb.config = 1; if (st_run) st_go(0, 0, 0); st_pf_rec = 0; st_sv_ask = 0.f; st_page_ = st_PG_SONG; st_menu_ = 0; st_g.part = st_LEAD; so_r = so_w; WIRE_(IN_, sizeof IN_); WIRE_(ASK_, sizeof ASK_); BACK_();
+        ok("a phrase by SysEx: part 0 arrived, taken; what came before it was read is dropped", n_ == 14 && m_[4] == 0x12 && !m_[5] && m_[11] == 0x13 && !m_[12] && st_g.s[st_g.cur].p[st_g.part].ph.n == 3 && st_g.s[st_g.cur].p[st_g.part].ph.e[2].at == 9 && st_g.s[st_g.cur].p[st_g.part].ph.e[2].n == 69);
+        WIRE_(ASK_, sizeof ASK_); BACK_(); ok("  and sent back", n_ == sizeof IN_ && m_[4] == 0x11 && m_[14] == 0 && m_[15] == 62 && m_[18] == 6 && m_[22] == 9 && m_[23] == 69);
+        { static unsigned char big_[100]; big_[0] = 0xF0; big_[1] = 0x7D; big_[2] = 'T'; big_[3] = 'P'; big_[4] = 2; big_[99] = 0xF7; WIRE_(big_, sizeof big_); BACK_(); ok("  one too long for the buffer: let be", !n_); }
+    }
     hist_check();
     for (i = 0; i < 4000; i++) { r = r * 1103515245u + 12345u; switch (r >> 28 & 3) { case 0: { unsigned b = (r >> 8) % 14; if (fm1_in.buttons >> ID[b] & 1) let(b); else hold(b); break; } case 1: fm1_in.enc_steps[(r >> 8) % 7] = (int16_t)((int)(r >> 16 & 7) - 3); app_frame(fm1_ms += 40); break; default: { unsigned k = (r >> 8) % 27; if (fm1_in.notes >> k & 1) fm1_in.notes &= ~(1u << k); else { fm1_in.notes |= 1u << k; fm1_in.notes_pressed |= 1u << k; } app_frame(fm1_ms += 40); } } if (!(i & 3)) audio(20); }
     ok("4000 random presses, never past full", !over && !writes); puts(bad ? "FAILED" : "OK"); return bad;

@@ -27,7 +27,7 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #define ST_BLOCK 2048
 #define ST_BUILD "BROWSER"
 #endif
-enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 32, SOUNDS = 13, KITS = 10, SYN = 20, FXS = 12, LAYERS = 3 };
+enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 32, SOUNDS = 19, KITS = 12, SYN = 20, FXS = 12, LAYERS = 3 };
 enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
 enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, I_LIVE, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
 enum { Q_OFF, Q_SNAP, Q_WHITE, Q_ALL, Q_CHRD, Q_HARM, QNTS };      /* how the keys meet the scale (keys.c) */
@@ -40,7 +40,7 @@ typedef struct { u8 mine, on, stray, seed, grid; phrase_t ph; } part_t;       /*
 typedef struct { u8 used, kind, bars, cseed, bank, x, y, dens; part_t p[PARTS]; } sec_t;
 enum { CELLS = SECS * PARTS * BARS, HELD = 800, BAR_N = 64, WAYS = 31, C_LOCK = 1, C_OWN = 2, CH_YOURS = 128 };
 typedef struct { u8 way[CELLS], bend[CELLS], flag[CELLS], id[CELLS], ch[SECS * BARS]; u16 used; ev_t pool[HELD]; } bars_t;      /* a part's bars, one by one (bars.c) */
-typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; i8 tone[PARTS], shape[PARTS], room[PARTS]; u8 an_on, an_by, an_vary, an_times, an_wait, slot, tune; i8 syn[PARTS][SYN], fx[FXS]; u8 live[4]; u8 perc[LAYERS][5], perc_miss; bars_t b; u8 play[CHAIN], span[CHAIN]; u8 hear[4]; } song_t;      /* hear: LISTEN's four (listen.c). play, span: of a block kept from a performance, who is heard, and which bars of its section (perform.c). live: FEEL, TOUCH, LIFE, DRIFT, 0 to 100 (feel.c). loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
+typedef struct { u8 ver, key, scale, own_key, cur, part, bpm, swing, nchain, chain[CHAIN], how[CHAIN], sound[PARTS], level[PARTS]; sec_t s[SECS]; u8 loop; i8 tone[PARTS], shape[PARTS], room[PARTS]; u8 an_on, an_by, an_vary, an_times, an_wait, slot, tune; i8 syn[PARTS][SYN], fx[FXS]; u8 live[4]; u8 perc[LAYERS][5], perc_miss; bars_t b; u8 play[CHAIN], span[CHAIN]; u8 hear[4]; u8 rhyme[SECS]; } song_t;      /* rhyme: each section's (rhyme.c). hear: LISTEN's four (listen.c). play, span: of a block kept from a performance, who is heard, and which bars of its section (perform.c). live: FEEL, TOUCH, LIFE, DRIFT, 0 to 100 (feel.c). loop: 0, chords that go somewhere and come home; 1, 2, 4: so many bars of them, round and round. (New things go at the end: an older song is then this one, cut short) */
 static song_t g;                                             /* the whole song: the one thing that is saved, and undone. slot: which of the eight it is, from 1; 0, none yet */
 typedef struct { ev_t e[SECS][PARTS][BAKED]; u8 n[SECS][PARTS], c[SECS][BARS]; } baked_t;
 static baked_t two_[2] ST_POOL; static baked_t *bw = &two_[1], *volatile br = &two_[0];      /* worked out from it: one being written, one being played. They change places when a new one is whole */
@@ -73,4 +73,5 @@ static void web_send(int st, int a, int b);
 #include "screen.c"
 #include "mark.h"
 #include "panel.c"
+#include "phrase.c"
 static int dirty_(void) { return dirty = 1; }
