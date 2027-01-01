@@ -536,6 +536,8 @@
 #pragma pop_macro("H_NO")
 #undef H_NONE
 #pragma pop_macro("H_NONE")
+#undef H_NOTE
+#pragma pop_macro("H_NOTE")
 #undef H_OFFSET
 #pragma pop_macro("H_OFFSET")
 #undef H_PAGE
@@ -544,6 +546,8 @@
 #pragma pop_macro("H_PS")
 #undef II_MOST
 #pragma pop_macro("II_MOST")
+#undef II_V
+#pragma pop_macro("II_V")
 #undef INK_W
 #pragma pop_macro("INK_W")
 #undef INS
@@ -1358,6 +1362,8 @@
 #pragma pop_macro("V_MVCW")
 #undef V_NCHAIN
 #pragma pop_macro("V_NCHAIN")
+#undef V_NOTE
+#pragma pop_macro("V_NOTE")
 #undef V_OCT
 #pragma pop_macro("V_OCT")
 #undef V_ON
@@ -1432,6 +1438,8 @@
 #pragma pop_macro("WIRE")
 #undef WIRES
 #pragma pop_macro("WIRES")
+#undef WS_0
+#pragma pop_macro("WS_0")
 #undef W_PULSE
 #pragma pop_macro("W_PULSE")
 #undef W_RING
@@ -1506,6 +1514,8 @@
 #pragma pop_macro("as_drum")
 #undef as_gear
 #pragma pop_macro("as_gear")
+#undef as_how
+#pragma pop_macro("as_how")
 #undef as_in
 #pragma pop_macro("as_in")
 #undef as_out
@@ -2314,6 +2324,10 @@
 #pragma pop_macro("i8")
 #undef iabs
 #pragma pop_macro("iabs")
+#undef ii_how
+#pragma pop_macro("ii_how")
+#undef ii_hush
+#pragma pop_macro("ii_hush")
 #undef ii_left
 #pragma pop_macro("ii_left")
 #undef ii_oct
@@ -2928,6 +2942,8 @@
 #pragma pop_macro("place_turn")
 #undef play_
 #pragma pop_macro("play_")
+#undef plucked_
+#pragma pop_macro("plucked_")
 #undef port_ask
 #pragma pop_macro("port_ask")
 #undef port_swap

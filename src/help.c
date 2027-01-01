@@ -73,12 +73,14 @@ static const card_t H_MENU[3] = {{"WHICH ROW", "THIS KNOB, SELECT AND PRESETS MO
 static const card_t H_PS[8] = {{"PARTS", "F G A B C: OUT AND BACK. THE BLACK KEYS OVER THEM: ONE ALONE, WHILE HELD."}, {"SECTIONS", "D E F G: SECTION A TO D, WHEN THIS ONE ENDS. AGAIN: AT THE NEXT BAR."}, {"LOOP", "A B C D: A BAR, HALF, A BEAT, HALF A BEAT, WHILE HELD."}, {"FILL", "THE DRUMS FILL WHILE IT IS HELD."}, {"BREAK", "NO DRUMS OR BASS WHILE IT IS HELD."}, {"BUILD", "A ROLL AND A RISER WHILE HELD. LET GO: AT THE NEXT BAR IT DROPS, WITH EVERYTHING BACK."}, {"ALL BACK", "THE FIRST: EVERY PART BACK. THE SECOND: THE FOUR KNOBS AT 0."}, {"LONG BUILD", "A TAP: FROM THE NEXT BAR, AND IT DROPS BY ITSELF. AGAIN: IT DROPS AT THE NEXT BAR. GLO, BUILD: HOW LONG IT IS."}};
 static int help_key;                                         /* the key that was touched, with OCT+ held */
 static const card_t *ps_card(void) { int w = -1, n = 0; for (int i = 0; i <= help_key; i++) { if (white(i) >= 0) w = white(i); else n++; } if (white(help_key) < 0) return &H_PS[n == 8 ? 7 : n > PARTS ? 6 : 0]; return &H_PS[w < 5 ? 0 : w < 9 ? 1 : w < 13 ? 2 : w - 10]; }
+static const card_t H_NOTE = {"NOTE", "HOLD: THE VOICE LASTS AS LONG AS THE NOTE. PLCK: IT IS STRUCK AND RINGS BY ITSELF. HOLD NEEDS JUST FRIENDS ON SUSTAIN, PLCK ON TRANSIENT."};
 static card_t card(int id)                                   /* by its number: 0 the page, 1 to 7 the knobs from SELECT, 8 the keys, 10 to 23 the buttons */
 {
     if (menu_ && id == 10 + B_OCTD) return H_MENU[1]; if (menu_ && id == 10 + B_OCTU) return H_MENU[2];
     if (menu_ == ME_FADERS && (!id || (id > 3 && id < 8))) return H_FD[id ? id - 3 : 0];
     if (menu_ && id < 8) { if (menu_ >= ME_ABOUT) return !id || id == 1 || id == 3 || id == 4 ? ROW[ROW_ABOUT] : H_NONE; return !id || id == 5 ? ROW[row_] : id == 1 || id == 3 || id == 4 ? H_MENU[0] : H_NONE; }
     if (!id) return (card_t){TITLE_[page_], H_PAGE[page_]}; if (id > 3 && id < 8 && page_ >= PG_FILT && page_ <= PG_MIX && none_(g.part, (page_ - PG_FILT) * 4 + id - 4)) return H_NONE;
+    if (page_ == PG_GEAR && !menu_ && id == 4 && mi_.out[g.part] > O_CROW) return H_NOTE;
     if (on_bars() && !menu_ && (id == 1 || id == 2)) return H_LEFT_B[id - 1];
     return id < 4 ? H_LEFT[id - 1] : id < 8 ? H_KNOB[page_][id - 4] : id == 8 && !menu_ && page_ == PG_PERF ? *ps_card() : id == 8 ? H_KEYS[menu_ ? 0 : page_ == PG_NEW ? 1 : page_ == PG_SONGS ? 2 : 0] : H_BTN[id - 10];
 }
