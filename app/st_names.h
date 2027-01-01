@@ -936,6 +936,12 @@
 #pragma push_macro("MODAL")
 #undef MODAL
 #define MODAL st_MODAL
+#pragma push_macro("MV_HZ")
+#undef MV_HZ
+#define MV_HZ st_MV_HZ
+#pragma push_macro("MV_MID")
+#undef MV_MID
+#define MV_MID st_MV_MID
 #pragma push_macro("M_ALL")
 #undef M_ALL
 #define M_ALL st_M_ALL
@@ -1303,6 +1309,12 @@
 #pragma push_macro("ROW_MON")
 #undef ROW_MON
 #define ROW_MON st_ROW_MON
+#pragma push_macro("ROW_MVCC")
+#undef ROW_MVCC
+#define ROW_MVCC st_ROW_MVCC
+#pragma push_macro("ROW_MVCW")
+#undef ROW_MVCW
+#define ROW_MVCW st_ROW_MVCW
 #pragma push_macro("ROW_POWER")
 #undef ROW_POWER
 #define ROW_POWER st_ROW_POWER
@@ -1791,6 +1803,12 @@
 #pragma push_macro("V_MINE")
 #undef V_MINE
 #define V_MINE st_V_MINE
+#pragma push_macro("V_MVCC")
+#undef V_MVCC
+#define V_MVCC st_V_MVCC
+#pragma push_macro("V_MVCW")
+#undef V_MVCW
+#define V_MVCW st_V_MVCW
 #pragma push_macro("V_NCHAIN")
 #undef V_NCHAIN
 #define V_NCHAIN st_V_NCHAIN
@@ -1995,6 +2013,9 @@
 #pragma push_macro("as_bar")
 #undef as_bar
 #define as_bar st_as_bar
+#pragma push_macro("as_cc")
+#undef as_cc
+#define as_cc st_as_cc
 #pragma push_macro("as_ch")
 #undef as_ch
 #define as_ch st_as_ch
@@ -2358,6 +2379,9 @@
 #pragma push_macro("cv_")
 #undef cv_
 #define cv_ st_cv_
+#pragma push_macro("cw_busy")
+#undef cw_busy
+#define cw_busy st_cw_busy
 #pragma push_macro("cw_clk")
 #undef cw_clk
 #define cw_clk st_cw_clk
@@ -2367,6 +2391,9 @@
 #pragma push_macro("cw_in")
 #undef cw_in
 #define cw_in st_cw_in
+#pragma push_macro("cw_mv")
+#undef cw_mv
+#define cw_mv st_cw_mv
 #pragma push_macro("cw_zero")
 #undef cw_zero
 #define cw_zero st_cw_zero
@@ -2931,6 +2958,9 @@
 #pragma push_macro("gap_")
 #undef gap_
 #define gap_ st_gap_
+#pragma push_macro("gear_")
+#undef gear_
+#define gear_ st_gear_
 #pragma push_macro("get")
 #undef get
 #define get st_get
@@ -3573,6 +3603,66 @@
 #pragma push_macro("moving")
 #undef moving
 #define moving st_moving
+#pragma push_macro("mv_at")
+#undef mv_at
+#define mv_at st_mv_at
+#pragma push_macro("mv_block")
+#undef mv_block
+#define mv_block st_mv_block
+#pragma push_macro("mv_cc")
+#undef mv_cc
+#define mv_cc st_mv_cc
+#pragma push_macro("mv_crow")
+#undef mv_crow
+#define mv_crow st_mv_crow
+#pragma push_macro("mv_ct")
+#undef mv_ct
+#define mv_ct st_mv_ct
+#pragma push_macro("mv_heard")
+#undef mv_heard
+#define mv_heard st_mv_heard
+#pragma push_macro("mv_hold")
+#undef mv_hold
+#define mv_hold st_mv_hold
+#pragma push_macro("mv_home")
+#undef mv_home
+#define mv_home st_mv_home
+#pragma push_macro("mv_midi")
+#undef mv_midi
+#define mv_midi st_mv_midi
+#pragma push_macro("mv_mv")
+#undef mv_mv
+#define mv_mv st_mv_mv
+#pragma push_macro("mv_out")
+#undef mv_out
+#define mv_out st_mv_out
+#pragma push_macro("mv_own")
+#undef mv_own
+#define mv_own st_mv_own
+#pragma push_macro("mv_send")
+#undef mv_send
+#define mv_send st_mv_send
+#pragma push_macro("mv_sends")
+#undef mv_sends
+#define mv_sends st_mv_sends
+#pragma push_macro("mv_src")
+#undef mv_src
+#define mv_src st_mv_src
+#pragma push_macro("mv_t")
+#undef mv_t
+#define mv_t st_mv_t
+#pragma push_macro("mv_turned")
+#undef mv_turned
+#define mv_turned st_mv_turned
+#pragma push_macro("mv_val")
+#undef mv_val
+#define mv_val st_mv_val
+#pragma push_macro("mv_was")
+#undef mv_was
+#define mv_was st_mv_was
+#pragma push_macro("mv_x")
+#undef mv_x
+#define mv_x st_mv_x
 #pragma push_macro("near0_")
 #undef near0_
 #define near0_ st_near0_
@@ -4167,6 +4257,12 @@
 #pragma push_macro("seed")
 #undef seed
 #define seed st_seed
+#pragma push_macro("seen_cc")
+#undef seen_cc
+#define seen_cc st_seen_cc
+#pragma push_macro("seen_mv")
+#undef seen_mv
+#define seen_mv st_seen_mv
 #pragma push_macro("seg_")
 #undef seg_
 #define seg_ st_seg_

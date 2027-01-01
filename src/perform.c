@@ -16,7 +16,7 @@ static int pf_hears(int p)
 {
     static const i8 GOES[PARTS] = {-60, -40, -20, -30, -10}; if (pf_solo) return pf_solo >> p & 1; if (pf_out >> p & 1 || (pf_brk && p <= BASS)) return 0; if (p == DRUMS && (pf_build || pf_fill)) return 0; return pf_k[PK_ENERGY] > GOES[p];
 }
-static void pf_reset(void) { pf_out = pf_solo = pf_brk = pf_fill = pf_build = pf_soon = pf_loop = 0; pf_next = -1; for (int i = 0; i < 4; i++) pf_k[i] = 0; hand_to = 0.f; }
+static void pf_reset(void) { pf_out = pf_solo = pf_brk = pf_fill = pf_build = pf_soon = pf_loop = 0; pf_next = -1; for (int i = 0; i < 4; i++) pf_k[i] = 0; hand_to = 0.f; mv_src = 0; }
 static void fill_hits(int at)                                /* a step of a fill */
 {
     const u32 h = stir_(steps_, 5u, 41u); const int k = at & 15; if (k % 4 == 0) note(DRUMS, 36, 98, 0.f, 0); if (k % 2 == 0 || (int)(h % 100u) < 45) note(DRUMS, k >= 12 ? 38 : h >> 8 & 1 ? 45 : 38, 66 + (k & 7) * 6, 0.f, 0);

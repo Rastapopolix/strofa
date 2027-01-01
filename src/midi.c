@@ -50,11 +50,12 @@ static int out_note(int p, int n, int vel, float secs, int live)
     send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
 }
 static void out_up(int n) { for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].key == n) jf_let(i); for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }
+static void mv_turned(int n); static void mv_block(int n); static void mv_heard(int cc, int src);
 static void midi_block(int n)                                /* at the start of each block: what has been turned, what has rung out, start and stop */
 {
-    for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p]) { let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
+    mv_turned(n); for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p]) { let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live && (mo_n[i].left -= n) <= 0) let_(i);
-    { u32 w = cw_clk ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } crow_edges(n);
+    { u32 w = cw_clk || cw_mv ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } mv_block(n); crow_edges(n);
     if (ext_ && (ext_ -= n) <= 0) { ext_ = 0; due_ = 0; left_ = 0.f; }
     if (run != was_run || (again_ && run)) { if (mi_.clk && !ext_) { if (was_run) send_(0, 0xFC, 0, 0); if (run) send_(0, 0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = run; pulse_left = 0.f; }
     again_ = 0;
@@ -82,7 +83,7 @@ static int gm_(int n)                                        /* a drum as a drum
 EXPORT(midi_in) void midi_in(int st, int a, int b, int src)
 {
     const int ch = st & 15, on = (st & 0xF0) == 0x90 && b, off = (st & 0xF0) == 0x80 || ((st & 0xF0) == 0x90 && !b); int p = g.part; mon_midi(&mon_min, (u32)st, (u32)a, (u32)b);
-    if ((st & 0xF0) == 0xB0) fd_heard(src_fd(src), a, b);
+    if ((st & 0xF0) == 0xB0) { mv_heard(a, src); fd_heard(src_fd(src), a, b); }
     if ((st & 0xF0) == 0xB0 && (a == 120 || a == 123)) { for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].live == 2) v[i].left = 0.f; return; }
     if ((!on && !off) || mi_.kin == KIN_OFF || a > 127) return;
     if (mi_.kin == KIN_CHAN) { for (p = 0; p < PARTS && (mi_.chan[p] != ch || uses_crow(mi_.out[p])); p++) {} if (p == PARTS) return; } else if (mi_.kch && ch != mi_.kch - 1) return;
