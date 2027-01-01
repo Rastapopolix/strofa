@@ -48,5 +48,29 @@ static int kit_at(int it, int si, int at)                    /* who is heard at 
     if (m && m != 15 && how != I_BREAK && how != I_BUILD && how != I_OUT && at >= g.s[si].bars * 16 - fill_len(si)) m |= by & (1 << DG_SNARE | 1 << DG_PERC);      /* (the fill) */
     return m;
 }
+/* MOVE in a song: how busy a block is for what it is for, -100 to 100, 0 as its section is */
+static int energy_(int it, int si, int at)
+{
+    static const i8 E[HOWS] = {0, -80, -80, -100, -40, 30, -80, 0, 100, -80, 0}; const int how = g.how[it], len = item_len(it) * 16, in = at - item_at(it); int e = E[how];
+    if (how == I_BUILD) e = -80 + 180 * in / len; if (how == I_OUT && in >= len / 2) e = -100; if (how == I_WHOLE && g.nchain > 1) { int t = 0; for (int i = 0; i < it; i++) t += g.how[i] == I_WHOLE && g.chain[i] == g.chain[it]; e = g.s[si].kind == K_LIFT ? 50 + 25 * lim(t, 0, 2) : g.s[si].kind == K_BREAK ? 0 : t ? 15 : -40; }
+    return lim(e * g.dr_move / 60, -100, 100);
+}
+static int moved_bar(int si, int at)                         /* this bar is the map's, and not in a fill or a turn */
+{
+    const part_t *p = &g.s[si].p[DRUMS]; const int b = at >> 4, c = cell_(si, DRUMS, b); return !(p->mine && p->ph.n) && !(g.b.way[c] | g.b.bend[c] | g.b.id[c]) && at < g.s[si].bars * 16 - fill_len(si) && !(g.dr_turn && (at & 15) > 11 && phrase_end(b, g.s[si].bars, g.dr_turn == 1 ? 4 : 2));
+}
+static const u8 GOES_[16] = {97, 12, 70, 25, 88, 6, 64, 31, 94, 18, 76, 37, 82, 3, 58, 45};      /* the order the steps of a bar come and go in, by how much: the sixteenths first */
+static int calmer(int it, int si, int at, int n)             /* this hit isn't played here */
+{
+    const int q = dg_(n); if (!song_ || !g.dr_move || lb_on > 1 || (q != DG_SNARE && q != DG_HATS) || n == 49) return 0; const int e = energy_(it, si, at); return e < 0 && moved_bar(si, at) && !(sp_[si].calm[q == DG_HATS] >> (at & 15) & 1) && GOES_[at & 15] < -e;
+}
+static void busier(int it, int si, int at, int kit)          /* and these are, softly */
+{
+    if (!song_ || !g.dr_move || lb_on > 1) return; const int e = energy_(it, si, at), k = at & 15; if (e <= 0 || !moved_bar(si, at) || GOES_[k] >= e) return; const ev_t *w = rb[si]->e[DRUMS];
+    for (int p = 0; p < 2; p++) {
+        if (!(sp_[si].busy[p] >> k & 1) || !(kit >> (p ? DG_HATS : DG_SNARE) & 1)) continue; int there_is = 0; for (int i = 0; i < rb[si]->n[DRUMS]; i++) there_is |= w[i].at == at && dg_(w[i].n) == (p ? DG_HATS : DG_SNARE); if (there_is) continue;
+        const int b = g.s[si].bank; later(DRUMS, p ? 42 : b && b < GEN_AB_N ? GEN_AB_SNARE[b - 1] : 38, (p ? k & 1 ? 46 : 60 : 40) + (int)(stir_(steps_, 9u, 5u) & 7u), 0.f, 0.f);
+    }
+}
 static int kit_now(int it, int si, int at) { return song_ ? kit_at(it, si, at) : 15; }
 static int kit_shown(int it, int half) { return it < g.nchain ? kit_at(it, g.chain[it], item_at(it) + (half ? item_len(it) * 8 : 0)) & kit_of(g.chain[it]) : 0; }      /* for the ORDER page */

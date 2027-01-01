@@ -516,6 +516,8 @@
 #pragma pop_macro("GEN_GRIDS_H")
 #undef GEN_GRIDS_NODE
 #pragma pop_macro("GEN_GRIDS_NODE")
+#undef GOES_
+#pragma pop_macro("GOES_")
 #undef GROUND_
 #pragma pop_macro("GROUND_")
 #undef GROUP
@@ -1100,6 +1102,8 @@
 #pragma pop_macro("RH_OFF")
 #undef RING
 #pragma pop_macro("RING")
+#undef ROSE
+#pragma pop_macro("ROSE")
 #undef ROW
 #pragma pop_macro("ROW")
 #undef ROWS
@@ -1752,6 +1756,8 @@
 #pragma pop_macro("btn")
 #undef build_drums
 #pragma pop_macro("build_drums")
+#undef busier
+#pragma pop_macro("busier")
 #undef busy_
 #pragma pop_macro("busy_")
 #undef by_crow
@@ -1770,6 +1776,8 @@
 #pragma pop_macro("calln")
 #undef calls
 #pragma pop_macro("calls")
+#undef calmer
+#pragma pop_macro("calmer")
 #undef cap
 #pragma pop_macro("cap")
 #undef cap_run
@@ -2190,6 +2198,8 @@
 #pragma pop_macro("ended_")
 #undef ends_
 #pragma pop_macro("ends_")
+#undef energy_
+#pragma pop_macro("energy_")
 #undef engine_name
 #pragma pop_macro("engine_name")
 #undef ev_t
@@ -2860,6 +2870,8 @@
 #pragma pop_macro("mon_view")
 #undef moved_
 #pragma pop_macro("moved_")
+#undef moved_bar
+#pragma pop_macro("moved_bar")
 #undef moving
 #pragma pop_macro("moving")
 #undef mv_at
@@ -2954,6 +2966,8 @@
 #pragma pop_macro("on_grid")
 #undef on_setup
 #pragma pop_macro("on_setup")
+#undef ones_
+#pragma pop_macro("ones_")
 #undef open_
 #pragma pop_macro("open_")
 #undef ord_
@@ -3030,6 +3044,8 @@
 #pragma pop_macro("past_n")
 #undef past_slot
 #pragma pop_macro("past_slot")
+#undef pat_
+#pragma pop_macro("pat_")
 #undef pc_at
 #pragma pop_macro("pc_at")
 #undef pc_name
@@ -3546,8 +3562,14 @@
 #pragma pop_macro("sound_said")
 #undef sounds
 #pragma pop_macro("sounds")
+#undef sp_
+#pragma pop_macro("sp_")
 #undef spb
 #pragma pop_macro("spb")
+#undef spot_
+#pragma pop_macro("spot_")
+#undef spot_t
+#pragma pop_macro("spot_t")
 #undef src_
 #pragma pop_macro("src_")
 #undef src_fd

@@ -23,7 +23,7 @@ static void lb_more(int it, int si, int at)                  /* what it adds to 
 {
     if (lb_on < 2) return; const sec_t *s = &g.s[si]; const float x = (float)lb_at / (float)lb_len;
     const int thick = (int)(x * (float)lb_set[LB_DRUM] * .7f); if (thick && heard_in(it, si, DRUMS, at)) for (int r = 1; r < 3; r++) {
-        const int d = thin(s, r), l = map_level(s, s->x, s->y, at & 15, r), n = r == 1 ? s->bank && s->bank < GEN_AB_N ? GEN_AB_SNARE[s->bank - 1] : 38 : 42;
+        const int d = thin(s, r), l = map_level(s, sp_[si].x, sp_[si].y, at & 15, r), n = r == 1 ? s->bank && s->bank < GEN_AB_N ? GEN_AB_SNARE[s->bank - 1] : 38 : 42;
         if ((d && l > 255 - d * 255 / 100) || l <= 255 - lim(d + thick, 0, 100) * 255 / 100 || struck_(si, DRUMS, at, n) || (r == 2 && struck_(si, DRUMS, at, 46))) continue;
         later(DRUMS, n, (r == 1 ? 40 : 46) + (int)(x * 34.f), 0.f, 0.f);
     }
