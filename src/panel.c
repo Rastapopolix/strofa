@@ -153,7 +153,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
     if (i == 2) { if (all_) return; mark(); g.sound[g.part] = (u8)((g.sound[g.part] + o + sounds(g.part)) % sounds(g.part)); sound_said(); return; }
     i -= 3; if (save_) used_ = 1; if ((page_ == PG_NEW && i) || page_ == PG_SONGS || ((page_ == PG_SCL || page_ == PG_TUNE) && i > 1) || (page_ == PG_RHY && i)) return;      /* (SAVE let go after a knob: nothing is saved) */
     if (on_setup(page_)) { setup_turn(i, d, o); return; }
-    if (page_ == PG_PLACE && !i) { knob_ = 0; knob_t = 1.6f; say_t = 0.f; place_pick(o); return; }
+    if (page_ == PG_PLACE && !i) { knob_ = 0; knob_t = 1.6f; say_t = 0.f; if (save_) place_note(o); else place_pick(o); return; }
     if (page_ == PG_PERF) { knob_ = (u8)i; knob_t = 1.6f; say_t = 0.f; fd_knob = (u8)fader_of(i); set(V_PF, i, pf_k[i] + 2 * d); return; }      /* (the hands, not the song: no step of undo) */
     if (page_ == PG_BUILD) { knob_ = (u8)i; knob_t = 1.6f; say_t = 0.f; dirty = 1; set(V_LB, i, lb_set[i] + (i ? d : o)); return; }
     if (page_ == PG_LEV) { const int q = lev_of(i); turned(i + (q == COUNTER)); knob_ = (u8)i; fd_knob = (u8)fader_of(i); g.level[q] = (u8)lim(g.level[q] + d, 0, 100); return; }
