@@ -12,13 +12,15 @@ enum { IN_OFF, IN_CLOCK, IN_KEY, IN_RESET, INS };                        /* an i
 static const u8 CH_TOP[OUTS] = {15, 15, 15, 7, 6, 4};                    /* a way out's channels, less one: MIDI's; crow's outputs (1+2, 3+4, with an envelope, a trigger each); ANY and JF's voices; ANY and W/'s */
 static volatile u8 crow_here, host_on;                                   /* the host's */
 static u8 cw_clk, cw_in[2], cw_glide, cw_zero = 48, cw_mv;                      /* the settings: the output that clocks, 0 none; the inputs; pitch's glide, 0-100; the note at 0 V; the output that moves (move.c), 0 none */
+static u8 ii_how[PARTS], as_how[PARTS];                                    /* HOLD or PLUCK, a part: 1 plucked on Just Friends, 2 held on W/. 0, as it comes: held there, plucked here */
 static i8 ii_oct[PARTS];                                                 /* Just Friends and W/: how many octaves each part is moved there */
 static char cq_[CQ]; static volatile u32 cqw_, cqr_;
 static u8 use_, was_crow, as_in[2], act_[4], act_v[4]; static int act_ms[4], glide_at[2], jf_at, ws_at, scan_, ii_left; static float ii_t;
-static struct { u8 on, p; int left, key, mv, lv; } jf_[6]; static u8 mv_out; static int mv_mv, jf_last, jf_rest;      /* JF's voices still held, in samples; key: which of your keys holds it, -1 none; mv: its pitch; lv: its level if JF is still to be told. mv_out, mv_mv: the output that moves, as crow has it, and its thousandths of a volt */
+enum { II_V = 10, WS_0 = 6 };                                            /* their voices: six of JF's, then four of W/'s */
+static struct { u8 on, p, rang; int left, key, mv, lv; } jf_[II_V]; static u8 mv_out; static int mv_mv, jf_last, jf_rest;      /* the voices still held, in samples; rang: JF's plucked, and never let go; key: which of your keys holds it, -1 none; mv: its pitch; lv: its level if JF is still to be told. mv_out, mv_mv: the output that moves, as crow has it, and its thousandths of a volt */
 static char cl_[40]; static int cln_; static volatile u8 edge_, reset_, volt_; static volatile int volts_in;
 static volatile int key_want;                                            /* crow's key, + 1: for the screen's loop to set, as the parts are worked out again */
-static void crow_boot(void) { jf_rest = 0; mv_out = 0; key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
+static void crow_boot(void) { jf_rest = 0; mv_out = 0; key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < II_V; i++) jf_[i].on = jf_[i].rang = 0; }
 EXPORT(crow_wants_) int crow_wants_(void) { return cqw_ != cqr_; }
 EXPORT(crow_take_) u32 crow_take_(u8 *b, u32 most)                       /* whole lines, as many as fit; a long one in pieces */
 {
@@ -54,10 +56,16 @@ static char *fire_(char *d, int o, int env, int ms, int v)
     d = cs_(d, "output["); *d++ = (char)('1' + o); return cs_(d, "]()");
 }
 /* JF rings its voices as it goes into mode(1), and crow gives an ii call up after two tries: so it has 0.3 s to itself (jf_rest, in samples), and the voices still held then are struck.
- * A voice is let go at its own pitch: at 0 V its tail would jump to C3 */
-static void jf_line(int i, int lv) { char b[64], *d = cv_(cs_(b, "ii.jf.play_voice("), (i + 1) * 1000); *d++ = ','; d = cv_(d, jf_[i].mv); *d++ = ','; line_out(b, cs_(cv_(d, lv), ")")); }
+ * A voice is let go at its own pitch: at 0 V its tail would jump to C3.
+ * Plucked, a voice is struck and never let go: JF on TRANSIENT, W/ in ar_mode(1). That mode is all of W/'s, so once a part is held there, one that is plucked gets a short gate instead */
+static void jf_line(int i, int lv) { char b[64], *d = cv_(cs_(b, i < WS_0 ? "ii.jf.play_voice(" : "ii.wsyn.play_voice("), (i < WS_0 ? i + 1 : i - WS_0 + 1) * 1000); *d++ = ','; d = cv_(d, jf_[i].mv); *d++ = ','; line_out(b, cs_(cv_(d, lv), ")")); }
 static void jf_let(int i) { const int told = !jf_[i].lv; jf_[i].on = 0; jf_[i].lv = 0; if (told && crow_here && was_crow) jf_line(i, 0); }
 static void jf_wake(int n) { if (jf_rest <= 0 || (jf_rest -= n) > 0) return; for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].lv) { if (crow_here && was_crow) jf_line(i, jf_[i].lv); jf_[i].lv = 0; } }
+static int plucked_(int p, int o, const u8 *how) { return o == 4 ? how[p] & 1 : !(how[p] & 2); }
+static void ii_hush(int p)                                               /* a part's voices let go, and JF's that were plucked: with its switch on SUSTAIN they would stay. p -1: only those, every part's */
+{
+    for (int i = 0; i < II_V; i++) { if (jf_[i].on && jf_[i].p == p) jf_let(i); if (jf_[i].rang && (p < 0 || jf_[i].p == p)) { jf_[i].rang = 0; if (!jf_[i].on && crow_here && was_crow) jf_line(i, 0); } }
+}
 static int uses_crow(int o) { return o >= 3 && o < OUTS; }
 static void crow_note(int p, int o, int ch, int nt, int vel, float secs)
 {
@@ -70,30 +78,31 @@ static void crow_note(int p, int o, int ch, int nt, int vel, float secs)
         return;
     }
     if (ii_left <= 0) return;
-    ii_left--; int jf = o == 4, n = ch;
+    ii_left--; int jf = o == 4, n = ch; const int pluck = plucked_(p, o, as_how), held = (use_ & 8u) != 0;
     if (jf && (n < 1 || n > 6)) { int i = 0; while (i < 6 && jf_[(jf_at + i) % 6].on) i++; n = (jf_at + (i < 6 ? i : 0)) % 6 + 1; jf_at = n % 6; }      /* ANY: the next voice not held, else the next */
-    if (!jf && (n < 1 || n > 4)) { n = ws_at + 1; ws_at = (ws_at + 1) & 3; }
+    if (!jf && (n < 1 || n > 4)) { int i = 0; while (i < 4 && jf_[WS_0 + ((ws_at + i) & 3)].on) i++; n = ((ws_at + (i < 4 ? i : 0)) & 3) + 1; ws_at = n & 3; }
     if (jf) { jf_[n - 1].mv = volts_(nt, 48 - 12 * ii_oct[p]); const int late = jf_rest > 0 || !(use_ & 2u); jf_[n - 1].lv = late ? (lv ? lv : 1) * 100 : 0; if (!late) jf_line(n - 1, lv * 100); }
-    else { d = cs_(d, "ii.wsyn.play_voice("); d = cv_(d, n * 1000); *d++ = ','; d = cv_(d, volts_(nt, 48 - 12 * ii_oct[p])); *d++ = ','; d = cs_(cv_(d, lv * 100), ")"); line_out(b, d); }
-    if (jf) { jf_[n - 1].on = 1; jf_[n - 1].p = (u8)p; jf_[n - 1].left = (int)(secs * rate); jf_[n - 1].key = -1; jf_last = n - 1; }
+    else { n += WS_0; jf_[n - 1].mv = volts_(nt, 48 - 12 * ii_oct[p]); jf_[n - 1].lv = 0; jf_line(n - 1, lv * 100); if (!held) return; }      /* (ar_mode(1): it lets go by itself) */
+    jf_[n - 1].p = (u8)p; if (jf && pluck) { jf_[n - 1].on = 0; jf_[n - 1].lv = 0; jf_[n - 1].rang = 1; return; }
+    jf_[n - 1].on = 1; jf_[n - 1].rang = 0; jf_[n - 1].left = (int)((pluck ? .05f : secs) * rate); jf_[n - 1].key = -1; if (!pluck) jf_last = n - 1;
 }
 static const char *const IN_[INS] = {"'none')", "'change',1,0.1,'rising')", "'stream',0.05)", "'change',1,0.1,'rising')"};
-static void crow_setup(u32 w)                                            /* crow as the settings want it. w: 1 its outputs, 2 JF, 4 W/ */
+static void crow_setup(u32 w)                                            /* crow as the settings want it. w: 1 its outputs, 2 JF, 4 W/, 8 a part is held there */
 {
     char b[96], *d; int i, n = 0;
     if (!crow_here) { was_crow = use_ = 0; return; }
     if (w == use_ && cw_in[0] == as_in[0] && cw_in[1] == as_in[1]) return;
     if (!was_crow && !w && !cw_in[0] && !cw_in[1]) return;
     if (CQ - (cqw_ - cqr_) < 300u) return;                               /* (all of it, or later) */
-    if (!was_crow) { was_crow = 1; use_ = mv_out = 0; line_out(b, cs_(b, "crow.reset()")); for (i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = 0; for (i = 0; i < 6; i++) jf_[i].on = 0; }
+    if (!was_crow) { was_crow = 1; use_ = mv_out = 0; line_out(b, cs_(b, "crow.reset()")); for (i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = 0; for (i = 0; i < II_V; i++) jf_[i].on = jf_[i].rang = 0; }
     if ((w ^ use_) & 2u) { jf_rest = w & 2u ? (int)(rate * .3f) : 0; line_out(b, cs_(b, w & 2u ? "ii.pullup(true) ii.jf.mode(1)" : "ii.jf.play_voice(0,0,0) ii.jf.mode(0)")); }
-    if (w & ~(u32)use_ & 4u) line_out(b, cs_(b, "ii.pullup(true) ii.wsyn.ar_mode(1)"));
+    if (w & 4u && (w ^ use_) & 12u) { for (i = WS_0; i < II_V; i++) if (jf_[i].on) jf_let(i); line_out(b, cs_(b, w & 8u ? "ii.pullup(true) ii.wsyn.ar_mode(0)" : "ii.pullup(true) ii.wsyn.ar_mode(1)")); }
     for (n = 0; n < 2; n++) if (as_in[n] != cw_in[n]) { d = cs_(b, "input["); *d++ = (char)('1' + n); line_out(b, cs_(cs_(d, "].mode("), IN_[cw_in[n] % INS])); as_in[n] = cw_in[n]; }
     use_ = (u8)w;
 }
 static void crow_block(int n, u32 w)
 {
-    for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].key < 0 && (!run || (jf_[i].left -= n) <= 0)) jf_let(i);
+    for (int i = 0; i < II_V; i++) if (jf_[i].on && jf_[i].key < 0 && (!run || (jf_[i].left -= n) <= 0)) jf_let(i);
     jf_wake(n);
     ii_t += (float)n; if (ii_t > rate * .005f) { ii_t = 0.f; if (ii_left < II_MOST) ii_left++; }
     if ((scan_ -= n) <= 0 || (crow_here && !was_crow)) { scan_ = (int)(rate * .02f); crow_setup(w); }

@@ -5,6 +5,8 @@ const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);const sc=e.get(V.SCALE,0);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}if(g===31)e.set(V.SCALE,0,sc)}}
 // PART's pages: each bar, all of them, each part and all five
 for(const g of[23,24,38]){e.page_to(g);const sel=d=>{e.btn(7,1);e.enc(0,d);e.btn(7,0)};for(let i=0;i<9;i++)sel(-1);for(let q=0;q<9;q++){for(let a=0;a<6;a++){look(`${NAME[g]} bar ${q} +${a}`);for(let k=3;k<7;k++)for(const d of[1,1,1,-1,-1,-1,-1,-1,1,1]){e.enc(k,d);look(`${NAME[g]} bar ${q} +${a} knob ${k-2}`)}e.enc(1,1)}sel(1)}}
+// NOTE, on GEAR and in MIDI OUT's list, and its card
+for(let p=0;p<5;p++){e.set(V.PART,0,p);for(const o of[4,5])for(let h=0;h<4;h++)for(const q of[0,2]){e.set(V.PLAYS,p,o);e.set(V.NOTE,p,h);e.set(V.PLAYS,(p+1)%5,5);e.set(V.NOTE,(p+1)%5,q);for(const g of[39,7]){e.page_to(g);e.panel(3);look(`note ${p} ${o} ${h} ${q}`);if(!e.card_fits(4)||e.lint())bad.add('card NOTE')}}e.set(V.PLAYS,p,0);e.set(V.PLAYS,(p+1)%5,0);e.set(V.NOTE,p,0);e.set(V.NOTE,(p+1)%5,0)}
 // GEAR: every part, every gear, wherever the part plays
 for(let p=0;p<5;p++){e.set(V.PART,0,p);const was=e.get(V.PLAYS,p);for(let o=0;o<6;o++)for(let k=0;k<7;k++){e.set(V.PLAYS,p,o);e.set(V.GEAR,p,k);e.page_to(39);e.panel(3);look(`gear ${k} part ${p} plays ${o}`);e.enc(3,0);e.panel(3)}e.set(V.GEAR,p,0);e.set(V.PLAYS,p,was)}
 // HOME in every key and scale: its name, and the chords, the last bar's too; still, and as it plays

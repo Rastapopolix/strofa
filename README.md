@@ -135,6 +135,8 @@ package, puts the one from `main` on the install page and keeps the one built la
 The same doors as Tessera's, Soft Wax's and Reel's (`GROUP` in `src/panel.c`). A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends, and on ARP's first two SAVE + SELECT picks the bar. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
 grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/boot.c` is the power-on, `src/mark.h` the maker's mark on ABOUT (made by `tools/mark.py` from `docs/img/mark.png` and `mark-day.png`). `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
 
+A part on Just Friends or W/ is held or plucked (`ii_how` in `src/crow.c`, NOTE on the GEAR page, the image's part 8): held voices get a level of 0 at the end, plucked ones nothing. `ar_mode` is all of W/'s, so beside a held part a plucked one gets a 50 ms gate.
+
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 
 For the whole firmware on a PC, put a checkout of [Tessera](https://github.com/Rastapopolix/tessera) at the pin in `tessera/`, then
