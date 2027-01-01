@@ -34,7 +34,7 @@ static int live_high(int i) { int h = 2; for (int p = 0; p < PARTS; p++) h += (g
 static int said_(void);
 EXPORT(draw) const u8 *draw(void)
 {
-    static const char NAME[PARTS + 1] = "DBPLC"; think(); hark(); wiped(); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
+    static const char NAME[PARTS + 1] = "DBPLC"; think(); hark(); pr_frame(); wiped(); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
     const int as = get(V_ASTATE, 0); if (!said_()) {
     b[0] = (char)('A' + si); b[1] = 0; rect(0, 0, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[b[0] - 32][r] >> (4 - k) & 1) dot(2 + k, 1 + r, 0);
     int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | MID);

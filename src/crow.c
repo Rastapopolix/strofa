@@ -122,7 +122,7 @@ static void crow_block(int n, u32 w)
     ii_t += (float)n; if (ii_t > rate * .005f) { ii_t = 0.f; if (ii_left < II_MOST) ii_left++; }
     if ((scan_ -= n) <= 0 || (crow_here && !was_crow)) { scan_ = (int)(rate * .02f); crow_setup(w); }
     if (volt_) { volt_ = 0; int c = volts_in, pc = (c + 1200000 + 50) / 100, near = c - ((c + 1200000 + 50) / 100 * 100 - 1200000); if (near > -40 && near < 40 && (pc % 12) != g.key) key_want = pc % 12 + 1; }      /* cents from C; between two notes it stays */
-    if (reset_) { reset_ = 0; begun = steps_; at_ = 0; }
+    if (reset_) { reset_ = 0; begun = steps_; at_ = 0; pr_next = 0; }
 }
 static void crow_step(void) { char b[64]; if (cw_clk && crow_here && was_crow) line_out(b, fire_(b, (cw_clk - 1) & 3, 0, 0, 0)); }
 /* its text as it comes: ^^change(1,1), ^^stream(2,0.0833) */
