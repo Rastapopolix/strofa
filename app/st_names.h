@@ -577,6 +577,27 @@
 #pragma push_macro("FX_WOBBLE")
 #undef FX_WOBBLE
 #define FX_WOBBLE st_FX_WOBBLE
+#pragma push_macro("GC_HOLD")
+#undef GC_HOLD
+#define GC_HOLD st_GC_HOLD
+#pragma push_macro("GC_KNOB")
+#undef GC_KNOB
+#define GC_KNOB st_GC_KNOB
+#pragma push_macro("GC_N")
+#undef GC_N
+#define GC_N st_GC_N
+#pragma push_macro("GC_NO")
+#undef GC_NO
+#define GC_NO st_GC_NO
+#pragma push_macro("GC_TAKE")
+#undef GC_TAKE
+#define GC_TAKE st_GC_TAKE
+#pragma push_macro("GEARS")
+#undef GEARS
+#define GEARS st_GEARS
+#pragma push_macro("GEAR_CC")
+#undef GEAR_CC
+#define GEAR_CC st_GEAR_CC
 #pragma push_macro("GEN_AB_N")
 #undef GEN_AB_N
 #pragma push_macro("GEN_AB_SNARE")
@@ -1159,6 +1180,9 @@
 #pragma push_macro("PG_FILT")
 #undef PG_FILT
 #define PG_FILT st_PG_FILT
+#pragma push_macro("PG_GEAR")
+#undef PG_GEAR
+#define PG_GEAR st_PG_GEAR
 #pragma push_macro("PG_HEAR")
 #undef PG_HEAR
 #define PG_HEAR st_PG_HEAR
@@ -1824,6 +1848,9 @@
 #pragma push_macro("V_ENDS")
 #undef V_ENDS
 #define V_ENDS st_V_ENDS
+#pragma push_macro("V_GEAR")
+#undef V_GEAR
+#define V_GEAR st_V_GEAR
 #pragma push_macro("V_GLIDE")
 #undef V_GLIDE
 #define V_GLIDE st_V_GLIDE
@@ -2094,6 +2121,9 @@
 #pragma push_macro("as_drum")
 #undef as_drum
 #define as_drum st_as_drum
+#pragma push_macro("as_gear")
+#undef as_gear
+#define as_gear st_as_gear
 #pragma push_macro("as_in")
 #undef as_in
 #define as_in st_as_in
@@ -3057,6 +3087,39 @@
 #pragma push_macro("gap_")
 #undef gap_
 #define gap_ st_gap_
+#pragma push_macro("gc_at")
+#undef gc_at
+#define gc_at st_gc_at
+#pragma push_macro("gc_block")
+#undef gc_block
+#define gc_block st_gc_block
+#pragma push_macro("gc_gear")
+#undef gc_gear
+#define gc_gear st_gc_gear
+#pragma push_macro("gc_quiet")
+#undef gc_quiet
+#define gc_quiet st_gc_quiet
+#pragma push_macro("gc_raw")
+#undef gc_raw
+#define gc_raw st_gc_raw
+#pragma push_macro("gc_take")
+#undef gc_take
+#define gc_take st_gc_take
+#pragma push_macro("gc_value")
+#undef gc_value
+#define gc_value st_gc_value
+#pragma push_macro("gc_wait")
+#undef gc_wait
+#define gc_wait st_gc_wait
+#pragma push_macro("gc_was")
+#undef gc_was
+#define gc_was st_gc_was
+#pragma push_macro("gear_cc")
+#undef gear_cc
+#define gear_cc st_gear_cc
+#pragma push_macro("gear_cc_t")
+#undef gear_cc_t
+#define gear_cc_t st_gear_cc_t
 #pragma push_macro("get")
 #undef get
 #define get st_get
@@ -4503,6 +4566,9 @@
 #pragma push_macro("song_long")
 #undef song_long
 #define song_long st_song_long
+#pragma push_macro("song_no")
+#undef song_no
+#define song_no st_song_no
 #pragma push_macro("song_ok")
 #undef song_ok
 #define song_ok st_song_ok

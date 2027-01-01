@@ -59,11 +59,12 @@ static int out_note(int p, int n, int vel, float secs, int live)
     send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
 }
 static void out_up(int n) { for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].key == n) jf_let(i); for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }
+#include "gear_cc.c"
 static void midi_block(int n)                                /* at the start of each block: what has been turned, what has rung out, start and stop */
 {
-    for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p]) { let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
+    for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p] || as_gear[p] != gc_gear[p]) { gc_take(p); as_gear[p] = gc_gear[p]; if (as_out[p] == mi_.out[p] && as_ch[p] == mi_.chan[p] && as_dev[p] == mi_.dev[p]) continue; let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live && (mo_n[i].left -= n) <= 0) let_(i);
-    { u32 w = cw_clk ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } crow_edges(n);
+    { u32 w = cw_clk ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } crow_edges(n); gc_block(n);
     if (ext_ && (ext_ -= n) <= 0) { ext_ = 0; due_ = 0; left_ = 0.f; }
     const int on_ = run && !count_; if (on_ != was_run || (again_ && on_)) { if (mi_.clk && !ext_) { if (was_run) send_(0, 0xFC, 0, 0); if (on_) send_(0, 0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = on_; pulse_left = 0.f; }
     again_ = 0;

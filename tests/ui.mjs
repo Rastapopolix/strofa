@@ -1,10 +1,12 @@
 // every page, every value of every knob, every part, night and day and every colour: no word leaves the screen or touches another; every help card fits; and only Tessera's colours
 import fs from'fs';import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
-const PAGES=39,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE RHYME DEVICES LANES MIDIIN CROW MONITOR PLACE'.split(' ');
+const PAGES=40,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE RHYME DEVICES LANES MIDIIN CROW MONITOR PLACE GEAR'.split(' ');
 const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);e.next(1);e.set(V.CUR,0,0);let n=0;const bad=new Set,look=w=>{e.panel(.03);n++;const l=e.lint();if(l)bad.add(w+': '+l);if(e.boxes_bad())bad.add(w+': a box too tight')};
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);const sc=e.get(V.SCALE,0);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}if(g===31)e.set(V.SCALE,0,sc)}}
 // PART's pages: each bar, all of them, each part and all five
 for(const g of[23,24,38]){e.page_to(g);const sel=d=>{e.btn(7,1);e.enc(0,d);e.btn(7,0)};for(let i=0;i<9;i++)sel(-1);for(let q=0;q<9;q++){for(let a=0;a<6;a++){look(`${NAME[g]} bar ${q} +${a}`);for(let k=3;k<7;k++)for(const d of[1,1,1,-1,-1,-1,-1,-1,1,1]){e.enc(k,d);look(`${NAME[g]} bar ${q} +${a} knob ${k-2}`)}e.enc(1,1)}sel(1)}}
+// GEAR: every part, every gear, wherever the part plays
+for(let p=0;p<5;p++){e.set(V.PART,0,p);const was=e.get(V.PLAYS,p);for(let o=0;o<6;o++)for(let k=0;k<7;k++){e.set(V.PLAYS,p,o);e.set(V.GEAR,p,k);e.page_to(39);e.panel(3);look(`gear ${k} part ${p} plays ${o}`);e.enc(3,0);e.panel(3)}e.set(V.GEAR,p,0);e.set(V.PLAYS,p,was)}
 // HOME in every key and scale: its name, and the chords, the last bar's too; still, and as it plays
 {const k=e.get(V.KEY,0),s=e.get(V.SCALE,0),o=e.get(V.OWNKEY,0);e.page_to(0);for(const a of[0,1]){if(a)e.go(1,0,0);for(let i=0;i<12;i++)for(let j=0;j<40;j++){e.set(V.KEY,0,i);e.set(V.SCALE,0,j);e.panel(.03);n++;if(e.lint()&1)bad.add(`home key ${i} scale ${j} ${a}: off the screen`)}}e.go(0,0,0);e.set(V.KEY,0,k);e.set(V.SCALE,0,s);e.set(V.OWNKEY,0,o)}
 // MIXER with SAVE held: the counter

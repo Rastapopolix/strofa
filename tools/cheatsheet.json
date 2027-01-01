@@ -229,14 +229,9 @@
    ]
   ],
   [
-   "ENV",
+   "ENV, LFO",
    [
-    "ENVELOPE"
-   ]
-  ],
-  [
-   "LFO",
-   [
+    "ENVELOPE",
     "LFO 1",
     "LFO 2"
    ]
@@ -263,6 +258,7 @@
    [
     "DEVICES",
     "MIDI OUT",
+    "GEAR",
     "LANES",
     "MIDI IN",
     "CROW",

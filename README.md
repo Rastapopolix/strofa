@@ -66,6 +66,9 @@ all of it: the one page where a note is chosen and not a bar. A bar played over 
 **MIDI SETUP** (`src/setup.c`), after Tessera MIDI's: a group of pages with no button, opened by the settings' first row. The drums' lanes are `ln_` in `src/midi.c` (tag 5 in the image); `port_ask` has the host change two devices' places;
 `ii_oct` is Just Friends' and W/'s octave for each part.
 
+**GEAR** (`src/gear_cc.c`, tag 6 in the image): with a gear chosen for a part that plays by MIDI, twelve of its knobs send that gear's CCs too. `gc_block()` compares them with what was last sent, in the sound's interrupt, so it
+doesn't matter what changed them; one CC a block at most and 2 ms apart, so they never crowd out a note's end. A song opened or begun (`gc_quiet`), and undoing that (`song_no`), sends nothing. Gears are saved by number: only add at the end.
+
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
 
@@ -139,3 +142,6 @@ By Theo Dainis (Rastapopolix), made with Claude. The firmware stands on Tessera'
 Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). The 808 kit is Hügelton Instruments' and Kerem Kilic's, by way of Tessera; the 909 kit comes from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew Cieplak. No connection with M-VAVE.
 
 GPL-3.0-only: see `LICENSE`.
+
+The CC numbers in `src/gear_cc.c` are from [midi.guide](https://midi.guide) by Pencil Research and contributors ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), by way of Tessera's
+`web/midi_guide.json`: twelve picked for each of six devices. Syntakt's DRIVE and Monomachine's CUT are Strofa's choice among several.
