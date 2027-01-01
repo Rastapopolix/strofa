@@ -1096,6 +1096,9 @@
 #pragma push_macro("N_TWICE")
 #undef N_TWICE
 #define N_TWICE st_N_TWICE
+#pragma push_macro("OCTS")
+#undef OCTS
+#define OCTS st_OCTS
 #pragma push_macro("ORGAN")
 #undef ORGAN
 #define ORGAN st_ORGAN
@@ -1956,6 +1959,9 @@
 #pragma push_macro("V_NOTE")
 #undef V_NOTE
 #define V_NOTE st_V_NOTE
+#pragma push_macro("V_OCT")
+#undef V_OCT
+#define V_OCT st_V_OCT
 #pragma push_macro("V_ON")
 #undef V_ON
 #define V_ON st_V_ON
@@ -3894,6 +3900,9 @@
 #pragma push_macro("mon_view")
 #undef mon_view
 #define mon_view st_mon_view
+#pragma push_macro("moved_")
+#undef moved_
+#define moved_ st_moved_
 #pragma push_macro("moving")
 #undef moving
 #define moving st_moving

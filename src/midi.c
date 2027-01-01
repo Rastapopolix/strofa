@@ -42,20 +42,20 @@ static void let_(int i) { mo_n[i].on = 0; send_(mo_n[i].dev, 0x80 | mo_n[i].ch, 
 static void let_part(int p) { for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && (p < 0 || mo_n[i].p == p)) let_(i); }
 static int thru(int p) { return src_ == SRC_KEYS || src_ == SRC_TRS || (usb_host && src_ > 0 && as_dev[p] && as_dev[p] != src_); }      /* what came by USB does not go back where it came from */
 /* A note of a part's, on its way to be heard: sent, if the part plays by MIDI. 1: and not to sound here */
-static int out_note(int p, int n, int vel, float secs, int live)
+static int out_note(int p, int n, int key, int vel, float secs, int live)
 {
     if (as_out[p] == O_FM1) return 0;
     if (uses_crow(as_out[p])) {                              /* crow's, and never here */
         const int o = as_out[p], k = live && p == DRUMS ? as_drum(n) : n, d = k == 36 ? 0 : k >= 37 && k <= 39 ? 1 : k == 42 || k == 46 ? 2 : 3; int c = as_ch[p];
         if (p == DRUMS) c = o == O_CROW ? CR_TRIG + (c ? c - 1 : d) : c ? c : d + 1;
-        if (secs == 0.f) secs = .08f; jf_last = -1; crow_note(p, o, c, k, vel, secs < 0.f ? .3f : secs); if (jf_last >= 0 && live && p != DRUMS) jf_[jf_last].key = n; return 1;
+        if (secs == 0.f) secs = .08f; jf_last = -1; crow_note(p, o, c, k, vel, secs < 0.f ? .3f : secs); if (jf_last >= 0 && live && p != DRUMS) jf_[jf_last].key = key; return 1;
     }
     if (live && !thru(p)) return as_out[p] == O_MIDI; int ch = as_ch[p], at = 0, k = p == DRUMS && live ? as_drum(n) : n; const int dev = as_dev[p]; if (p == DRUMS) { const int l = lane_of(k); if (ln_.ch[l]) ch = ln_.ch[l] - 1; if (ln_.note[l] < 128) k = ln_.note[l]; }
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].ch == ch && mo_n[i].n == k && mo_n[i].dev == dev) let_(i);                 /* the same note again: let go first */
     if (p == BASS || p == LEAD) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].p == p && !mo_n[i].live && !live) let_(i);      /* one line */
     for (int i = 0; i < OUT_N; i++) { if (!mo_n[i].on) { at = i; break; } if (!mo_n[i].live && (mo_n[at].live || mo_n[i].left < mo_n[at].left)) at = i; }
     if (mo_n[at].on) let_(at);
-    mo_n[at].on = 1; mo_n[at].p = (u8)p; mo_n[at].ch = (u8)ch; mo_n[at].n = (u8)k; mo_n[at].dev = (u8)dev; mo_n[at].live = (u8)(live && p != DRUMS); mo_n[at].key = (u8)n; mo_n[at].left = lim(secs < 0.f ? 0 : (int)(secs * rate), (int)(rate * .04f), 1 << 28);
+    mo_n[at].on = 1; mo_n[at].p = (u8)p; mo_n[at].ch = (u8)ch; mo_n[at].n = (u8)k; mo_n[at].dev = (u8)dev; mo_n[at].live = (u8)(live && p != DRUMS); mo_n[at].key = (u8)key; mo_n[at].left = lim(secs < 0.f ? 0 : (int)(secs * rate), (int)(rate * .04f), 1 << 28);
     send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
 }
 static void out_up(int n) { for (int i = 0; i < II_V; i++) if (jf_[i].on && jf_[i].key == n) jf_let(i); for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }

@@ -786,6 +786,8 @@
 #pragma pop_macro("N_TURN")
 #undef N_TWICE
 #pragma pop_macro("N_TWICE")
+#undef OCTS
+#pragma pop_macro("OCTS")
 #undef ORGAN
 #pragma pop_macro("ORGAN")
 #undef OUTS
@@ -1362,6 +1364,8 @@
 #pragma pop_macro("V_NCHAIN")
 #undef V_NOTE
 #pragma pop_macro("V_NOTE")
+#undef V_OCT
+#pragma pop_macro("V_OCT")
 #undef V_ON
 #pragma pop_macro("V_ON")
 #undef V_OWNKEY
@@ -2656,6 +2660,8 @@
 #pragma pop_macro("mon_says")
 #undef mon_view
 #pragma pop_macro("mon_view")
+#undef moved_
+#pragma pop_macro("moved_")
 #undef moving
 #pragma pop_macro("moving")
 #undef mv_at
