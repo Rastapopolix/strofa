@@ -737,6 +737,9 @@
 #pragma push_macro("H_PS")
 #undef H_PS
 #define H_PS st_H_PS
+#pragma push_macro("H_TIED")
+#undef H_TIED
+#define H_TIED st_H_TIED
 #pragma push_macro("II_MOST")
 #undef II_MOST
 #define II_MOST st_II_MOST
@@ -1656,6 +1659,9 @@
 #pragma push_macro("TANH_Q15")
 #undef TANH_Q15
 #define TANH_Q15 st_TANH_Q15
+#pragma push_macro("TIES")
+#undef TIES
+#define TIES st_TIES
 #pragma push_macro("TIME_W")
 #undef TIME_W
 #define TIME_W st_TIME_W
@@ -2019,6 +2025,9 @@
 #pragma push_macro("V_SYNC")
 #undef V_SYNC
 #define V_SYNC st_V_SYNC
+#pragma push_macro("V_TIED")
+#undef V_TIED
+#define V_TIED st_V_TIED
 #pragma push_macro("V_TO")
 #undef V_TO
 #define V_TO st_V_TO
@@ -3411,6 +3420,9 @@
 #pragma push_macro("ii_t")
 #undef ii_t
 #define ii_t st_ii_t
+#pragma push_macro("ii_tie")
+#undef ii_tie
+#define ii_tie st_ii_tie
 #pragma push_macro("image")
 #undef image
 #define image st_image
@@ -4845,6 +4857,9 @@
 #pragma push_macro("strike")
 #undef strike
 #define strike st_strike
+#pragma push_macro("strike_")
+#undef strike_
+#define strike_ st_strike_
 #pragma push_macro("strikes")
 #undef strikes
 #define strikes st_strikes
@@ -4971,6 +4986,39 @@
 #pragma push_macro("tick")
 #undef tick
 #define tick st_tick
+#pragma push_macro("tie_chord")
+#undef tie_chord
+#define tie_chord st_tie_chord
+#pragma push_macro("tie_gen")
+#undef tie_gen
+#define tie_gen st_tie_gen
+#pragma push_macro("tie_has")
+#undef tie_has
+#define tie_has st_tie_has
+#pragma push_macro("tie_here")
+#undef tie_here
+#define tie_here st_tie_here
+#pragma push_macro("tie_id")
+#undef tie_id
+#define tie_id st_tie_id
+#pragma push_macro("tie_n")
+#undef tie_n
+#define tie_n st_tie_n
+#pragma push_macro("tie_off")
+#undef tie_off
+#define tie_off st_tie_off
+#pragma push_macro("tie_old")
+#undef tie_old
+#define tie_old st_tie_old
+#pragma push_macro("tie_set")
+#undef tie_set
+#define tie_set st_tie_set
+#pragma push_macro("tie_sig")
+#undef tie_sig
+#define tie_sig st_tie_sig
+#pragma push_macro("tie_step")
+#undef tie_step
+#define tie_step st_tie_step
 #pragma push_macro("tight")
 #undef tight
 #define tight st_tight
@@ -5109,6 +5157,9 @@
 #pragma push_macro("txn")
 #undef txn
 #define txn st_txn
+#pragma push_macro("tying")
+#undef tying
+#define tying st_tying
 #pragma push_macro("u16")
 #undef u16
 #define u16 st_u16
