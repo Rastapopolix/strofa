@@ -369,14 +369,14 @@ EXPORT(mix) ST_HOT float *mix(int n)
         if (ext_) { if (run && due_ && hold_ <= 0.f) { due_ = 0; tick(); left_ = spb; } } else if (run && left_ <= 0.f) { tick(); left_ += step_len(); }
         if (ck_new) { if (ck_at == n) ck_at = i; ck_ph = 0; ck_up = (u32)((ck_new == 2 ? 1760.f : 1320.f) / rate * 4294967296.f); ck_env = ck_new == 2 ? .4f : .22f; ck_by = 1.f - 180.f / rate; ck_new = 0; }
         int m = n - i; if (m > 32) m = 32; if (run && !ext_ && (float)m > left_) { m = (int)left_; if (m < 1) m = 1; }
-        turn_(m); pulses_out(m); answers_out(); later_out(m); duck += (1.f - duck) * (float)m / (rate * .11f); drums_out(i, m, (float)g.level[DRUMS] * .01f); moving(); riser_out(i, m, (float)g.level[DRUMS] * .01f); voices_out(i, m); i += m; hold_ -= (float)m; if (run) { left_ -= (float)m; if (ext_ && left_ < 0.f) left_ = 0.f; } else free_ += (float)m / spb;
+        turn_(m); bank_turn(m); pulses_out(m); answers_out(); later_out(m); duck += (1.f - duck) * (float)m / (rate * .11f); drums_out(i, m, (float)g.level[DRUMS] * .01f); moving(); riser_out(i, m, (float)g.level[DRUMS] * .01f); voices_out(i, m); i += m; hold_ -= (float)m; if (run) { left_ -= (float)m; if (ext_ && left_ < 0.f) left_ = 0.f; } else free_ += (float)m / spb;
     }
     room_out(n); for (int i = 0; i < n; i++) out[n + i] = out[BLOCK + i]; if (ck_at < n) click_out(ck_at, n); return out;
 }
 EXPORT(notes) const ev_t *notes(int si, int p) { return bk(si)[p]; }
 EXPORT(count) int count(int si, int p) { return bn(si)[p]; }
 EXPORT(sound_name) const char *sound_name(int p, int i) { return i < sounds(p) ? SND[p][i].name : ""; }
-EXPORT(engine_name) const char *engine_name(int p, int i) { return p == DRUMS ? "KIT" : WAVE_N[SND[p][i % SOUNDS].wave]; }
+EXPORT(engine_name) const char *engine_name(int p, int i) { return p == DRUMS ? "KIT" : WAVE_N[SND[p][lim(i, 0, sounds(p) - 1)].wave]; }
 /* a note played by the page's sample tunes: kept as if from the keys, not sounding; add() after the last */
 EXPORT(sample) void sample(int first, int at, int len, int n) { if (first) { caps = 0; cap_run = 0; } if (caps < CAPS) cap[caps++] = (cap_t){(float)at, (float)len, (u8)n, 96, 0}; }
 EXPORT(scale_title) const char *scale_title(int i) { return SCALE_[lim(i, 0, SCALES - 1)].title; }

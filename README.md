@@ -87,7 +87,7 @@ in Achuma, Carpincho, Insular and Ferric.
 **crow** (`src/crow.c`, after Achuma's): a part can play crow's outputs, Just Friends or W/ in place of the FM-1's sound; crow's inputs can be the clock, the key or a reset. Nothing is sent until a setting uses
 it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
 
-**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), then six chip sounds a part; twelve drum kits: eight of sines and noise, two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera), and the two chips'. A song
+**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), then six chip sounds a part; the pads have four more, on BANK (`src/bank.c`: Unari's bank of harmonics for two sides, kept in two waves that all the voices read, one harmonic of one side worked out again every 128 samples, so a chord costs twice what it does on WARM, a fifth more than on SILK); twelve drum kits: eight of sines and noise, two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera), and the two chips'. A song
 keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
 

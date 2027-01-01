@@ -27,7 +27,7 @@ void *memcpy(void *, const void *, __SIZE_TYPE__); void *memset(void *, int, __S
 #define ST_BLOCK 2048
 #define ST_BUILD "BROWSER"
 #endif
-enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 32, SOUNDS = 19, KITS = 12, SYN = 20, FXS = 12, LAYERS = 3 };
+enum { DRUMS, BASS, PADS, LEAD, COUNTER, PARTS, SECS = 4, BARS = 8, NOTES = 72, BAKED = 200, CHAIN = 32, SOUNDS = 19, PADS_N = 23, SND_N = 23, KITS = 12, SYN = 20, FXS = 12, LAYERS = 3 };
 enum { K_OWN, K_CONTRAST, K_LIFT, K_BREAK };                 /* how a section was made; K_OWN: played, or the first */
 enum { I_WHOLE, I_INTRO, I_OUTRO, I_BEATS, I_GROOVE, I_RIDE, I_BREAK, I_BUILD, I_DROP, I_OUT, I_LIVE, HOWS };      /* how the chain plays a section: a song's three, then a track's (play.c, LAYER) */
 enum { Q_OFF, Q_SNAP, Q_WHITE, Q_ALL, Q_CHRD, Q_HARM, QNTS };      /* how the keys meet the scale (keys.c) */
