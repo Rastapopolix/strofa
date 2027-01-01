@@ -2190,6 +2190,12 @@
 #pragma pop_macro("jf_last")
 #undef jf_let
 #pragma pop_macro("jf_let")
+#undef jf_line
+#pragma pop_macro("jf_line")
+#undef jf_rest
+#pragma pop_macro("jf_rest")
+#undef jf_wake
+#pragma pop_macro("jf_wake")
 #undef kb_
 #pragma pop_macro("kb_")
 #undef kb_at

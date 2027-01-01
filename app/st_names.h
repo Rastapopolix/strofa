@@ -3195,6 +3195,15 @@
 #pragma push_macro("jf_let")
 #undef jf_let
 #define jf_let st_jf_let
+#pragma push_macro("jf_line")
+#undef jf_line
+#define jf_line st_jf_line
+#pragma push_macro("jf_rest")
+#undef jf_rest
+#define jf_rest st_jf_rest
+#pragma push_macro("jf_wake")
+#undef jf_wake
+#define jf_wake st_jf_wake
 #pragma push_macro("kb_")
 #undef kb_
 #define kb_ st_kb_

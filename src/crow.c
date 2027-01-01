@@ -14,10 +14,10 @@ static volatile u8 crow_here, host_on;                                   /* the 
 static u8 cw_clk, cw_in[2], cw_glide, cw_zero = 48;                      /* the settings: the output that clocks, 0 none; the inputs; pitch's glide, 0-100; the note at 0 V */
 static char cq_[CQ]; static volatile u32 cqw_, cqr_;
 static u8 use_, was_crow, as_in[2], act_[4], act_v[4]; static int act_ms[4], glide_at[2], jf_at, ws_at, scan_, ii_left; static float ii_t;
-static struct { u8 on, p; int left, key; } jf_[6]; static int jf_last;    /* JF's voices still held, in samples; key: which of your keys holds it, -1 none */
+static struct { u8 on, p; int left, key, mv, lv; } jf_[6]; static int jf_last, jf_rest;      /* JF's voices still held, in samples; key: which of your keys holds it, -1 none; mv: its pitch; lv: its level if JF is still to be told */
 static char cl_[40]; static int cln_; static volatile u8 edge_, reset_, volt_; static volatile int volts_in;
 static volatile int key_want;                                            /* crow's key, + 1: for the screen's loop to set, as the parts are worked out again */
-static void crow_boot(void) { key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
+static void crow_boot(void) { jf_rest = 0; key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
 EXPORT(crow_wants_) int crow_wants_(void) { return cqw_ != cqr_; }
 EXPORT(crow_take_) u32 crow_take_(u8 *b, u32 most)                       /* whole lines, as many as fit; a long one in pieces */
 {
@@ -52,7 +52,11 @@ static char *fire_(char *d, int o, int env, int ms, int v)
     }
     d = cs_(d, "output["); *d++ = (char)('1' + o); return cs_(d, "]()");
 }
-static void jf_let(int i) { char b[48]; jf_[i].on = 0; if (crow_here && was_crow) line_out(b, cs_(cv_(cs_(b, "ii.jf.play_voice("), (i + 1) * 1000), ",0,0)")); }
+/* JF rings its voices as it goes into mode(1), and crow gives an ii call up after two tries: so it has 0.3 s to itself (jf_rest, in samples), and the voices still held then are struck.
+ * A voice is let go at its own pitch: at 0 V its tail would jump to C3 */
+static void jf_line(int i, int lv) { char b[64], *d = cv_(cs_(b, "ii.jf.play_voice("), (i + 1) * 1000); *d++ = ','; d = cv_(d, jf_[i].mv); *d++ = ','; line_out(b, cs_(cv_(d, lv), ")")); }
+static void jf_let(int i) { const int told = !jf_[i].lv; jf_[i].on = 0; jf_[i].lv = 0; if (told && crow_here && was_crow) jf_line(i, 0); }
+static void jf_wake(int n) { if (jf_rest <= 0 || (jf_rest -= n) > 0) return; for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].lv) { if (crow_here && was_crow) jf_line(i, jf_[i].lv); jf_[i].lv = 0; } }
 static int uses_crow(int o) { return o >= 3 && o < OUTS; }
 static void crow_note(int p, int o, int ch, int nt, int vel, float secs)
 {
@@ -68,7 +72,8 @@ static void crow_note(int p, int o, int ch, int nt, int vel, float secs)
     ii_left--; int jf = o == 4, n = ch;
     if (jf && (n < 1 || n > 6)) { int i = 0; while (i < 6 && jf_[(jf_at + i) % 6].on) i++; n = (jf_at + (i < 6 ? i : 0)) % 6 + 1; jf_at = n % 6; }      /* ANY: the next voice not held, else the next */
     if (!jf && (n < 1 || n > 4)) { n = ws_at + 1; ws_at = (ws_at + 1) & 3; }
-    d = cs_(d, jf ? "ii.jf.play_voice(" : "ii.wsyn.play_voice("); d = cv_(d, n * 1000); *d++ = ','; d = cv_(d, volts_(nt, 48)); *d++ = ','; d = cs_(cv_(d, lv * 100), ")"); line_out(b, d);
+    if (jf) { jf_[n - 1].mv = volts_(nt, 48); const int late = jf_rest > 0 || !(use_ & 2u); jf_[n - 1].lv = late ? (lv ? lv : 1) * 100 : 0; if (!late) jf_line(n - 1, lv * 100); }
+    else { d = cs_(d, "ii.wsyn.play_voice("); d = cv_(d, n * 1000); *d++ = ','; d = cv_(d, volts_(nt, 48)); *d++ = ','; d = cs_(cv_(d, lv * 100), ")"); line_out(b, d); }
     if (jf) { jf_[n - 1].on = 1; jf_[n - 1].p = (u8)p; jf_[n - 1].left = (int)(secs * rate); jf_[n - 1].key = -1; jf_last = n - 1; }
 }
 static const char *const IN_[INS] = {"'none')", "'change',1,0.1,'rising')", "'stream',0.05)", "'change',1,0.1,'rising')"};
@@ -80,7 +85,7 @@ static void crow_setup(u32 w)                                            /* crow
     if (!was_crow && !w && !cw_in[0] && !cw_in[1]) return;
     if (CQ - (cqw_ - cqr_) < 300u) return;                               /* (all of it, or later) */
     if (!was_crow) { was_crow = 1; use_ = 0; line_out(b, cs_(b, "crow.reset()")); for (i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = 0; for (i = 0; i < 6; i++) jf_[i].on = 0; }
-    if ((w ^ use_) & 2u) line_out(b, cs_(b, w & 2u ? "ii.pullup(true) ii.jf.mode(1)" : "ii.jf.play_voice(0,0,0) ii.jf.mode(0)"));
+    if ((w ^ use_) & 2u) { jf_rest = w & 2u ? (int)(rate * .3f) : 0; line_out(b, cs_(b, w & 2u ? "ii.pullup(true) ii.jf.mode(1)" : "ii.jf.play_voice(0,0,0) ii.jf.mode(0)")); }
     if (w & ~(u32)use_ & 4u) line_out(b, cs_(b, "ii.pullup(true) ii.wsyn.ar_mode(1)"));
     for (n = 0; n < 2; n++) if (as_in[n] != cw_in[n]) { d = cs_(b, "input["); *d++ = (char)('1' + n); line_out(b, cs_(cs_(d, "].mode("), IN_[cw_in[n] % INS])); as_in[n] = cw_in[n]; }
     use_ = (u8)w;
@@ -88,6 +93,7 @@ static void crow_setup(u32 w)                                            /* crow
 static void crow_block(int n, u32 w)
 {
     for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].key < 0 && (!run || (jf_[i].left -= n) <= 0)) jf_let(i);
+    jf_wake(n);
     ii_t += (float)n; if (ii_t > rate * .005f) { ii_t = 0.f; if (ii_left < II_MOST) ii_left++; }
     if ((scan_ -= n) <= 0 || (crow_here && !was_crow)) { scan_ = (int)(rate * .02f); crow_setup(w); }
     if (volt_) { volt_ = 0; int c = volts_in, pc = (c + 1200000 + 50) / 100, near = c - ((c + 1200000 + 50) / 100 * 100 - 1200000); if (near > -40 && near < 40 && (pc % 12) != g.key) key_want = pc % 12 + 1; }      /* cents from C; between two notes it stays */
