@@ -74,7 +74,7 @@ static void picture(int c)
     switch (page_) {
     case PG_DRUM:                                            /* the map, where you are on it, and the first bar it makes: hats, snares, kicks */
         for (int i = 0; i < 53; i += 2) { dot(i, 53, c | FAINT); dot(i, 105, c | FAINT); dot(0, 53 + i, c | FAINT); dot(52, 53 + i, c | FAINT); } for (int i = 13; i < 52; i += 13) for (int j = 13; j < 52; j += 13) dot(i, 53 + j, c | FAINT);
-        { const int mx = 3 + s->x * 46 / 255, my = 102 - s->y * 46 / 255; seg_((float)mx, 54.f, (float)mx, 104.f, c | FAINT); seg_(1.f, (float)my, 51.f, (float)my, c | FAINT); rect(mx - 2, my - 2, 5, 5, INK_W); }
+        { const int mx = 3 + s->x * 46 / 255, my = 102 - s->y * 46 / 255; seg_((float)mx, 54.f, (float)mx, 104.f, c | FAINT); seg_(1.f, (float)my, 51.f, (float)my, c | FAINT); rect(mx - 2, my - 2, 5, 5, INK_W); const int nx = 3 + sp_[g.cur].x * 46 / 255, ny = 102 - sp_[g.cur].y * 46 / 255; if (nx != mx || ny != my) { rect(nx - 1, ny - 1, 3, 3, c); dot(nx, ny, 0); } }      /* (and where MOVE has it) */
         for (int i = 0; i < 16; i++) for (int r = 0; r < 3; r++) dot(60 + i * 15 / 4, 62 + 18 * r, c | FAINT);
         for (int i = 0; i < bn(sec_now())[DRUMS]; i++) { const ev_t e = bk(sec_now())[DRUMS][i]; if (e.at < 16) rect(59 + e.at * 15 / 4, 60 + 18 * (e.n == 36 ? 2 : e.n == 42 || e.n == 46 || e.n == 49 ? 0 : 1), 3, 5, run && (at_ & 15) == e.at ? INK_W : c); } break;
     case PG_SOUND: { char b[22]; copy(b, SND[p][g.sound[p]].name, 12); int k = 0; while (b[k]) k++; copy(b + k, ", ", 3); copy(b + k + 2, engine_name(p, g.sound[p]), 9); mid_(54, b, INK_W); lane_(p, 67, 40); break; }

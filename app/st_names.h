@@ -699,6 +699,9 @@
 #pragma push_macro("GEN_GRIDS_NODE")
 #undef GEN_GRIDS_NODE
 #define GEN_GRIDS_NODE st_GEN_GRIDS_NODE
+#pragma push_macro("GOES_")
+#undef GOES_
+#define GOES_ st_GOES_
 #pragma push_macro("GROUND_")
 #undef GROUND_
 #define GROUND_ st_GROUND_
@@ -1566,6 +1569,9 @@
 #pragma push_macro("RING")
 #undef RING
 #define RING st_RING
+#pragma push_macro("ROSE")
+#undef ROSE
+#define ROSE st_ROSE
 #pragma push_macro("ROW")
 #undef ROW
 #define ROW st_ROW
@@ -2537,6 +2543,9 @@
 #pragma push_macro("build_drums")
 #undef build_drums
 #define build_drums st_build_drums
+#pragma push_macro("busier")
+#undef busier
+#define busier st_busier
 #pragma push_macro("busy_")
 #undef busy_
 #define busy_ st_busy_
@@ -2564,6 +2573,9 @@
 #pragma push_macro("calls")
 #undef calls
 #define calls st_calls
+#pragma push_macro("calmer")
+#undef calmer
+#define calmer st_calmer
 #pragma push_macro("cap")
 #undef cap
 #define cap st_cap
@@ -3192,6 +3204,9 @@
 #pragma push_macro("ends_")
 #undef ends_
 #define ends_ st_ends_
+#pragma push_macro("energy_")
+#undef energy_
+#define energy_ st_energy_
 #pragma push_macro("engine_name")
 #undef engine_name
 #define engine_name st_engine_name
@@ -4197,6 +4212,9 @@
 #pragma push_macro("moved_")
 #undef moved_
 #define moved_ st_moved_
+#pragma push_macro("moved_bar")
+#undef moved_bar
+#define moved_bar st_moved_bar
 #pragma push_macro("moving")
 #undef moving
 #define moving st_moving
@@ -4338,6 +4356,9 @@
 #pragma push_macro("on_setup")
 #undef on_setup
 #define on_setup st_on_setup
+#pragma push_macro("ones_")
+#undef ones_
+#define ones_ st_ones_
 #pragma push_macro("open_")
 #undef open_
 #define open_ st_open_
@@ -4452,6 +4473,9 @@
 #pragma push_macro("past_slot")
 #undef past_slot
 #define past_slot st_past_slot
+#pragma push_macro("pat_")
+#undef pat_
+#define pat_ st_pat_
 #pragma push_macro("pc_at")
 #undef pc_at
 #define pc_at st_pc_at
@@ -5226,9 +5250,18 @@
 #pragma push_macro("sounds")
 #undef sounds
 #define sounds st_sounds
+#pragma push_macro("sp_")
+#undef sp_
+#define sp_ st_sp_
 #pragma push_macro("spb")
 #undef spb
 #define spb st_spb
+#pragma push_macro("spot_")
+#undef spot_
+#define spot_ st_spot_
+#pragma push_macro("spot_t")
+#undef spot_t
+#define spot_t st_spot_t
 #pragma push_macro("src_")
 #undef src_
 #define src_ st_src_

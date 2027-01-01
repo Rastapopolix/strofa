@@ -36,7 +36,7 @@ static void knobs_as(void)                                    /* their names and
         if (on) { kf_[0] = y[0] * 100 / 16; kf_[1] = y[1] * 100 / 15; kf_[2] = y[2]; copy(kv_[3], T[y[3]], 8); if (!y[0]) copy(kv_[0], "OWN", 8); }
     }
     else if (page_ == PG_KIT) { static const char *const N[DGS] = {"KICK", "SNARE", "HATS", "PERC"}; for (int i = 0; i < DGS; i++) { copy(kn_[i], N[i], 6); num(kv_[i], 100 + g.dr_lev[i]); kf_[i] = (100 + g.dr_lev[i]) * 100 / DR_MOST; } }
-    else if (page_ == PG_FILL) { static const char *const T[3] = {"OFF", "BAR 4", "BAR 2"}; copy(kn_[0], "FILL", 6); if (g.dr_fill < 2) copy(kv_[0], g.dr_fill ? "OFF" : "AUTO", 6); else num(kv_[0], kf_[0] = (g.dr_fill - 1) * 10); copy(kn_[1], "TURN", 6); copy(kv_[1], T[g.dr_turn], 6); }
+    else if (page_ == PG_FILL) { static const char *const T[3] = {"OFF", "BAR 4", "BAR 2"}; copy(kn_[0], "FILL", 6); if (g.dr_fill < 2) copy(kv_[0], g.dr_fill ? "OFF" : "AUTO", 6); else num(kv_[0], kf_[0] = (g.dr_fill - 1) * 10); copy(kn_[1], "TURN", 6); copy(kv_[1], T[g.dr_turn], 6); copy(kn_[2], "MOVE", 6); num(kv_[2], kf_[2] = g.dr_move); }
     else if (page_ == PG_NEW) { copy(kn_[0], "DRUMS", 6); copy(kv_[0], way_name(g.dr_way), 8); }
     else if (page_ == PG_RHY) { copy(kn_[0], "RHYME", 6); copy(kv_[0], RH_N[g.rhyme[g.cur]], 8); }
     else if (on_bars()) bars_knobs();
@@ -169,7 +169,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
     else if (page_ == PG_PROG) prog_turn(i, o);
     else if (page_ == PG_SECT) { if (i == 0) section_step(o); else if (i == 2) { if (!(o > 0 ? grow_() : shrink_())) say(o > 0 ? "8 BARS IS THE MOST" : s->bars > 2 ? "YOURS IS THIS LONG" : "2 IS THE LEAST"); } else if (i == 1) set(V_BPM, 0, g.bpm + d); else set(V_SWING, 0, g.swing + d); }
     else if (page_ == PG_KIT) set(V_DRUM, 3 + i, 100 + g.dr_lev[i] + d);
-    else if (page_ == PG_FILL) { if (i < 2) set(V_DRUM, 1 + i, (i ? g.dr_turn : g.dr_fill) + o); }
+    else if (page_ == PG_FILL) { if (i < 2) set(V_DRUM, 1 + i, (i ? g.dr_turn : g.dr_fill) + o); else if (i == 2) set(V_DRUM, 8, g.dr_move + d); }
     else if (page_ == PG_NEW) { set(V_DRUM, 0, g.dr_way + o); say(way_name(g.dr_way)); }
     else if (page_ == PG_ORD && save_) set(V_DRUM, 16 + 4 * ord_at() + i, own_of(ord_at(), i) + o);
     else if (page_ == PG_ORD) { const int at = ord_at(); if (i == 0) ord_ = lim(at + o, 0, g.nchain - 1); else if (i == 1) { int c = g.chain[at]; do c += o; while (c >= 0 && c < SECS && !g.s[c].used); set(V_CHAIN, at, c); } else if (i == 2) set(V_HOW, at, g.how[at] == I_LIVE ? o < 0 ? I_OUT : I_LIVE : g.how[at] + o); else song_long(o); }

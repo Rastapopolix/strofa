@@ -79,12 +79,13 @@ static int map_level(const sec_t *s, int x, int y, int step, int part)
     int a = n[i * 5 + j][o], b = n[(i + 1) * 5 + j][o], c = n[i * 5 + j + 1][o], d = n[(i + 1) * 5 + j + 1][o];
     a = (a * (255 - fx) + b * fx) >> 8; c = (c * (255 - fx) + d * fx) >> 8; return (a * (255 - fy) + c * fy) >> 8;
 }
-static int drum_level(const sec_t *s, int step, int part) { return map_level(s, lim(s->x + drum_dx, 0, 255), lim(s->y + drum_dy, 0, 255), step, part); }
 static int thin(const sec_t *s, int part)                    /* how full the drums are here, by what the section is for */
 {
     int d = s->dens; if (s->kind == K_LIFT) d += 14; if (s->kind == K_CONTRAST) d -= 6; if (s->kind == K_BREAK) d = part == 2 ? d - 12 : 0;
     return lim(d, 0, 100);
 }
+#include "spot.c"
+static int drum_level(const sec_t *s, int step, int part) { const spot_t *o = spot_((int)(s - g.s)); return map_level(s, lim(o->x + drum_dx, 0, 255), lim(o->y + drum_dy, 0, 255), step, part); }
 static int hit(const sec_t *s, int step, int part) { int d = thin(s, part), l = drum_level(s, step & 15, part); return d && l > 255 - d * 255 / 100 ? l > 192 ? 2 : 1 : 0; }
 
 /* ---- writing notes ---- */
@@ -392,7 +393,7 @@ static void write_part(int si, int p, int go)                /* its notes, into 
 #include "rhyme.c"
 static void bake_one(int si)
 {
-    static phrase_t t; int mine; const sec_t *s = &g.s[si]; memset(bn(si), 0, PARTS); if (!s->used) return;
+    static phrase_t t; int mine; const sec_t *s = &g.s[si]; memset(bn(si), 0, PARTS); if (!s->used) return; (void)spot_(si);
     const phrase_t *f = tune_of(si, &t, &mine); const int go = started(si);
     static ev_t raw[BAKED]; W = raw; wn = 0; memset(chord(si), 0, BARS);
     if (f) { static phrase_t o; int units = s->bars / f->bars; for (int u = 0; u < units; u++) { grow_unit(f, &o, unit_kind(u, units), s->p[LEAD].stray, (u32)s->p[LEAD].seed + 5u); for (int i = 0; i < o.n; i++) { int same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == o.e[i].at && f->e[j].n == o.e[i].n) same = 1; put(o.e[i].at + u * f->bars * 16, o.e[i].len, o.e[i].n, 90 | (mine && same ? MINE : 0)); } } if (units < 1) for (int i = 0; i < f->n; i++) if (f->e[i].at < s->bars * 16) raw[wn++] = f->e[i]; }
