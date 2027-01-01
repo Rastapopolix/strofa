@@ -34,14 +34,16 @@ static void scale_in(void)
         sc.third[i] = (u8)a; sc.fifth[i] = (u8)b;
     }
 }
+/* A song that was moved to another key (transpose.c) is made as it was, only higher or lower: steps are counted from the keynote it had, moved as far (base_), and heights that the parts keep to move too (+ g.key_by) */
+static int base_(void) { return (g.key - g.key_by + 24) % 12 + g.key_by; }
 static int deg_of(int n, int *off)                           /* a note as steps of the scale from the key's lowest, and what is left over */
 {
-    int k = n - g.key, o = 0, i = sc.n - 1; while (k < 0) { k += 12; o--; } while (k > 11) { k -= 12; o++; }
+    int k = n - base_(), o = 0, i = sc.n - 1; while (k < 0) { k += 12; o--; } while (k > 11) { k -= 12; o++; }
     while (i && sc.key[i] > k) i--;
     if (off) *off = k - sc.key[i];
     return o * sc.n + i;
 }
-static int note_of(int d) { int o = 0; while (d < 0) { d += sc.n; o--; } while (d >= sc.n) { d -= sc.n; o++; } return lim(g.key + 12 * o + sc.key[d], 0, 127); }
+static int note_of(int d) { int o = 0; while (d < 0) { d += sc.n; o--; } while (d >= sc.n) { d -= sc.n; o++; } return lim(base_() + 12 * o + sc.key[d], 0, 127); }
 static int mod_(int d) { d %= sc.n; return d < 0 ? d + sc.n : d; }
 static int tone_(int c, int k) { return c + (k == 1 ? sc.third[c] : k == 2 ? sc.fifth[c] : k == 3 ? sc.n : k == 4 ? sc.n + sc.third[c] : 0); }      /* the chord on step c: its root, third, fifth, and the first two again */
 static int near_(int m) { return m > sc.n / 2 ? m - sc.n : m < -(sc.n / 2) ? m + sc.n : m; }      /* a move from chord to chord, the short way */
@@ -137,14 +139,14 @@ static void turn_into(const phrase_t *f, phrase_t *o, int kind, u32 sd)
 {
     *o = *f; if (!f->n) return; seed(sd, (u32)kind * 31u, 5); const int all = f->bars * 16; int d[NOTES], mean = 0; for (int i = 0; i < f->n; i++) { d[i] = deg_of(f->e[i].n, 0); mean += f->e[i].n; } mean /= f->n;
     if (kind == K_LIFT) {                                    /* higher, and busier: the tune you know, with its arms up */
-        int up = 2 + pick(3); if (mean < 64) up += 3; if (mean > 76) up = 2;
+        int up = 2 + pick(3); if (mean < 64 + g.key_by) up += 3; if (mean > 76 + g.key_by) up = 2;
         for (int i = 0; i < f->n; i++) { o->e[i].n = (u8)note_of(d[i] + up); o->e[i].vel = (u8)lim(o->e[i].vel + 12, 1, 127); }
         for (int i = 0; i < o->n && o->n < NOTES - 1; i++) if (o->e[i].len >= 4 && chance(60)) { ev_t e = o->e[i]; int h = e.len >= 8 ? 4 : 2; e.at = (u8)(e.at + e.len - h); e.len = (u8)h; o->e[i].len = (u8)(o->e[i].len - h); e.n = (u8)note_of(deg_of(e.n, 0) + (chance(70) ? 1 : 2)); for (int j = o->n; j > i + 1; j--) o->e[j] = o->e[j - 1]; o->e[i + 1] = e; o->n++; i++; }
     } else if (kind == K_CONTRAST) {                         /* its second half first, turned over, with fewer and longer notes */
         int half = all / 2, k = 0, ax = d[0]; phrase_t t; memset(&t, 0, sizeof t); t.bars = f->bars;
         for (int i = 0; i < f->n; i++) { ev_t e = f->e[i]; e.at = (u8)((e.at + half) % all); if (e.at % 4 && e.at % 4 != 2) continue; if (e.at % 4 && chance(45)) continue; e.n = (u8)note_of(2 * ax - d[i] + 2); t.e[t.n++] = e; }
         if (!t.n) t.e[t.n++] = f->e[0]; sort(t.e, t.n);
-        for (int i = 0; i < t.n; i++) { int to = i + 1 < t.n ? t.e[i + 1].at : all; if (to <= t.e[i].at) continue; t.e[i].len = (u8)lim(to - t.e[i].at, 1, 10); while (t.e[i].n < 55) t.e[i].n += 12; while (t.e[i].n > 84) t.e[i].n -= 12; o->e[k++] = t.e[i]; }
+        for (int i = 0; i < t.n; i++) { int to = i + 1 < t.n ? t.e[i + 1].at : all; if (to <= t.e[i].at) continue; t.e[i].len = (u8)lim(to - t.e[i].at, 1, 10); while (t.e[i].n < 55 + g.key_by) t.e[i].n += 12; while (t.e[i].n > 84 + g.key_by) t.e[i].n -= 12; o->e[k++] = t.e[i]; }
         o->n = (u8)k;
     } else {                                                 /* only its bones: what falls on the half bar, held */
         int k = 0; for (int i = 0; i < f->n; i++) { if (k && f->e[i].at < o->e[k - 1].at + 8) continue; o->e[k] = f->e[i]; o->e[k].vel = (u8)(f->e[i].vel * 3 / 4); k++; }
@@ -261,14 +263,14 @@ static void find_chords(int si, const ev_t *tune, int nt) { chords_found(si, tun
 /* ---- what each part plays by itself ---- */
 static void own_line(int si, int part, phrase_t *o, const phrase_t *beat)      /* no tune was played: two bars of one, on the chords. beat: its rhythm, if that was; its notes come next to each other, on the chord where it counts */
 {
-    const part_t *p = &g.s[si].p[part]; const char *const *R = LINE_R; const int all = beat && beat->bars > 2 ? beat->bars * 16 : 32, low = part == COUNTER ? 52 : 60, top = part == COUNTER ? 72 : 81; seed(p->seed + (part == COUNTER ? 51u : 11u), (u32)si, g.s[si].cseed); const char *r = R[pick(6)], *q = chance(60) ? r : R[pick(6)]; int d = 5 * sc.n + tone_(chord(si)[0], pick(3)), n = 0, l = 0, vl = 0; if (note_of(d) > top - 5) d -= sc.n;
+    const part_t *p = &g.s[si].p[part]; const char *const *R = LINE_R; const int all = beat && beat->bars > 2 ? beat->bars * 16 : 32, low = (part == COUNTER ? 52 : 60) + g.key_by, top = (part == COUNTER ? 72 : 81) + g.key_by; seed(p->seed + (part == COUNTER ? 51u : 11u), (u32)si, g.s[si].cseed); const char *r = R[pick(6)], *q = chance(60) ? r : R[pick(6)]; int d = 5 * sc.n + tone_(chord(si)[0], pick(3)), n = 0, l = 0, vl = 0; if (note_of(d) > top - 5) d -= sc.n;
     for (int at = 0; at < all && n < NOTES; at++) { if (beat ? !(l = beat_(beat, at, &vl)) : (at < 16 ? r : q)[at & 15] != 'x' || (at > 27)) continue; int c = chord_at(si, at); if (at) d += chance(70) ? chance(50) ? 1 : -1 : chance(50) ? 2 : -2; if (note_of(d) > top) d -= 3; if (note_of(d) < low) d += 3; if (at % 4 == 0) d = to_chord(d, c, chance(50)); o->e[n++] = (ev_t)EV_((u8)at, (u8)(beat ? l : 2), (u8)note_of(d), (u8)(beat ? vl : at % 8 ? 78 : 96)); }
     o->n = (u8)n; o->bars = (u8)(all / 16); if (beat) return; for (int i = 0; i < n; i++) o->e[i].len = (u8)lim((i + 1 < n ? o->e[i + 1].at : 32) - o->e[i].at, 1, 6);
 }
-static int root_note(int c, int was) { int n = note_of(c) % 12 + 24, b = n, bd = 99; for (; n < 47; n += 12) if (n >= 29) { int e = iabs(n - was) + (n > 43 ? 4 : 0); if (e < bd) { bd = e; b = n; } } return b; }
+static int root_note(int c, int was) { int n = (note_of(c + sc.n) - g.key_by) % 12 + 24, b = n, bd = 99; was -= g.key_by; for (; n < 47; n += 12) if (n >= 29) { int e = iabs(n - was) + (n > 43 ? 4 : 0); if (e < bd) { bd = e; b = n; } } return b + g.key_by; }
 static void own_bass(int si, const phrase_t *beat)           /* beat: your rhythm for it; else one of ours */
 {
-    const char *const *R = BASS_R; const sec_t *s = &g.s[si]; const part_t *p = &s->p[BASS]; int how = p->seed % 6, was = 36, vl = 0; if (beat) how = p->seed & 3 ? 1 + p->seed % 3 : 0; else if (s->kind == K_BREAK) how = 4; else if (s->kind == K_LIFT && p->seed < 6 && how != 2) how = 5; seed(p->seed + 23u, (u32)si, 9);
+    const char *const *R = BASS_R; const sec_t *s = &g.s[si]; const part_t *p = &s->p[BASS]; int how = p->seed % 6, was = 36 + g.key_by, vl = 0; if (beat) how = p->seed & 3 ? 1 + p->seed % 3 : 0; else if (s->kind == K_BREAK) how = 4; else if (s->kind == K_LIFT && p->seed < 6 && how != 2) how = 5; seed(p->seed + 23u, (u32)si, 9);
     for (int b = 0; b < s->bars; b++) {
         int c = chord(si)[b], r = root_note(c, was), nx = chord(si)[(b + 1) % s->bars], at[17], n = 0; was = r;
         for (int k = 0; k < 16; k++) if (beat ? beat_(beat, b * 16 + k, &vl) : how ? R[how][k] == 'x' : !k || (hit(s, k, 0) && !(k & 1))) at[n++] = k;
@@ -282,25 +284,25 @@ static void own_bass(int si, const phrase_t *beat)           /* beat: your rhyth
 }
 static void own_pads(int si, const phrase_t *beat)
 {
-    const sec_t *s = &g.s[si]; const part_t *p = &s->p[PADS]; int how = p->seed % 4, was[3] = {55, 60, 64}, rich = p->stray; if (beat) for (int i = 0; i < 3; i++) was[i] += p->seed % 4 == 1 ? 7 : p->seed % 4 == 2 ? -5 : p->seed % 4 == 3 ? 4 : 0; if (s->kind == K_BREAK) how = 0; if (s->kind == K_LIFT && !how) how = 1; seed(p->seed + 41u, (u32)si, 2);
+    const sec_t *s = &g.s[si]; const part_t *p = &s->p[PADS]; int how = p->seed % 4, was[3] = {55 + g.key_by, 60 + g.key_by, 64 + g.key_by}, rich = p->stray; if (beat) for (int i = 0; i < 3; i++) was[i] += p->seed % 4 == 1 ? 7 : p->seed % 4 == 2 ? -5 : p->seed % 4 == 3 ? 4 : 0; if (s->kind == K_BREAK) how = 0; if (s->kind == K_LIFT && !how) how = 1; seed(p->seed + 41u, (u32)si, 2);
     for (int b = 0; b < s->bars; b++) {
         const int ty = ctype(si)[b]; int c = chord(si)[b], best = 999, v[3] = {0}, t[3];
         for (int inv = 0; inv < 3; inv++) for (int o = 4; o < 6; o++) {                             /* the way to play it that moves the hand least */
             int d = o * sc.n; t[0] = d + ptone_(c, inv > 0 ? 3 : 0, ty); t[1] = d + ptone_(c, inv > 1 ? 4 : 1, ty); t[2] = d + ptone_(c, 2, ty); for (int i = 0; i < 2; i++) for (int j = 0; j < 2; j++) if (t[j] > t[j + 1]) { int q = t[j]; t[j] = t[j + 1]; t[j + 1] = q; }
-            int m = 0, lo = note_of(t[0]), hi = note_of(t[2]); for (int i = 0; i < 3; i++) m += iabs(note_of(t[i]) - was[i]); if (lo < 50) m += 40; if (hi > 74) m += 40; if (m < best) { best = m; for (int i = 0; i < 3; i++) v[i] = t[i]; }
+            int m = 0, lo = note_of(t[0]), hi = note_of(t[2]); for (int i = 0; i < 3; i++) m += iabs(note_of(t[i]) - was[i]); if (lo < 50 + g.key_by) m += 40; if (hi > 74 + g.key_by) m += 40; if (m < best) { best = m; for (int i = 0; i < 3; i++) v[i] = t[i]; }
         }
         int add = rich > 20 && chance(rich) ? c + sc.n - 1 : -1; if (ty) add = ty == PT_7 ? c + sc.n - 1 : ty == PT_9 ? c + sc.n + steps_up(c, 2) : -1; for (int i = 0; i < 3; i++) was[i] = note_of(v[i]);
         for (int k = 0; k < 16; k++) {
             int vl = k ? 70 : 80, l = beat ? beat_(beat, b * 16 + k, &vl) : pad_len(how, k); if (!l) continue;
             for (int i = 0; i < 3; i++) if (!i || v[i] != v[i - 1]) put(b * 16 + k, l, note_of(v[i]), vl);
-            if (add >= 0) { int a = add + 4 * sc.n; while (a < v[0]) a += sc.n; int nn = note_of(a), near = 0; for (int i = 0; i < 3; i++) if (iabs(nn - note_of(v[i])) < (ty ? 1 : 2)) near = 1; if (!near && nn < (ty ? 84 : 77)) put(b * 16 + k, l, nn, 62); }
+            if (add >= 0) { int a = add + 4 * sc.n; while (a < v[0]) a += sc.n; int nn = note_of(a), near = 0; for (int i = 0; i < 3; i++) if (iabs(nn - note_of(v[i])) < (ty ? 1 : 2)) near = 1; if (!near && nn < (ty ? 84 : 77) + g.key_by) put(b * 16 + k, l, nn, 62); }
         }
     }
 }
 static int lead_busy(int si, int at) { for (int i = 0; i < bn(si)[LEAD]; i++) if (bk(si)[LEAD][i].at <= at && at < bk(si)[LEAD][i].at + (bk(si)[LEAD][i].len > 3 ? 2 : bk(si)[LEAD][i].len)) return 1; return 0; }
 static void own_counter(int si)
 {
-    const sec_t *s = &g.s[si]; const part_t *p = &s->p[COUNTER]; int how = p->seed % 3, high = 0, n = bn(si)[LEAD]; for (int i = 0; i < n; i++) high += bk(si)[LEAD][i].n; high = n && high / n < 66; seed(p->seed + 57u, (u32)si, 4);
+    const sec_t *s = &g.s[si]; const part_t *p = &s->p[COUNTER]; int how = p->seed % 3, high = 0, n = bn(si)[LEAD]; for (int i = 0; i < n; i++) high += bk(si)[LEAD][i].n; high = n && high / n < 66 + g.key_by; seed(p->seed + 57u, (u32)si, 4);
     int base = (high ? 6 : 4) * sc.n;                               /* over a low tune, under a high one */
     if (s->kind == K_BREAK && how != 2) how = 2;
     if (how == 0) {                                          /* a broken chord, in the tune's gaps */
@@ -348,8 +350,8 @@ static void grown(int si, int part, const phrase_t *f, int mine)      /* mine: 1
             same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == e.at && f->e[j].n == e.n) same = 1;
             if ((mine == 3 || (p->stray && (!same || !mine))) && (part == LEAD || part == COUNTER) && (e.at % 4 == 0 || e.len >= 4) && !(kind == U_ENDING && i >= o.n - 2)) { int off, d = deg_of(e.n, &off); e.n = (u8)note_of(to_chord(d, chord_at(si, at), u & 1)); }      /* what it made up agrees with the chord; what you played is left alone */
             if (part == PADS && g.pr_on && p->stray) { int off; const int m = near_(chord_at(si, at) - found_[si][(e.at >> 4) % BARS]), d = deg_of(e.n, &off); if (m) { e.n = (u8)lim(note_of(d + m) + off, 0, 127); same = 0; } }      /* and your chords, to the progression's */
-            if (part == BASS && (u || g.pr_on) && p->stray) { int off, c0 = found_[si][e.at >> 4], c1 = chord_at(si, at), d = deg_of(e.n, &off), m = near_(c1 - c0); if (m) { int n = note_of(d + m) + off; while (n < 28) n += 12; e.n = (u8)n; same = 0; } }      /* your bass line, moved to the chord */
-            if (part == PADS && u & 1 && p->stray > 30 && i % 3 == 0 && e.n < 62) { e.n += 12; same = 0; }
+            if (part == BASS && (u || g.pr_on) && p->stray) { int off, c0 = found_[si][e.at >> 4], c1 = chord_at(si, at), d = deg_of(e.n, &off), m = near_(c1 - c0); if (m) { int n = note_of(d + m) + off; while (n < 28 + g.key_by) n += 12; e.n = (u8)n; same = 0; } }      /* your bass line, moved to the chord */
+            if (part == PADS && u & 1 && p->stray > 30 && i % 3 == 0 && e.n < 62 + g.key_by) { e.n += 12; same = 0; }
             if (part == DRUMS && p->stray > 8 && u == units - 1 && units > 1 && e.at >= len - 4) continue;
             put(at, e.len, e.n, (e.vel & 127) | (mine == 1 && same ? MINE : 0));
         }
@@ -382,7 +384,7 @@ static void write_part(int si, int p, int go)                /* its notes, into 
     else if (go) {
         const part_t *z = &g.s[0].p[BASS]; const phrase_t *zf = yours(0, BASS); const int moved = p == BASS && si && s->kind != K_OWN && s->kind != K_BREAK && z->mine && z->ph.n; if (moved && z->mine == M_NOTES) { on_a_beat(0, BASS, &my); zf = &my; }
         if (moved && z->mine != M_BEAT) {                    /* your bass line's rhythm and shape, on this section's chords */
-            const int len = zf->bars * 16; for (int at0 = 0; at0 < s->bars * 16; at0 += len) for (int i = 0; i < zf->n; i++) { ev_t e = zf->e[i]; int at = at0 + e.at, off, m = near_(chord_at(si, at) - found_[0][e.at >> 4]); int n = note_of(deg_of(e.n, &off) + m); while (n < 28) n += 12; if (at < s->bars * 16) put(at, e.len, n, e.vel); }
+            const int len = zf->bars * 16; for (int at0 = 0; at0 < s->bars * 16; at0 += len) for (int i = 0; i < zf->n; i++) { ev_t e = zf->e[i]; int at = at0 + e.at, off, m = near_(chord_at(si, at) - found_[0][e.at >> 4]); int n = note_of(deg_of(e.n, &off) + m); while (n < 28 + g.key_by) n += 12; if (at < s->bars * 16) put(at, e.len, n, e.vel); }
         } else if (p == BASS) own_bass(si, moved ? zf : 0); else if (p == PADS) own_pads(si, 0); else own_counter(si);
     }
 }

@@ -91,6 +91,8 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
 
+**Another key** (`src/transpose.c`, song tag 12): `key_to()` moves the played notes and the locked bars with the key, never more than six semitones from where they were played (`key_by`), and `base_()` in `compose.c` has everything made up move as far, so it is the same song in every key. `key_is()` (SAVE held) is the key alone.
+
 **RIFF** (`src/riff.c`): `riff_()` makes each bar of a line (bass, lead, counter) again on HITS (Euclid, over 16 steps) and WALK (a Markov chain on the chord's notes and their neighbours). Its seed is the section's and the part's, not the bar's, so bars are alike, each on its chord. It comes after WAY and before
 BUSY and REACH in `bars_of()`, and passes by bars that are locked or played over. TURN is a thirty-second, and a bar has no such place: `turns_()` strikes it half way through a bar's last step, and `strike()` shortens the note before it. By part, for the whole song; tag 10 in a song, only if it is used.
 

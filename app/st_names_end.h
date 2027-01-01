@@ -1636,6 +1636,8 @@
 #pragma pop_macro("bars_t")
 #undef bars_turn
 #pragma pop_macro("bars_turn")
+#undef base_
+#pragma pop_macro("base_")
 #undef beat_
 #pragma pop_macro("beat_")
 #undef beat_back
@@ -2500,6 +2502,8 @@
 #pragma pop_macro("kept_chord")
 #undef key_
 #pragma pop_macro("key_")
+#undef key_is
+#pragma pop_macro("key_is")
 #undef key_name
 #pragma pop_macro("key_name")
 #undef key_note
@@ -2508,6 +2512,8 @@
 #pragma pop_macro("key_plays")
 #undef key_shines
 #pragma pop_macro("key_shines")
+#undef key_to
+#pragma pop_macro("key_to")
 #undef key_want
 #pragma pop_macro("key_want")
 #undef kf_
@@ -3694,6 +3700,8 @@
 #pragma pop_macro("unlink_")
 #undef up
 #pragma pop_macro("up")
+#undef up_
+#pragma pop_macro("up_")
 #undef usb_host
 #pragma pop_macro("usb_host")
 #undef use_

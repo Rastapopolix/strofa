@@ -2,7 +2,7 @@
 import assert from'node:assert';import{boot,V,P,TUNES}from'./lib.mjs';
 const b0=boot(),S=b0.e.scales(0),T=b0.e.scales(1);assert.equal(S,40);assert.equal(T,38);
 const steps=(e,i)=>Array.from({length:e.scale_key(i,-1)},(_,k)=>e.scale_key(i,k));
-for(let i=0;i<S;i++)for(const[k,t]of Object.values(TUNES).entries()){const b=boot(),{e}=b,key=(i*5+k)%12;b.play([P.L,P.B][k&1],t);e.set(V.SCALE,0,i);e.set(V.KEY,0,key);if(k===3)e.set(V.LOOP,0,4);while(e.grow());e.next(1+k%3);e.set(V.CUR,0,0);e.set(V.PART,0,1+k%4);e.other();if(k&2)e.rechord();
+for(let i=0;i<S;i++)for(const[k,t]of Object.values(TUNES).entries()){const b=boot(),{e}=b,key=(i*5+k)%12;b.play([P.L,P.B][k&1],t);e.set(V.SCALE,0,i);e.set(V.KEY,1,key);if(k===3)e.set(V.LOOP,0,4);while(e.grow());e.next(1+k%3);e.set(V.CUR,0,0);e.set(V.PART,0,1+k%4);e.other();if(k&2)e.rechord();
  const ks=steps(e,i);for(let s=0;s<2;s++)for(let p=1;p<5;p++){e.set(V.CUR,0,s);for(const x of b.ev(s,p)){assert(x.n>=24&&x.n<=115,`${i} part ${p} note ${x.n}`);if(p===((k&1)?1:3))continue;assert(ks.includes((x.n-key+120)%12),`${b.str(e.scale_title(i))}: part ${p}, ${x.n} is outside it`)}}
  e.set(V.CUR,0,0);for(let q=0;q<e.get(V.BARS,0);q++){const c=e.get(V.CHORD,q),n=b.str(e.chord_name(c));assert(c>=0&&c<ks.length&&n.length&&n.length<5,n)}
  for(const f of(e.go(1,0,0),b.run(.3)))for(const x of f)assert(Number.isFinite(x)&&Math.abs(x)<=1)}

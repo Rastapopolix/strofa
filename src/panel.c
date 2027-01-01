@@ -152,7 +152,7 @@ EXPORT(enc) void enc(int i, int d)                           /* 0 SELECT, 1 ALGO
     if (page_ == PG_LEV) { const int q = lev_of(i); turned(i + (q == COUNTER)); knob_ = (u8)i; fd_knob = (u8)fader_of(i); g.level[q] = (u8)lim(g.level[q] + d, 0, 100); return; }
     turned(i); fd_knob = (u8)fader_of(i);
     if (page_ == PG_DRUM) set(i == 0 ? V_BANK : i == 1 ? V_X : i == 2 ? V_Y : V_DENS, 0, (i == 0 ? s->bank + o : i == 1 ? s->x + 3 * d : i == 2 ? s->y + 3 * d : s->dens + d));
-    else if (page_ == PG_KEY) { if (i == 0) set(V_KEY, 0, (g.key + o + 12) % 12); else if (i == 1) { set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); } else if (i == 2) set(V_OWNKEY, 0, o < 0); else set(V_QNT, 0, lim(qnt() + o, 0, QNTS - 1)); }
+    else if (page_ == PG_KEY) { if (i == 0) { if (save_) { used_ = 1; say("KEY ONLY"); } set(V_KEY, save_, (g.key + o + 12) % 12); } else if (i == 1) { set(V_SCALE, 0, (g.scale + o + SCALES) % SCALES); } else if (i == 2) set(V_OWNKEY, 0, o < 0); else set(V_QNT, 0, lim(qnt() + o, 0, QNTS - 1)); }
     else if (page_ == PG_SCL) set(V_SCALE, 0, i ? (g.scale + o + SCALES) % SCALES : SC_FIRST[(sc_group() + o + SC_GROUPS) % SC_GROUPS]);      /* past a group's end: into the next */
     else if (on_bars()) bars_turn(i, d, o);
     else if (page_ == PG_RIFF) { if (lines_(g.part)) set(V_RIFF, i, g.riff[g.part][i] + (i == 2 ? d : o)); else say("BASS, LEAD, COUNTER"); }

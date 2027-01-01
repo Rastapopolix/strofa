@@ -41,7 +41,7 @@ static int bars_ok(const song_t *q)                          /* one from outside
 
 /* ---- bending a bar: a[] its notes, at from the section's start, in order ---- */
 static const char *const RP[6] = {"x.......x.......", "x..x..x.........", "..x...x...x...x.", "x.....x...x.....", "....x.......x...", "x...x...x...x..."};      /* the pads' */
-static int fold(int p, int n) { const int lo = p == BASS ? 28 : p == COUNTER ? 48 : p == PADS ? 48 : 55, hi = p == BASS ? 55 : p == COUNTER ? 81 : p == PADS ? 81 : 88; while (n < lo) n += 12; while (n > hi) n -= 12; return n; }
+static int fold(int p, int n) { const int lo = (p == BASS ? 28 : p == COUNTER ? 48 : p == PADS ? 48 : 55) + g.key_by, hi = (p == BASS ? 55 : p == COUNTER ? 81 : p == PADS ? 81 : 88) + g.key_by; while (n < lo) n += 12; while (n > hi) n -= 12; return n; }
 static int weigh(const ev_t *e, int p) { const int k = e->at & 15, w = !k ? 50 : k == 8 ? 40 : !(k & 3) ? 30 : !(k & 1) ? 18 : 8; return w + (e->len > 6 ? 6 : e->len) + (p == DRUMS ? e->n == 36 ? 14 : e->n == 42 || e->n == 46 ? -6 : 10 : 0); }
 static int hits_in(const ev_t *a, int n) { int h = 0; for (int i = 0; i < n; i++) h += !i || a[i].at != a[i - 1].at; return h; }
 static int cut_(ev_t *a, int n, int i) { for (; i + 1 < n; i++) a[i] = a[i + 1]; return n - 1; }
@@ -90,10 +90,10 @@ static int bend_(ev_t *a, int n, int si, int p, int b, u8 how)
         }
     }
     if (reach && p == PADS) for (int i = 0; i < n;) {        /* a chord opens: its low notes go up, or its high ones down */
-        int j = i; while (j < n && a[j].at == a[i].at) j++; const int m = j - i; for (int k = 0; k < iabs(reach) && k < m; k++) { ev_t *e = reach > 0 ? &a[i + k] : &a[j - 1 - k]; const int v = e->n + (reach > 0 ? 12 : -12); if (v >= 40 && v < 90) e->n = (u8)v; } i = j;
+        int j = i; while (j < n && a[j].at == a[i].at) j++; const int m = j - i; for (int k = 0; k < iabs(reach) && k < m; k++) { ev_t *e = reach > 0 ? &a[i + k] : &a[j - 1 - k]; const int v = e->n + (reach > 0 ? 12 : -12); if (v >= 40 + g.key_by && v < 90 + g.key_by) e->n = (u8)v; } i = j;
     }
     if (reach && p != PADS && p != DRUMS && n) {             /* a line's steps from its middle, drawn in or stretched */
-        int mid = 0; for (int i = 0; i < n; i++) mid += deg_of(a[i].n, &(int){0}) * 4; mid = (mid + n / 2) / n; for (int i = 0; i < n; i++) { const int d = deg_of(a[i].n, &(int){0}), x = (d * 4 - mid) * (3 + reach) / 3; int v = (mid + x + (mid + x < 0 ? -2 : 2)) / 4; if (reach > 0 && v == d) v += i % 2 ? reach : -reach; if (!(a[i].at & 3) && v != d) v = to_chord(v, c, x > 0); a[i].n = (u8)lim(note_of(v), p == BASS ? 24 : 40, p == BASS ? 60 : 96); }
+        int mid = 0; for (int i = 0; i < n; i++) mid += deg_of(a[i].n, &(int){0}) * 4; mid = (mid + n / 2) / n; for (int i = 0; i < n; i++) { const int d = deg_of(a[i].n, &(int){0}), x = (d * 4 - mid) * (3 + reach) / 3; int v = (mid + x + (mid + x < 0 ? -2 : 2)) / 4; if (reach > 0 && v == d) v += i % 2 ? reach : -reach; if (!(a[i].at & 3) && v != d) v = to_chord(v, c, x > 0); a[i].n = (u8)lim(note_of(v), (p == BASS ? 24 : 40) + g.key_by, (p == BASS ? 60 : 96) + g.key_by); }
     }
     if (ends && n) {
         if (p == DRUMS) {                                    /* 1 no fill: its last beat as its others. 2 a fill */

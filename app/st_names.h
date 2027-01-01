@@ -2366,6 +2366,9 @@
 #pragma push_macro("bars_turn")
 #undef bars_turn
 #define bars_turn st_bars_turn
+#pragma push_macro("base_")
+#undef base_
+#define base_ st_base_
 #pragma push_macro("beat_")
 #undef beat_
 #define beat_ st_beat_
@@ -3658,6 +3661,9 @@
 #pragma push_macro("key_")
 #undef key_
 #define key_ st_key_
+#pragma push_macro("key_is")
+#undef key_is
+#define key_is st_key_is
 #pragma push_macro("key_name")
 #undef key_name
 #define key_name st_key_name
@@ -3670,6 +3676,9 @@
 #pragma push_macro("key_shines")
 #undef key_shines
 #define key_shines st_key_shines
+#pragma push_macro("key_to")
+#undef key_to
+#define key_to st_key_to
 #pragma push_macro("key_want")
 #undef key_want
 #define key_want st_key_want
@@ -5449,6 +5458,9 @@
 #pragma push_macro("up")
 #undef up
 #define up st_up
+#pragma push_macro("up_")
+#undef up_
+#define up_ st_up_
 #pragma push_macro("usb_host")
 #undef usb_host
 #define usb_host st_usb_host

@@ -110,7 +110,7 @@ EXPORT(midi_in) void midi_in(int st, int a, int b, int src)
 static void taken(int n, int vel, float t); static void let_go(int n, float t);
 static void midi_keep(void)                                  /* the screen's loop: what came in is kept as if from the keys */
 {
-    if (mi_went) { mi_went = 0; hush(); } if (key_want) { const int k = key_want - 1; key_want = 0; g.key = (u8)k; g.own_key |= 1; bake(); }
+    if (mi_went) { mi_went = 0; hush(); } if (key_want) { const int k = key_want - 1; key_want = 0; key_to(k); bake(); }
     while (mi_r != mi_w) { const u32 i = mi_r % IN_N; const int p = mi_q[i].p; if (p != g.part && mi_q[i].vel) g.part = (u8)p, caps = 0; if (mi_q[i].vel) taken(mi_q[i].n, mi_q[i].vel, mi_q[i].t); else let_go(mi_q[i].n, mi_q[i].t); ST_FENCE(); mi_r++; }
 }
 enum { MIDI_KEPT = 3 * PARTS + 3 + HOST_PORTS };             /* the settings as the image has them (save.c, part 2) */

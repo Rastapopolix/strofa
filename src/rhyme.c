@@ -38,7 +38,7 @@ static int rh_put(int si, int u, tail_t t, int from, int aim, int home)      /* 
     off[m] = 0;                                              /* (the last is one of the chord's) */
     for (int k = -2 * sc.n; k <= 2 * sc.n; k++) {
         if (!in_chord(d[m] + k, c)) continue; int x = 2 * iabs(note_of(d[m] + k) - aim) + (k ? 0 : 3) - (home && !mod_(d[m] + k) ? 8 : 0);
-        for (int i = 0; i <= m; i++) { const int v_ = rh_note(d[i] + k, off[i]); if (i < m && !(t.e[i].at & 3) && !in_chord(d[i] + k, c)) x += 3; if (v_ < 50) x += (50 - v_) * 8; if (v_ > 90) x += (v_ - 90) * 8; }
+        for (int i = 0; i <= m; i++) { const int v_ = rh_note(d[i] + k, off[i]) - g.key_by; if (i < m && !(t.e[i].at & 3) && !in_chord(d[i] + k, c)) x += 3; if (v_ < 50) x += (50 - v_) * 8; if (v_ > 90) x += (v_ - 90) * 8; }
         if (was >= 0) { const int leap = iabs(note_of(d[0] + k) - was); if (leap > 7) x += (leap - 7) * 3; } if (x < best) { best = x; by = k; }
     }
     if (best == 1 << 20) return 0;
