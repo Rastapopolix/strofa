@@ -726,6 +726,9 @@
 #pragma push_macro("H_NONE")
 #undef H_NONE
 #define H_NONE st_H_NONE
+#pragma push_macro("H_NOTE")
+#undef H_NOTE
+#define H_NOTE st_H_NOTE
 #pragma push_macro("H_OFFSET")
 #undef H_OFFSET
 #pragma push_macro("H_PAGE")
@@ -737,6 +740,9 @@
 #pragma push_macro("II_MOST")
 #undef II_MOST
 #define II_MOST st_II_MOST
+#pragma push_macro("II_V")
+#undef II_V
+#define II_V st_II_V
 #pragma push_macro("INK_W")
 #undef INK_W
 #define INK_W st_INK_W
@@ -1947,6 +1953,9 @@
 #pragma push_macro("V_NCHAIN")
 #undef V_NCHAIN
 #define V_NCHAIN st_V_NCHAIN
+#pragma push_macro("V_NOTE")
+#undef V_NOTE
+#define V_NOTE st_V_NOTE
 #pragma push_macro("V_ON")
 #undef V_ON
 #define V_ON st_V_ON
@@ -2055,6 +2064,9 @@
 #pragma push_macro("WIRES")
 #undef WIRES
 #define WIRES st_WIRES
+#pragma push_macro("WS_0")
+#undef WS_0
+#define WS_0 st_WS_0
 #pragma push_macro("W_PULSE")
 #undef W_PULSE
 #define W_PULSE st_W_PULSE
@@ -2166,6 +2178,9 @@
 #pragma push_macro("as_gear")
 #undef as_gear
 #define as_gear st_as_gear
+#pragma push_macro("as_how")
+#undef as_how
+#define as_how st_as_how
 #pragma push_macro("as_in")
 #undef as_in
 #define as_in st_as_in
@@ -3375,6 +3390,12 @@
 #pragma push_macro("iabs")
 #undef iabs
 #define iabs st_iabs
+#pragma push_macro("ii_how")
+#undef ii_how
+#define ii_how st_ii_how
+#pragma push_macro("ii_hush")
+#undef ii_hush
+#define ii_hush st_ii_hush
 #pragma push_macro("ii_left")
 #undef ii_left
 #define ii_left st_ii_left
@@ -4293,6 +4314,9 @@
 #pragma push_macro("play_")
 #undef play_
 #define play_ st_play_
+#pragma push_macro("plucked_")
+#undef plucked_
+#define plucked_ st_plucked_
 #pragma push_macro("port_ask")
 #undef port_ask
 #define port_ask st_port_ask
