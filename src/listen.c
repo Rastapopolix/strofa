@@ -30,7 +30,7 @@ static void hark(void)
     if ((raw & 15) < 13 || hk_done == bar) return; hk_done = bar;      /* once a bar, three steps before the next: there is time to write it */
     const int next_ = last ? song_ ? -1 : 0 : b + 1 < bars ? b + 1 : 0, to = when == HK_BAR ? next_ : b; int again = 0;
     if (to >= 0 && hk_take(bar, to, si)) {
-        hk_new = 1; if (when == HK_BAR) { const int c = hk_chord(to, br->c[si][b]); hk.ch[to] = (u8)(c < 0 ? 0 : c + 1); hk.on = 1; hk.age = 1; again = 1; }
+        hk_new = 1; if (when == HK_BAR) { const int c = hk_chord(to, rb[si]->c[b]); hk.ch[to] = (u8)(c < 0 ? 0 : c + 1); hk.on = 1; hk.age = 1; again = 1; }
     }
     if (last) {                                              /* it comes round */
         if (hk_new) { hk.on = 1; hk.age = 1; again = 1; } else if (hk.on && hk.si == si) { const int h = HOLDS[g.hear[HL_HOLD] % 5]; if (h && hk.age >= h) { hk_drop(); hk_new = 0; return; } if (hk.age < 30) hk.age++; again = 1; } hk_new = 0;
@@ -40,6 +40,6 @@ static void hark(void)
 static int hk_keep(void)                                     /* REC on its page: the chords and the part that took you up are the song's now. How many bars, 0 nothing, -1 no room */
 {
     if (!hk.on) return 0; const int si = hk.si, p = hk_by(si); int n = 0, full = 0; mark();
-    for (int b = 0; b < g.s[si].bars; b++) { u8 *q = &g.b.ch[si * BARS + b]; int did = 0; if (!*q && hk.part != DRUMS && (hk.ch[b] || (g.hear[HL_WHEN] == HK_ROUND))) { *q = (u8)(CH_YOURS | (br->c[si][b] + 1)); did = hk.ch[b] || hk.n[b]; } if (p >= 0 && hk.n[b] && !locked(si, p, b)) { ev_t a[BAR_N]; const int m = part_bar(si, p, b, a); if (!yours_(si, p, b, a, m, 0)) full = 1; else did = 1; } n += did; }
+    for (int b = 0; b < g.s[si].bars; b++) { u8 *q = &g.b.ch[si * BARS + b]; int did = 0; if (!*q && hk.part != DRUMS && (hk.ch[b] || (g.hear[HL_WHEN] == HK_ROUND))) { *q = (u8)(CH_YOURS | (rb[si]->c[b] + 1)); did = hk.ch[b] || hk.n[b]; } if (p >= 0 && hk.n[b] && !locked(si, p, b)) { ev_t a[BAR_N]; const int m = part_bar(si, p, b, a); if (!yours_(si, p, b, a, m, 0)) full = 1; else did = 1; } n += did; }
     g.own_key |= 1; hk_clear(); caps = 0; bake(); return full ? -1 : n;
 }

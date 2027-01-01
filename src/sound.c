@@ -202,7 +202,7 @@ static ST_HOT void riser_out(int i0, int m, float lev)
 IN_LINE float lim_1(float x) { return x < 0.f ? 0.f : x > 1.f ? 1.f : x; }
 IN_LINE float dip_(int p, float d)                           /* how far a part is let down under the kick: d is duck, 1 at rest. The pads most (in a track, nearly all the way), the bass a little; PUMP at 100 is twice this, at 0 none */
 {
-    const float k = 1.f + (float)g.fx[FX_PUMP] * .02f, x = 1.f - (1.f - d) * (p == PADS ? g.loop ? .95f : .6f : p == BASS ? .225f : 0.f) * k; return x < 0.f ? 0.f : x;
+    const float k = 1.f + (float)g.fx[FX_PUMP] * .02f, x = 1.f - (1.f - d) * (p == PADS ? loop_() ? .95f : .6f : p == BASS ? .225f : 0.f) * k; return x < 0.f ? 0.f : x;
 }
 static ST_HOT void voices_out(int i0, int m)
 {

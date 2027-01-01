@@ -15,7 +15,7 @@ static int riff_hit(int p, int kind, int t)                  /* of 16 */
 static int phrase_end(int b, int bars, int every) { return b % every == every - 1 || b == bars - 1; }
 static int riff_(ev_t *a, int n, int si, int p, int b, int w)      /* a[]: the bar, at from the section's start, in order. Answers how many it has now */
 {
-    if (!riffs(p) || !n) return n; const sec_t *s = &g.s[si]; const int at0 = b * 16, c = chord[si][b], walk = g.riff[p][RF_WALK], vl = lim(a[0].vel & 127, 40, 120);
+    if (!riffs(p) || !n) return n; const sec_t *s = &g.s[si]; const int at0 = b * 16, c = chord(si)[b], walk = g.riff[p][RF_WALK], vl = lim(a[0].vel & 127, 40, 120);
     if (g.riff[p][RF_HITS]) {
         ev_t o[BAR_N]; const int n0 = n; for (int i = 0; i < n; i++) o[i] = a[i]; n = 0;
         for (int t = 0; t < 16; t++) if (riff_hit(p, s->kind, t)) {
@@ -37,10 +37,10 @@ static int riff_(ev_t *a, int n, int si, int p, int b, int w)      /* a[]: the b
     }
     for (int i = 0; i < n; i++) { a[i].vel &= 127; off_to(&a[i], 0); } return n;
 }
-/* the turn's note, from the bar's last one to what comes after it: a step towards that, or, where that is the step, one on the other side. -1: there is none here */
+/* the turn's note, from the bar's last one to what comes after it: a step towards that, or, where that is the step, one on the other side. -1: there is none here. (The sound asks: of the block that is played, never the one being written) */
 static int turn_note(int si, int p, int b, int *last)
 {
-    const int bars = g.s[si].bars, n = bn[si][p], t = lines_(p) ? g.riff[p][RF_TURN] : 0; const ev_t *e = bk[si][p]; int k = -1; if (!t || g.b.flag[cell_(si, p, b)] || !phrase_end(b, bars, t == 1 ? 4 : 2)) return -1;
+    const int bars = g.s[si].bars, n = rb[si]->n[p], t = lines_(p) ? g.riff[p][RF_TURN] : 0; const ev_t *e = rb[si]->e[p]; int k = -1; if (!t || g.b.flag[cell_(si, p, b)] || !phrase_end(b, bars, t == 1 ? 4 : 2)) return -1;
     for (int i = 0; i < n; i++) if (e[i].at >> 4 == b) k = i; if (k < 0) return -1; *last = k;
     const int d = deg_of(e[k].n, &(int){0}), to = deg_of(e[k + 1 < n ? k + 1 : 0].n, &(int){0}), up = to > d ? 1 : to < d ? -1 : b & 2 ? -1 : 1; return note_of(iabs(to - d) == 1 ? d - up : d + up);
 }

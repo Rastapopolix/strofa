@@ -18,7 +18,7 @@ static void ps_down(int k)
         say(m);
     } else if (w >= 9) say(L[w - 9]); else if (b >= 0 && b < PARTS) { copy(say_, PART_N[b], 10); int n = 0; while (say_[n]) n++; copy(say_ + n, " ALONE", 8); say_t = 1.6f; knob_t = 0.f; } else if (b == 5) { pf_out = 0; say("ALL PARTS BACK"); } else if (b == 6) { for (int i = 0; i < 4; i++) set(V_PF, i, 0); say("KNOBS AT 0"); }
     else if (b == 7) { const int on = lb_on; if (!run) say("PRESS PLAY FIRST"); else if (!on) { lb_on = 1; say("BUILD: "); num(say_ + 7, 4 << lb_set[LB_LONG]); int n = 0; while (say_[n]) n++; copy(say_ + n, " BARS", 6); } else if (on == 1) { lb_on = 0; say("NO BUILD"); } else { lb_on = 3; say("DROP AT THE BAR"); } }
-    ps_holds();
+    ps_holds(); pr_frame();                                  /* (a section asked for just before the bar has its chords in time) */
 }
 static int ps_light(int k)
 {

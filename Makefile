@@ -15,6 +15,7 @@ test: build/strofa.wasm
 	node tests/move.mjs
 	node tests/note.mjs
 	node tests/tied.mjs
+	node tests/prog.mjs
 	node tests/scales.mjs
 	node tests/knobs.mjs
 	node tests/halves.mjs

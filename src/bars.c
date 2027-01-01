@@ -50,7 +50,7 @@ static int there(const ev_t *a, int n, int at, int note_) { for (int i = 0; i < 
 
 static int vary_(ev_t *a, int n, int si, int p, int b, int w)      /* another of the same */
 {
-    if (!n) return n; const int at0 = b * 16, c = chord[si][b]; ev_t o[BAR_N]; const int n0 = n; for (int i = 0; i < n; i++) o[i] = a[i]; seed((u32)w * 19u + 7u, (u32)(si * PARTS + p), (u32)b + 3u);
+    if (!n) return n; const int at0 = b * 16, c = chord(si)[b]; ev_t o[BAR_N]; const int n0 = n; for (int i = 0; i < n; i++) o[i] = a[i]; seed((u32)w * 19u + 7u, (u32)(si * PARTS + p), (u32)b + 3u);
     if (p == DRUMS) {
         for (int i = 0; i < n; i++) { const int k = a[i].at & 15; if (!(k & 3) || !chance(38)) continue; const int to = at0 + lim(k + (chance(50) ? 2 : -1), 1, 15); if (!there(a, n, to, a[i].n)) a[i].at = (u8)to; }
         for (int k = 0; k < 2; k++) { const int at = at0 + 1 + pick(14), d = chance(50) ? 36 : 38; if (at % 4 && !there(a, n, at, -1)) n = in_(a, n, (ev_t)EV_((u8)at, 1, (u8)d, (u8)(d == 36 ? 82 : 52))); } sort(a, n);
@@ -70,7 +70,7 @@ static int vary_(ev_t *a, int n, int si, int p, int b, int w)      /* another of
 }
 static int bend_(ev_t *a, int n, int si, int p, int b, u8 how)
 {
-    const int busy = busy_(how), reach = reach_(how), ends = ends_(how), at0 = b * 16, c = chord[si][b]; if (!how) return n; seed((u32)(p * 8 + b) + 5u, (u32)si + 9u, 13u); ev_t o[BAR_N]; const int n0 = n; for (int i = 0; i < n; i++) o[i] = a[i];
+    const int busy = busy_(how), reach = reach_(how), ends = ends_(how), at0 = b * 16, c = chord(si)[b]; if (!how) return n; seed((u32)(p * 8 + b) + 5u, (u32)si + 9u, 13u); ev_t o[BAR_N]; const int n0 = n; for (int i = 0; i < n; i++) o[i] = a[i];
     if (busy < 0) {                                          /* fewer: the ones that matter least go, a chord as one thing, and the one before holds on over the gap */
         const int h = hits_in(a, n); int left = busy == -1 ? (h * 2 + 2) / 3 : busy == -2 ? (h + 2) / 3 : 1; if (left >= h && h > 1) left = h - 1;
         for (int go_ = h - left; go_ > 0 && n > 1; go_--) {
@@ -118,14 +118,14 @@ static void written(int si, int p, int go, int w, ev_t *to, int *n)      /* the 
 static int taken_up(ev_t *a, int m, int si, int p, int b)    /* what you played over this bar, as this part has it: in its own range, on the chord where it counts, and each time round a little further from you. The drums add it to what they have */
 {
     const ev_t *q = hk.e[b]; if (p == DRUMS) { for (int i = 0; i < hk.n[b]; i++) if (!there(a, m, q[i].at, q[i].n)) { ev_t e = q[i]; e.vel &= 127; m = in_(a, m, e); } return m; }
-    m = hk.n[b]; for (int i = 0; i < m; i++) { a[i] = q[i]; a[i].vel = (u8)lim((q[i].vel & 127) * 4 / 5, 20, 127); off_to(&a[i], 0); int off; const int d = deg_of(q[i].n, &off); a[i].n = (u8)fold(p, !(a[i].at & 3) || a[i].len >= 4 ? note_of(to_chord(d, chord[si][b], i & 1)) : q[i].n); }
+    m = hk.n[b]; for (int i = 0; i < m; i++) { a[i] = q[i]; a[i].vel = (u8)lim((q[i].vel & 127) * 4 / 5, 20, 127); off_to(&a[i], 0); int off; const int d = deg_of(q[i].n, &off); a[i].n = (u8)fold(p, !(a[i].at & 3) || a[i].len >= 4 ? note_of(to_chord(d, chord(si)[b], i & 1)) : q[i].n); }
     if (p != PADS) for (int i = 0; i + 1 < m;) { if (a[i + 1].at == a[i].at) { if (p == BASS ? a[i + 1].n < a[i].n : a[i + 1].n > a[i].n) a[i] = a[i + 1]; for (int j = i + 1; j + 1 < m; j++) a[j] = a[j + 1]; m--; } else { if (a[i].at + a[i].len > a[i + 1].at) a[i].len = (u8)(a[i + 1].at - a[i].at); i++; } }      /* (a line is one note at a time) */
     return hk.age > 1 ? vary_(a, m, si, p, b, hk.age - 1) : m;
 }
 static void bars_of(int si, int p, int go)                   /* into bk, bn */
 {
-    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk[si][p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0; const int took = hk_here(si) && hk_by(si) == p; if (took || riffs(p)) plain = 0;
-    written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn[si][p] = (u8)n0; leaning(si, p, to, n0); return; }
+    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk(si)[p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0; const int took = hk_here(si) && hk_by(si) == p; if (took || riffs(p)) plain = 0;
+    written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn(si)[p] = (u8)n0; leaning(si, p, to, n0); return; }
     int n = 0;
     for (int b = 0; b < bars; b++) {
         const int c = c0 + b, w = g.b.way[c], own = g.b.flag[c] & C_OWN; ev_t a[BAR_N]; int m = 0; if (n >= BAKED) break;
@@ -144,18 +144,18 @@ static void bars_of(int si, int p, int go)                   /* into bk, bn */
         if (p != DRUMS && p != PADS && m && (w || g.b.bend[c] || own || took || riffs(p) || (b && (g.b.way[c - 1] || g.b.bend[c - 1] || g.b.flag[c - 1] & C_OWN)))) for (int i = 0; i < n; i++) if (to[i].at + to[i].len > a[0].at) to[i].len = (u8)(a[0].at - to[i].at);      /* one line: a note from the bar before ends where this one starts */
         for (int i = 0; i < m && n < BAKED; i++) { if (a[i].at + a[i].len > bars * 16) a[i].len = (u8)(bars * 16 - a[i].at); to[n++] = a[i]; }
     }
-    sort(to, n); bn[si][p] = (u8)n;
+    sort(to, n); bn(si)[p] = (u8)n;
 }
 
 /* ---- what is done to them. The one who asks has called mark(), and bakes after ---- */
 static int part_bar(int si, int p, int b, ev_t *a)           /* a bar as it is heard now, at from the bar */
 {
-    const ev_t *e = br->e[si][p]; int m = 0; for (int i = 0; i < br->n[si][p] && m < BAR_N; i++) if (e[i].at >> 4 == b) { a[m] = e[i]; a[m++].at &= 15; } return m;
+    const ev_t *e = rb[si]->e[p]; int m = 0; for (int i = 0; i < rb[si]->n[p] && m < BAR_N; i++) if (e[i].at >> 4 == b) { a[m] = e[i]; a[m++].at &= 15; } return m;
 }
 static int kept_any(int si, int b) { int any = 0; for (int p = BASS; p < PARTS; p++) any |= g.b.id[cell_(si, p, b)]; return any; }      /* something with a pitch is */
 static void chord_kept(int si, int b)                        /* its chord stays while something with a pitch does */
 {
-    const int any = kept_any(si, b); u8 *q = &g.b.ch[si * BARS + b]; if (!any) { if (!(*q & CH_YOURS)) *q = 0; } else if (!*q) *q = (u8)(br->c[si][b] + 1); if (any) g.own_key |= 1;
+    const int any = kept_any(si, b); u8 *q = &g.b.ch[si * BARS + b]; if (!any) { if (!(*q & CH_YOURS)) *q = 0; } else if (!*q) *q = (u8)(rb[si]->c[b] + 1); if (any) g.own_key |= 1;
 }
 static int lock_(int si, int p, int b, int on)               /* 0: no room */
 {
@@ -169,7 +169,7 @@ static int yours_(int si, int p, int b, ev_t *a, int n, int flag)      /* these 
 static void made_again(int si, int p, int b) { const int c = cell_(si, p, b); if (g.b.flag[c] & C_OWN) { let_go_of(c); g.b.way[c] = g.b.bend[c] = 0; chord_kept(si, b); } }
 static int as_bar(int si, int p, int b, int s2, int b2, int fit)      /* it becomes that other bar. fit: moved to the chord here */
 {
-    ev_t a[BAR_N]; const int n = part_bar(s2, p, b2, a); if (fit && p != DRUMS) { const int m = near_(br->c[si][b] - br->c[s2][b2]); if (m) for (int i = 0; i < n; i++) { int off; const int d = deg_of(a[i].n, &off); a[i].n = (u8)lim(note_of(d + m) + off, 0, 127); a[i].vel &= 127; } }
+    ev_t a[BAR_N]; const int n = part_bar(s2, p, b2, a); if (fit && p != DRUMS) { const int m = near_(rb[si]->c[b] - rb[s2]->c[b2]); if (m) for (int i = 0; i < n; i++) { int off; const int d = deg_of(a[i].n, &off); a[i].n = (u8)lim(note_of(d + m) + off, 0, 127); a[i].vel &= 127; } }
     return yours_(si, p, b, a, n, 0);
 }
 static void bars_drop(int si)                                /* the section goes, and all that was kept in it */

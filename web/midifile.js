@@ -12,7 +12,7 @@ export function songFile(module, song) {
   const tracks = NAME.map(() => []), marks = [], put = (l, at, ...b) => l.push([at, b]), held = new Map(), text = (s) => [...s].map((c) => c.charCodeAt(0));
   let now = 0, item = -1, notes = 0, last = 0; e.go(1, 1, 0);
   for (let after = 0; after < 12 * step * bpm / 15; now += N) {      /* till it has ended and let go of everything (twelve seconds at most) */
-    const it = e.get(V.ITEM, 0); e.mix(N); const run = e.get(V.RUN, 0), at = Math.round(now / step * PPQ / 4);
+    const it = e.get(V.ITEM, 0); e.mix(N); if (now % (64 * N) === 0) e.rounds(); const run = e.get(V.RUN, 0), at = Math.round(now / step * PPQ / 4);
     if (run && (item < 0 || e.get(V.ITEM, 0) !== it)) { item = e.get(V.ITEM, 0); const s = text("ABCD"[e.get(V.CHAIN, item)] + (HOW[e.get(V.HOW, item)] || "")); put(marks, at, 0xFF, 6, s.length, ...s); }
     for (let q; (q = e.midi_take() >>> 0);) {
       const st = q & 255, a = q >> 8 & 127, b = q >> 16 & 127, t = tracks[CH.indexOf(st & 15)], on = (st & 0xF0) === 0x90 && b; if (!t || (!on && (st & 0xF0) !== 0x80)) continue;

@@ -35,7 +35,7 @@ static void reply(void)                                      /* the next answer,
     if (p == DRUMS) { seed(sd, 3, cq.n); beat_back(amount); }
     else {
         if (cq.n < 2) { ao = cq; if (amount) { seed(sd, 5, 1); ao.e[0].n = (u8)note_of(deg_of(cq.e[0].n, 0) + (last ? 0 : pick(5) - 2)); } }
-        else grow_unit(&cq, &ao, last && !g.loop ? U_ENDING : U_ANSWER, amount, sd);
+        else grow_unit(&cq, &ao, last && !loop_() ? U_ENDING : U_ANSWER, amount, sd);
         if (p != PADS) tight(&ao);
         if (amount && run && started(si)) for (int i = 0; i < ao.n; i++) {                /* what it changed agrees with the chord it will fall on */
             int same = 0; for (int j = 0; j < cq.n; j++) if (cq.e[j].at == ao.e[i].at && cq.e[j].n == ao.e[i].n) same = 1;

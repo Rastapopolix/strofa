@@ -10,7 +10,7 @@ static int step_note(int d) { const int o = step_down(d, sc.n); return 60 + g.ke
 static int snapped(int n) { for (int i = 0; i < 12; i++, n--) for (int k = 0; k < sc.n; k++) if ((n - g.key + 240) % 12 == sc.key[k]) return n; return n; }
 static int song_chord(void)                                    /* the step the song's chord stands on now; stopped, the section's first; -1: none yet */
 {
-    const int si = run ? sec_now() : g.cur; if (!started(si)) return -1; const int b = run ? at_ >> 4 : 0; return b < 0 || b >= g.s[si].bars ? -1 : br->c[si][b] % sc.n;
+    const int si = run ? sec_now() : g.cur; if (!started(si)) return -1; const int b = run ? at_ >> 4 : 0; return b < 0 || b >= g.s[si].bars ? -1 : rb[si]->c[b] % sc.n;
 }
 static int tone_at(int c, int i) { return (i ? gap_(c, i == 1 ? sc.third[c] : sc.fifth[c]) : 0); }      /* its root, third and fifth, in keys above the root */
 static int key_plays(int n, int up)                          /* the key at n (60 is C4), and what the octave adds: the note, -1 silent */

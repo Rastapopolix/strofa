@@ -5,7 +5,7 @@
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it.
- *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. 4, a length, then the bars one by one (bars.c): how many blocks; each its count | 128 if any note is off the grid, its notes in 24 bits (at, len - 1, n, vel's six, played), then the timings, four bits each; then a cell with something of its own: its number, 1 way | 2 bend | 4 block and flag, and those; 255; the chords that stay: where, which; 255. 5, a length, then who is heard and which bars, two bytes for each of the chain's blocks kept from a performance (perform.c). 6, a length, LISTEN's four, if they are not as a new song's. 7, a length, the four sections' RHYMEs, if any has one. 9, a length, 1 if the pads are TIED. Older builds stop at the 255
+ *     After it, only if there is any: 1, two bytes of length, FEEL TOUCH LIFE DRIFT; 2, a length, then every note's timing in the order they came, four bits each, the first lowest. 3, a length, then the layers of percussion, their settings in a row and how many hits are left out, if they are not as a new song's. 4, a length, then the bars one by one (bars.c): how many blocks; each its count | 128 if any note is off the grid, its notes in 24 bits (at, len - 1, n, vel's six, played), then the timings, four bits each; then a cell with something of its own: its number, 1 way | 2 bend | 4 block and flag, and those; 255; the chords that stay: where, which; 255. 5, a length, then who is heard and which bars, two bytes for each of the chain's blocks kept from a performance (perform.c). 6, a length, LISTEN's four, if they are not as a new song's. 7, a length, the four sections' RHYMEs, if any has one. 9, a length, 1 if the pads are TIED. 11, a length, the progression: on, how many, then each one's place and type | bars - 1 << 3. Older builds stop at the 255
  * FIXED: settings only grow at their end and an unknown tag is skipped, so an older build reads what it knows. */
 enum { SAVE_N = 3840, SLOTS = 8, SETS = 40 };                /* (a sector but its last 256 bytes: the update loader reads those) */
 enum { SV_NONE, SV_OURS, SV_OTHER, SV_TORN };                /* the host's place: none, empty or ours, another firmware's, ours but damaged */
@@ -66,6 +66,7 @@ static void song_out(song_t *q)
     w_(255); if (q->live[0] | q->live[1] | q->live[2] | q->live[3]) { w_(1); w_(4); w_(0); for (int i = 0; i < 4; i++) w_(q->live[i]); }
     if (!perc_is0(q)) { w_(3); w_(PC_ALL); w_(0); for (int i = 0; i < PC_ALL - 1; i++) w_(q->perc[i / PC_SET][i % PC_SET]); w_(q->perc_miss); }
     if (q->rhyme[0] | q->rhyme[1] | q->rhyme[2] | q->rhyme[3]) { w_(7); w_(SECS); w_(0); for (int i = 0; i < SECS; i++) w_(q->rhyme[i]); }
+    if (q->pr_n) { w_(11); w_(2 + 2 * q->pr_n); w_(0); w_(q->pr_on); w_(q->pr_n); for (int i = 0; i < q->pr_n; i++) { w_(q->pr_c[i]); w_(q->pr_t[i]); } }
     if (q->tied) { w_(9); w_(1); w_(0); w_(1); }
     { int any_ = 0; for (int p = 0; p < PARTS; p++) any_ |= q->oct[p]; if (any_) { w_(8); w_(PARTS); w_(0); for (int p = 0; p < PARTS; p++) w_(q->oct[p] + OCTS); } }
     { int any_ = 0; for (int i = 0; i < PARTS * RFS; i++) any_ |= q->riff[i / RFS][i % RFS]; if (any_) { w_(10); w_(PARTS * RFS); w_(0); for (int i = 0; i < PARTS * RFS; i++) w_(q->riff[i / RFS][i % RFS]); } }
@@ -101,6 +102,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
         if (tag == 5) { int j = 0; for (int i = 0; i < q->nchain; i++) if (q->how[i] == I_LIVE && j + 1 < l) { q->play[i] = d[at + j++]; q->span[i] = d[at + j++]; } }
         if (tag == 6 && l >= 4) for (int i = 0; i < 4; i++) q->hear[i] = d[at + i];
         if (tag == 7 && l >= SECS) for (int i = 0; i < SECS; i++) q->rhyme[i] = d[at + i];
+        if (tag == 11 && l >= 2) { q->pr_on = d[at] == 1; q->pr_n = (u8)lim(d[at + 1], 0, 8); for (int i = 0; i < q->pr_n && 3 + 2 * i < l; i++) { q->pr_c[i] = d[at + 2 + 2 * i]; q->pr_t[i] = d[at + 3 + 2 * i]; } }
         if (tag == 9 && l >= 1) q->tied = d[at] == 1;
         if (tag == 8 && l >= PARTS) for (int p = 0; p < PARTS; p++) q->oct[p] = (i8)lim(d[at + p] - OCTS, -9, 9);
         if (tag == 10 && l >= PARTS * RFS) for (int i = 0; i < PARTS * RFS; i++) q->riff[i / RFS][i % RFS] = d[at + i];
