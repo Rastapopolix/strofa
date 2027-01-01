@@ -106,6 +106,7 @@ static int bend_(ev_t *a, int n, int si, int p, int b, u8 how)
     return n;
 }
 
+#include "riff.c"
 /* ---- the part's bars, each from where it comes ---- */
 static void write_part(int si, int p, int go);
 /* (a version of the drums is a step to one side on their map: drum_dx) */
@@ -123,7 +124,7 @@ static int taken_up(ev_t *a, int m, int si, int p, int b)    /* what you played 
 }
 static void bars_of(int si, int p, int go)                   /* into bk, bn */
 {
-    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk(si)[p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0; const int took = hk_here(si) && hk_by(si) == p; if (took) plain = 0;
+    static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk(si)[p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0; const int took = hk_here(si) && hk_by(si) == p; if (took || riffs(p)) plain = 0;
     written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn(si)[p] = (u8)n0; leaning(si, p, to, n0); return; }
     int n = 0;
     for (int b = 0; b < bars; b++) {
@@ -138,9 +139,9 @@ static void bars_of(int si, int p, int go)                   /* into bk, bn */
                 m = k; for (int i = 0; i < k; i++) a[i] = z[i]; if (same || (p == PADS && again > 3) || (p == BASS && again > 5)) m = vary_(a, m, si, p, b, w);
             }
         }
-        const int mine_ = took && hk.n[b] && !g.b.id[c]; if (mine_) m = taken_up(a, m, si, p, b); else if (own || !g.b.id[c]) m = bend_(a, m, si, p, b, g.b.bend[c]);
+        const int mine_ = took && hk.n[b] && !g.b.id[c], rf = riffs(p) && !g.b.id[c] && !mine_; if (rf) m = riff_(a, m, si, p, b, w); if (mine_) m = taken_up(a, m, si, p, b); else if (own || !g.b.id[c]) m = bend_(a, m, si, p, b, g.b.bend[c]);
         if (!g.b.id[c]) leaning(si, p, a, m);
-        if (p != DRUMS && p != PADS && m && (w || g.b.bend[c] || own || took || (b && (g.b.way[c - 1] || g.b.bend[c - 1] || g.b.flag[c - 1] & C_OWN)))) for (int i = 0; i < n; i++) if (to[i].at + to[i].len > a[0].at) to[i].len = (u8)(a[0].at - to[i].at);      /* one line: a note from the bar before ends where this one starts */
+        if (p != DRUMS && p != PADS && m && (w || g.b.bend[c] || own || took || riffs(p) || (b && (g.b.way[c - 1] || g.b.bend[c - 1] || g.b.flag[c - 1] & C_OWN)))) for (int i = 0; i < n; i++) if (to[i].at + to[i].len > a[0].at) to[i].len = (u8)(a[0].at - to[i].at);      /* one line: a note from the bar before ends where this one starts */
         for (int i = 0; i < m && n < BAKED; i++) { if (a[i].at + a[i].len > bars * 16) a[i].len = (u8)(bars * 16 - a[i].at); to[n++] = a[i]; }
     }
     sort(to, n); bn(si)[p] = (u8)n;

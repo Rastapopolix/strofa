@@ -60,9 +60,9 @@ static void setup_picture(void)
             else if (pl && other) { mid_(77, "ANOTHER PART HOLDS", INK_W | MID); mid_(88, "W/, SO IT CAN'T RING", INK_W | MID); }
             else { mid_(77, pl ? "W/ LETS GO BY ITSELF" : "STROFA LETS GO", INK_W | MID); }
         }
-        else if (p == DRUMS) { mid_(60, "THE DRUMS' KNOBS", INK_W | MID); mid_(71, "SEND NOTHING", INK_W); }
+        else if (p == DRUMS) { mid_(60, "THE DRUMS' KNOBS", INK_W | MID); mid_(71, "SEND THE LEVEL, CC 7", INK_W); }
         else if (!by) { mid_(56, "THIS PART DOESN'T", INK_W | MID); mid_(66, "PLAY BY MIDI", INK_W); dotted(79, INK_W | FAINT); mid_(85, "MIDI OUT: SET PLAYS", INK_W | MID); mid_(95, "TO MIDI OR BOTH", INK_W | MID); }
-        else if (!k) { mid_(60, "PICK WHAT PLAYS IT:", INK_W | MID); mid_(71, "ITS KNOBS MOVE TOO", INK_W); }
+        else if (!k) { mid_(60, "PICK WHAT PLAYS IT:", INK_W | MID); mid_(71, "ITS KNOBS MOVE TOO", INK_W); mid_(88, "NOW: LEVEL, CC 7", INK_W | MID); }
         else { text(36, 25, q->name, INK_W); for (int i = 0; i < GC_N; i++) { const int y = 53 + i % 6 * 9, x = i / 6 * 62; char b[8]; text(x + 1, y, i < GC_N - 1 ? KNOB_[GC_KNOB[i]].name : "LEVEL", INK_W); if (q->cc[i] == GC_NO) copy(b, "-", 2); else num(b, q->cc[i]); text(x + 56 - wide(b), y, b, INK_W | MID); } }
     }
     if (page_ == PG_LANE) for (int i = 0; i < LANES; i++) {

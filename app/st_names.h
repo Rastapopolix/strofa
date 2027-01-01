@@ -595,6 +595,9 @@
 #pragma push_macro("GC_KNOB")
 #undef GC_KNOB
 #define GC_KNOB st_GC_KNOB
+#pragma push_macro("GC_LEVEL")
+#undef GC_LEVEL
+#define GC_LEVEL st_GC_LEVEL
 #pragma push_macro("GC_N")
 #undef GC_N
 #define GC_N st_GC_N
@@ -604,6 +607,9 @@
 #pragma push_macro("GC_TAKE")
 #undef GC_TAKE
 #define GC_TAKE st_GC_TAKE
+#pragma push_macro("GC_VOL")
+#undef GC_VOL
+#define GC_VOL st_GC_VOL
 #pragma push_macro("GEARS")
 #undef GEARS
 #define GEARS st_GEARS
@@ -1300,6 +1306,9 @@
 #pragma push_macro("PG_RHY")
 #undef PG_RHY
 #define PG_RHY st_PG_RHY
+#pragma push_macro("PG_RIFF")
+#undef PG_RIFF
+#define PG_RIFF st_PG_RIFF
 #pragma push_macro("PG_SCL")
 #undef PG_SCL
 #define PG_SCL st_PG_SCL
@@ -1438,6 +1447,21 @@
 #pragma push_macro("RATE_W")
 #undef RATE_W
 #define RATE_W st_RATE_W
+#pragma push_macro("RFS")
+#undef RFS
+#define RFS st_RFS
+#pragma push_macro("RF_HITS")
+#undef RF_HITS
+#define RF_HITS st_RF_HITS
+#pragma push_macro("RF_SHIFT")
+#undef RF_SHIFT
+#define RF_SHIFT st_RF_SHIFT
+#pragma push_macro("RF_TURN")
+#undef RF_TURN
+#define RF_TURN st_RF_TURN
+#pragma push_macro("RF_WALK")
+#undef RF_WALK
+#define RF_WALK st_RF_WALK
 #pragma push_macro("RHYMES")
 #undef RHYMES
 #define RHYMES st_RHYMES
@@ -2052,6 +2076,9 @@
 #pragma push_macro("V_RHYME")
 #undef V_RHYME
 #define V_RHYME st_V_RHYME
+#pragma push_macro("V_RIFF")
+#undef V_RIFF
+#define V_RIFF st_V_RIFF
 #pragma push_macro("V_ROOM")
 #undef V_ROOM
 #define V_ROOM st_V_ROOM
@@ -3277,6 +3304,9 @@
 #pragma push_macro("gc_block")
 #undef gc_block
 #define gc_block st_gc_block
+#pragma push_macro("gc_drums")
+#undef gc_drums
+#define gc_drums st_gc_drums
 #pragma push_macro("gc_gear")
 #undef gc_gear
 #define gc_gear st_gc_gear
@@ -3829,6 +3859,9 @@
 #pragma push_macro("lines")
 #undef lines
 #define lines st_lines
+#pragma push_macro("lines_")
+#undef lines_
+#define lines_ st_lines_
 #pragma push_macro("link")
 #undef link
 #define link st_link
@@ -4363,6 +4396,9 @@
 #pragma push_macro("pf_soon")
 #undef pf_soon
 #define pf_soon st_pf_soon
+#pragma push_macro("phrase_end")
+#undef phrase_end
+#define phrase_end st_phrase_end
 #pragma push_macro("phrase_t")
 #undef phrase_t
 #define phrase_t st_phrase_t
@@ -4708,6 +4744,15 @@
 #pragma push_macro("rhymes_with")
 #undef rhymes_with
 #define rhymes_with st_rhymes_with
+#pragma push_macro("riff_")
+#undef riff_
+#define riff_ st_riff_
+#pragma push_macro("riff_hit")
+#undef riff_hit
+#define riff_hit st_riff_hit
+#pragma push_macro("riffs")
+#undef riffs
+#define riffs st_riffs
 #pragma push_macro("ring")
 #undef ring
 #define ring st_ring
@@ -5347,12 +5392,21 @@
 #pragma push_macro("turn_")
 #undef turn_
 #define turn_ st_turn_
+#pragma push_macro("turn_at")
+#undef turn_at
+#define turn_at st_turn_at
 #pragma push_macro("turn_into")
 #undef turn_into
 #define turn_into st_turn_into
+#pragma push_macro("turn_note")
+#undef turn_note
+#define turn_note st_turn_note
 #pragma push_macro("turned")
 #undef turned
 #define turned st_turned
+#pragma push_macro("turns_")
+#undef turns_
+#define turns_ st_turns_
 #pragma push_macro("two_to")
 #undef two_to
 #define two_to st_two_to
