@@ -53,7 +53,7 @@ Achuma's).
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
 rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
 
-**The long build** (`src/build.c`; PERFORM's eighth black key, GLO's BUILD page): 4 to 64 bars that run on their own. It only adds notes as they are played (`lb_more()`), so it needs no bake and changes nothing in the song; `lb_step()` counts it and makes the drop. Its four settings are at the end of the image's part 1.
+**The long build** (`src/build.c`; PERFORM's eighth black key, GLO's BUILD page): 4 to 64 bars that run on their own. It only adds notes as they are played (`lb_more()`), so it needs no bake and changes nothing in the song; `lb_step()` counts it and makes the drop. Its four settings are the image's part 7.
 
 **Feel** (`src/feel.c`; GLO's FEEL page): a note's timing is kept in the four bits its record had to spare, in sixteenths of a sixteenth, so it costs no memory: read it with `off_()`, set it with `off_to()`, and build notes with
 `EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. *GRID* (`yours()`) puts a part's own notes on eighths or beats: the phrase is kept as played, and the bake reads it moved; two free bits of the part's first byte in a saved song, which older builds pass over. What LIFE changes is worked out from
