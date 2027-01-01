@@ -13,10 +13,10 @@ static float fall(float secs) { return 1.f - 1.f / (secs * rate + 1.f); }      /
 /* The engines. The first four: two saws, two pulses, a pair of sines (FM), a soft wave. Then: a sine squeezed into each cycle (it rings like a filter and has none), a sine folded
  * over, drawbars, struck bars and bowls, a mouth, tuned breath, three saws apart, a thin pulse, and a string that is plucked. Then two
  * chips (chip.c), six sounds a part between them */
-enum { SAW, SQUARE, SINES, SOFT, PHASE, FOLD, ORGAN, MODAL, VOX, AIR, SWARM, CHIP, STRING, NES, SID, WAVES };
-static const char *const WAVE_N[WAVES] = {"SAW", "PULSE", "FM", "SOFT", "PHASE", "FOLD", "DRAWBAR", "MODAL", "MOUTH", "BREATH", "SWARM", "CHIP", "STRING", "NES", "SID"};
+enum { SAW, SQUARE, SINES, SOFT, PHASE, FOLD, ORGAN, MODAL, VOX, AIR, SWARM, CHIP, STRING, NES, SID, BANK, WAVES };
+static const char *const WAVE_N[WAVES] = {"SAW", "PULSE", "FM", "SOFT", "PHASE", "FOLD", "DRAWBAR", "MODAL", "MOUTH", "BREATH", "SWARM", "CHIP", "STRING", "NES", "SID", "BANK"};
 typedef struct { const char *name; u8 wave; float apart, sub, cut, open, fdec, res, att, dec, sus, rel, ratio, index, idec, echo, verb, gain; } snd_t;      /* cut: a note's pitch; open: how many semitones the filter opens on each note (a mouth: how far). ratio, index, idec by engine: voices_out() */
-static const snd_t SND[PARTS][SOUNDS] = {
+static const snd_t SND[PARTS][SND_N] = {
  {{.name = "TIGHT"}, {.name = "DEEP"}, {.name = "DUSTY"}, {.name = "CRISP"}, {.name = "BOOM"}, {.name = "PUNCH"}, {.name = "BRUSH"}, {.name = "TIN"}, {.name = "808"}, {.name = "909"}, {.name = "NES"}, {.name = "SID"}},
  {{"ROUND", SOFT, 0.f, .5f, 70.f, 10.f, .12f, .9f, .004f, .5f, .55f, .06f, 0,0,0, 0.f, .02f, .36f}, {"SAW", SAW, .06f, .45f, 58.f, 26.f, .14f, .55f, .003f, .4f, .5f, .05f, 0,0,0, 0.f, .02f, .86f}, {"PLUCK", SQUARE, 0.f, .4f, 52.f, 38.f, .09f, .5f, .002f, .25f, .15f, .05f, 0,0,0, .05f, .03f, .95f}, {"RUBBER", SINES, 0.f, .4f, 96.f, 0.f, .1f, 1.f, .003f, .45f, .45f, .06f, 1.f, 1.6f, .12f, 0.f, .02f, .34f},
   {"ACID", PHASE, 0.f, 0.3f, 138.f, 0.f, 0.1f, 1.f, 0.003f, 0.35f, 0.45f, 0.06f, 1.f, 8.f, 0.13f, 0.f, 0.03f, 0.639f},
@@ -49,7 +49,11 @@ static const snd_t SND[PARTS][SOUNDS] = {
   {"LOAD", SID, 0.f, 0.f, 88.0f, 14.0f, 0.5f, 0.7f, 0.002f, 1.0f, 0.6f, 0.1f, 1.0f, 3.0f, 0.0f, 0.08f, 0.3f, 0.436f},
   {"DRIFT", SID, 0.f, 0.f, 74.0f, 10.0f, 0.9f, 0.7f, 0.08f, 1.4f, 0.7f, 0.45f, 1.0f, 0.0f, 0.0f, 0.08f, 0.3f, 0.232f},
   {"TAPE", SID, 0.f, 0.f, 66.0f, 16.0f, 0.8f, 0.5f, 0.03f, 1.2f, 0.6f, 0.35f, 2.0f, 0.0f, 0.0f, 0.08f, 0.3f, 0.152f},
-  {"RINGS", SID, 0.f, 0.f, 110.0f, 0.0f, 0.5f, 1.0f, 0.01f, 1.2f, 0.35f, 0.5f, 4.0f, 0.0f, 4.01f, 0.08f, 0.3f, 0.201f}},
+  {"RINGS", SID, 0.f, 0.f, 110.0f, 0.0f, 0.5f, 1.0f, 0.01f, 1.2f, 0.35f, 0.5f, 4.0f, 0.0f, 4.01f, 0.08f, 0.3f, 0.201f},
+  {"HARMO", BANK, 0.07f, 0.f, 92.f, 4.f, 1.2f, 0.9f, 0.16f, 1.5f, 0.85f, 0.6f, 0.f, 0.f, 0.f, 0.05f, 0.42f, 0.31f},
+  {"BOWED", BANK, 0.10f, 0.f, 84.f, 8.f, 1.6f, 0.9f, 0.34f, 1.8f, 0.85f, 0.9f, 0.f, 1.f, 0.f, 0.06f, 0.5f, 0.26f},
+  {"CHANT", BANK, 0.08f, 0.f, 96.f, 0.f, 1.f, 1.f, 0.26f, 1.5f, 0.9f, 0.8f, 0.f, 2.f, 0.f, 0.06f, 0.5f, 0.22f},
+  {"SHO", BANK, 0.05f, 0.f, 104.f, 0.f, 1.f, 1.f, 0.22f, 1.5f, 0.95f, 0.5f, 0.f, 3.f, 0.f, 0.04f, 0.45f, 0.27f}},
  {{"REED", SOFT, .04f, 0.f, 88.f, 14.f, .2f, .8f, .015f, .6f, .65f, .12f, 0,0,0, .28f, .22f, .36f}, {"BELL", SINES, .02f, 0.f, 120.f, 0.f, .3f, 1.f, .002f, .7f, .15f, .4f, 3.f, 1.1f, .22f, .35f, .3f, .32f}, {"WIRE", SAW, .09f, 0.f, 76.f, 22.f, .22f, .55f, .006f, .5f, .55f, .1f, 0,0,0, .3f, .2f, .38f}, {"GLOW", SQUARE, .05f, 0.f, 78.f, 10.f, .4f, .7f, .03f, .8f, .6f, .2f, 0,0,0, .3f, .28f, .31f},
   {"LASER", PHASE, 0.f, 0.f, 138.f, 0.f, 0.1f, 1.f, 0.004f, 0.5f, 0.55f, 0.1f, 1.f, 5.f, 0.22f, 0.3f, 0.24f, 0.402f},
   {"BRASS", FOLD, 0.03f, 0.f, 138.f, 0.f, 0.1f, 1.f, 0.03f, 0.5f, 0.65f, 0.1f, 0.6f, 2.4f, 0.3f, 0.3f, 0.24f, 0.297f},
@@ -82,7 +86,7 @@ static const snd_t SND[PARTS][SOUNDS] = {
   {"CLANG", SID, 0.f, 0.f, 122.0f, 0.0f, 0.1f, 1.0f, 0.002f, 0.3f, 0.06f, 0.2f, 4.0f, 0.0f, 6.01f, 0.38f, 0.28f, 0.365f},
   {"SHINE", SID, 0.f, 0.f, 84.0f, 24.0f, 0.1f, 0.6f, 0.002f, 0.25f, 0.12f, 0.15f, 1.0f, 0.0f, 0.0f, 0.38f, 0.28f, 0.421f},
   {"TWIRL", NES, 0.f, 0.f, 138.0f, 0.0f, 0.1f, 1.0f, 0.001f, 0.3f, 0.15f, 0.06f, 0.25f, 2.0f, 0.0f, 0.38f, 0.28f, 0.432f}}};
-static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
+static int sounds(int p) { return p == DRUMS ? KITS : p == PADS ? PADS_N : SOUNDS; }
 typedef struct { u8 on, part, live, gen, hn; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, f1, f2, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
 typedef struct { u8 on, n; u32 a, ia, a2, ia2; float amp, da, bend, db, base, noise, dn, lo, lo2, was, tone, cut, low, two; } drum_t;
@@ -154,9 +158,9 @@ static voice_t *note(int part, int n, int vel, float secs, int live)      /* sec
     static int age; int at = 0; for (int i = 0; i < VOICES; i++) { if (!v[i].on) { at = i; break; } if (v[i].env * (v[i].live && v[i].left < 0.f ? 9.f : 1.f) < v[at].env * (v[at].live && v[at].left < 0.f ? 9.f : 1.f)) at = i; }
     if (part == BASS || part == LEAD) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == part && !v[i].live == !live && (v[i].left < 0.f ? !live : 1)) { v[i].left = 0.f; v[i].dr = fall(.012f); }      /* one line: the last note makes way */
     if (part == PADS && secs > 0.f) for (int i = 0; i < VOICES; i++) if (v[i].on && v[i].part == PADS && v[i].left == 0.f) { const float q = fall(.09f); if (v[i].dr > q) v[i].dr = q; }      /* the last chord goes as the next one comes: two at once are twice the work */
-    float bright = 1.f; voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % SOUNDS]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
+    float bright = 1.f; voice_t *o = &v[at]; const snd_t *s = &SND[part][g.sound[part] % sounds(part)]; const float sh = two_to((float)g.shape[part] * .42f); const u32 a0 = (u32)++age * 0x51234567u; const float f = pitch_(n); memset(o, 0, sizeof *o);
     o->on = 1; o->part = (u8)part; o->live = (u8)live; o->gen = tying ? tie_gen : 0; o->hn = (u8)n; o->n = key; o->s = s; o->age = age; o->left = secs < 0.f ? -1.f : secs * rate; lit[part] = 6;
-    o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP) { o->a = a0; o->b = a0 * 3u; }
+    o->ia = inc_of(f * (1.f - s->apart * .0289f)); o->ib = inc_of(f * (1.f + s->apart * .0289f) * (s->wave == SINES || s->wave == MODAL ? s->ratio : 1.f)); o->ic = inc_of(f * .5f); if (s->wave < SINES || s->wave == SOFT || s->wave == ORGAN || s->wave == SWARM || s->wave == CHIP || s->wave == BANK) { o->a = a0; o->b = a0 * 3u; }
     if (s->wave == SWARM) { o->ic = inc_of(f); o->c = a0 * 7u; } if (s->wave == MODAL) { const float hi = f * s->ratio; o->ic = hi * 2.2f < rate * .42f ? inc_of(hi * 2.2f) : 0; if (hi > rate * .42f) o->ib = 0; } if (s->wave == STRING) { float l = rate / f - .5f; if (l > (float)(WIRE - 2)) l = (float)(WIRE - 2); o->len = (int)l; o->fr = l - (float)o->len;
         int w = -1; float q = 9.f; for (int i = 0; i < WIRES; i++) { const voice_t *z = &v[wired[i]]; const float a = z->on && z != o && z->s->wave == STRING && z->on_wire == i ? z->env * (z->live && z->left < 0.f ? 4.f : 1.f) : -1.f; if (a < q) { q = a; w = i; } }
         if (q >= 0.f) v[wired[w]].on = 0; wired[w] = (u8)at; o->on_wire = w; }      /* all in use: the faintest string is taken */
@@ -204,16 +208,17 @@ IN_LINE float dip_(int p, float d)                           /* how far a part i
 {
     const float k = 1.f + (float)g.fx[FX_PUMP] * .02f, x = 1.f - (1.f - d) * (p == PADS ? loop_() ? .95f : .6f : p == BASS ? .225f : 0.f) * k; return x < 0.f ? 0.f : x;
 }
+#include "bank.c"
 static ST_HOT void voices_out(int i0, int m)
 {
     static const float PAN[PARTS] = {.5f, .5f, .5f, .47f, .68f}; const u32 dv_ = inc_of(5.2f);
-    static float x_[32];
+    static float x_[32], sd_[32];
     const u32 gate_ = chip_gate(m);
     for (int k = 0; k < VOICES; k++) if (v[k].on) {
         voice_t *o = &v[k]; const snd_t *s = o->s; const int p = o->part, e = s->wave; const now_t *z = &nw[p]; const float lev = (float)g.level[p] * .01f * z->lev, pd = dip_(p, duck), pan = lim_1((p == PADS ? (o->n & 1 ? .3f : .7f) : PAN[p]) + z->pan);
         const float tone = (float)g.tone[p] + z->tone, sw = (o->live || p == BASS ? 0.f : sweep_) + hand_, room = g.room[p] < 0 ? 1.f + (float)g.room[p] * .02f : 1.f + (float)g.room[p] * .05f, ec = sent_((s->echo + (g.room[p] > 0 ? (float)g.room[p] * .003f : 0.f)) * room, z->echo) * lev, ve = sent_((s->verb + (g.room[p] > 0 ? (float)g.room[p] * .004f : 0.f)) * room, z->verb) * lev;
         float mo = 1.f + tone * .017f + sw * .035f; if (mo < .05f) mo = .05f;                      /* TONE and a track's sweep, on the engines with no filter to turn */
-        const int filt = e == SAW || e == SQUARE || e == SOFT || e == SWARM || e == CHIP || e == SID; const float at = (filt ? s->cut + s->open * o->open + z->cut : open_(z)) + sw + tone * .6f + (float)g.syn[p][SY_ENV] * 1.2f * o->open + (float)(o->n - 60) * .45f, wf = filt || z->filt ? sweep_w(at, z->filt) : 0.f, w = e == AIR ? 6.2831853f * pitch_(o->n) * z->pit / rate : 0.f;
+        const int filt = e == SAW || e == SQUARE || e == SOFT || e == SWARM || e == CHIP || e == SID || e == BANK; const float at = (filt ? s->cut + s->open * o->open + z->cut : open_(z)) + sw + tone * .6f + (float)g.syn[p][SY_ENV] * 1.2f * o->open + (float)(o->n - 60) * .45f, wf = filt || z->filt ? sweep_w(at, z->filt) : 0.f, w = e == AIR ? 6.2831853f * pitch_(o->n) * z->pit / rate : 0.f;
         const float L = (1.f - pan) * 1.4f * lev, R = pan * 1.4f * lev, vibr = o->vib > .35f * rate && (p == LEAD || p == COUNTER) ? 1.f + sn((u32)((u32)o->age * dv_ + (u32)(o->vib) * dv_)) * .0028f : 1.f; const float vp_ = vibr * z->pit; const u32 ia = (u32)((float)o->ia * vp_), ib = (u32)((float)o->ib * vp_), ic = z->pit == 1.f ? o->ic : (u32)((float)o->ic * z->pit);
         switch (e) {                                         /* the engine: m samples of it, before the filter and the envelope */
         case SAW: for (int j = 0; j < m; j++) { x_[j] = (saw(o->a, ia) + saw(o->b, ib)) * .5f; o->a += ia; o->b += ib; } break;
@@ -231,6 +236,7 @@ static ST_HOT void voices_out(int i0, int m)
             const float y = 1.f - (float)(int)(o->a >> 1) * (1.f / 2147483648.f); x_[j] = (sn((o->a >> 10) * (u32)(o->r1 * 1024.f)) + sn((o->a >> 10) * (u32)(o->r2 * 1024.f)) * .6f) * y * y; o->a += ia; } break;
         case AIR: for (int j = 0; j < m; j++) { const float h = hiss() * .55f - o->lo - .035f * o->bp; o->bp += w * h; o->lo += w * o->bp; x_[j] = o->bp * .32f * mo + sn(o->a) * s->index; o->a += ia; } break;
         case SWARM: for (int j = 0; j < m; j++) { x_[j] = (saw(o->a, ia) + saw(o->b, ib) + saw(o->c, ic)) * .42f; o->a += ia; o->b += ib; o->c += ic; } break;
+        case BANK: for (int j = 0; j < m; j++) { const float a = bk_read(bank[0], o->a), b = bk_read(bank[1], o->b), c = bk_read(bank[1], o->a + 0x50000000u), d = bk_read(bank[0], o->b + 0x90000000u); x_[j] = (a + b + (c + d) * .7f) * .5f; sd_[j] = (a - b + (d - c) * .7f) * .5f; o->a += ia; o->b += ib; } break;      /* the middle, and how far the sides are from it */
         case NES: case SID: chip_run(o, s, x_, m, ia, ib, ic, tone, gate_ >> k & 1u); break;
         case CHIP: { const u32 d = (u32)(s->ratio * 4294967040.f); for (int j = 0; j < m; j++) { x_[j] = (saw(o->a, ia) - saw(o->a + d, ia)) * .5f; o->a += ia; } } break;
         default: { short *q = wire[o->on_wire]; const float soft = lim_f(s->ratio - tone * .008f), keep = o->left == 0.f ? (g.syn[p][SY_REL] > 0 ? .97f + (s->index - .97f) * (float)(g.syn[p][SY_REL] < 10 ? g.syn[p][SY_REL] : 10) * .1f : .97f) : s->index; int len = o->len; float fr = o->fr; if (z->pit != 1.f) { float q_ = ((float)o->len + o->fr + .5f) / z->pit - .5f; q_ = q_ > (float)(WIRE - 2) ? (float)(WIRE - 2) : q_ < 4.f ? 4.f : q_; len = (int)q_; fr = q_ - (float)len; }      /* a string: noise goes round a loop as long as the note, a little duller each time */
@@ -238,11 +244,13 @@ static ST_HOT void voices_out(int i0, int m)
         }
         if (s->sub > 0.f) { if (p == BASS || e == SINES) { u32 a = o->a - ia * (u32)m; for (int j = 0; j < m; j++) { x_[j] += sn(a) * s->sub; a += ia; } } else for (int j = 0; j < m; j++) { x_[j] += sn(o->c) * s->sub; o->c += ic; } }
         const int fl = filt || z->filt, plain = !z->type && z->q <= 0.f, ty = z->type; const float fq = s->res + (.05f - s->res) * z->q, in = 1.f - z->q * .5f, dg = z->drive, inv = dg > 0.f ? s->gain * .6f / soft_(s->gain * .6f * dg) * z->ease : 1.f; float lo = filt ? o->lo : o->f1, bp = filt ? o->bp : o->f2; float *l = out + i0, *r = out + BLOCK + i0, *ce = out + 2 * BLOCK + i0, *cv = out + 3 * BLOCK + i0;
+        if (e == BANK) { float lo2 = o->f1, bp2 = o->f2; for (int j = 0; j < m; j++) { const float x = sd_[j]; if (plain) { lo2 += wf * bp2; bp2 += wf * (x - lo2 - s->res * bp2); sd_[j] = lo2; } else { lo2 += wf * bp2; const float h = x * in - lo2 - (fq + tame_(bp2)) * bp2; bp2 += wf * h; sd_[j] = ty == 0 ? lo2 : ty == 1 ? bp2 : ty == 2 ? h : h + lo2; } } o->f1 = lo2; o->f2 = bp2; }      /* the sides, through the same filter */
+        const float sw_ = pd * lev * .5f; const int wide_ = e == BANK;
         for (int j = 0; j < m; j++) {
             float x = x_[j]; if (fl) { if (plain) { lo += wf * bp; bp += wf * (x - lo - s->res * bp); x = lo; } else { x *= in; lo += wf * bp; const float h = x - lo - (fq + tame_(bp)) * bp; bp += wf * h; x = ty == 0 ? lo : ty == 1 ? bp : ty == 2 ? h : h + lo; } }
             if (o->att > 0.f) { o->env += o->att; if (o->env >= 1.f) { o->env = 1.f; o->att = 0.f; } } else if (o->left != 0.f) o->env = o->sus + (o->env - o->sus) * o->da;
             if (o->left > 0.f) { o->left -= 1.f; if (o->left <= 0.f) o->left = 0.f; } else if (o->left == 0.f) { o->env *= o->dr; o->att = 0.f; }
-            x *= o->env * o->amp; if (dg > 0.f) x = soft_(x * dg) * inv; const float y = x * pd; l[j] += y * L; r[j] += y * R; ce[j] += x * ec; cv[j] += x * ve;
+            x *= o->env * o->amp; if (dg > 0.f) x = soft_(x * dg) * inv; const float y = x * pd; l[j] += y * L; r[j] += y * R; if (wide_) { const float q = sd_[j] * o->env * o->amp * sw_; l[j] += q; r[j] -= q; } ce[j] += x * ec; cv[j] += x * ve;
         }
         if (filt) { o->lo = lo; o->bp = bp; } else { o->f1 = lo; o->f2 = bp; }
         for (int j = 0; j < m; j++) o->open *= o->df;
