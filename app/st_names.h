@@ -1428,6 +1428,9 @@
 #pragma push_macro("PL_MOVE")
 #undef PL_MOVE
 #define PL_MOVE st_PL_MOVE
+#pragma push_macro("PL_PITCH")
+#undef PL_PITCH
+#define PL_PITCH st_PL_PITCH
 #pragma push_macro("PL_SHIFT")
 #undef PL_SHIFT
 #define PL_SHIFT st_PL_SHIFT
@@ -4557,6 +4560,12 @@
 #pragma push_macro("pk")
 #undef pk
 #define pk st_pk
+#pragma push_macro("pl_b")
+#undef pl_b
+#define pl_b st_pl_b
+#pragma push_macro("pl_bar")
+#undef pl_bar
+#define pl_bar st_pl_bar
 #pragma push_macro("pl_cell")
 #undef pl_cell
 #define pl_cell st_pl_cell
@@ -4578,6 +4587,9 @@
 #pragma push_macro("pl_i0")
 #undef pl_i0
 #define pl_i0 st_pl_i0
+#pragma push_macro("pl_id")
+#undef pl_id
+#define pl_id st_pl_id
 #pragma push_macro("pl_in")
 #undef pl_in
 #define pl_in st_pl_in
@@ -4599,6 +4611,9 @@
 #pragma push_macro("pl_op")
 #undef pl_op
 #define pl_op st_pl_op
+#pragma push_macro("pl_other")
+#undef pl_other
+#define pl_other st_pl_other
 #pragma push_macro("pl_sum")
 #undef pl_sum
 #define pl_sum st_pl_sum
@@ -4608,6 +4623,9 @@
 #pragma push_macro("pl_was")
 #undef pl_was
 #define pl_was st_pl_was
+#pragma push_macro("pl_yours")
+#undef pl_yours
+#define pl_yours st_pl_yours
 #pragma push_macro("place_knobs")
 #undef place_knobs
 #define place_knobs st_place_knobs
@@ -4953,6 +4971,9 @@
 #pragma push_macro("run")
 #undef run
 #define run st_run
+#pragma push_macro("run_in")
+#undef run_in
+#define run_in st_run_in
 #pragma push_macro("s16_")
 #undef s16_
 #define s16_ st_s16_
@@ -5550,6 +5571,9 @@
 #pragma push_macro("turns_")
 #undef turns_
 #define turns_ st_turns_
+#pragma push_macro("turns_at")
+#undef turns_at
+#define turns_at st_turns_at
 #pragma push_macro("two_to")
 #undef two_to
 #define two_to st_two_to

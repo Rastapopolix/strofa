@@ -3,7 +3,8 @@
  *   HITS   so many, as evenly as sixteen steps allow (Euclid): 16 sixteenths, 8 eighths, 4 beats, 5 a clave. Each has the note the line had there. 0: its own rhythm. A breakdown has half
  *   SHIFT  that rhythm, so many steps later
  *   WALK   how many of a hundred notes go for a walk, one at the least: a chain (Markov) among the chord's notes and their neighbours. One walk a section, so its bars are alike; the first note of a bar stays
- *   TURN   the last note of a phrase gives its end to a step up or down, a thirty-second long (turns_(), play.c): every fourth bar, or every second. It is struck, never written: there is no such place in a bar
+ *   TURN   every fourth bar, or every second, leads to the next. The lead and the counter: the last note gives its end to a step up or down, a thirty-second long (turns_(), play.c). It is struck,
+ *          never written: there is no such place in a bar. The bass, where so short a note is only a thump: its last two sixteenths walk to the note the next bar begins on (run_in), and are written
  * Another riff of the same: the bar's WAY, or the part made again. */
 enum { RF_HITS, RF_SHIFT, RF_WALK, RF_TURN, RFS };
 static int lines_(int p) { return p == BASS || p == LEAD || p == COUNTER; }
@@ -39,8 +40,21 @@ static int riff_(ev_t *a, int n, int si, int p, int b, int w)      /* a[]: the b
 /* the turn's note, from the bar's last one to what comes after it: a step towards that, or, where that is the step, one on the other side. -1: there is none here. (The sound asks: of the block that is played, never the one being written) */
 static int turn_note(int si, int p, int b, int *last)
 {
-    const int bars = g.s[si].bars, n = rb[si]->n[p], t = lines_(p) ? g.riff[p][RF_TURN] : 0; const ev_t *e = rb[si]->e[p]; int k = -1; if (!t || g.b.flag[cell_(si, p, b)] || !phrase_end(b, bars, t == 1 ? 4 : 2)) return -1;
+    const int bars = g.s[si].bars, n = rb[si]->n[p], t = lines_(p) && p != BASS ? g.riff[p][RF_TURN] : 0; const ev_t *e = rb[si]->e[p]; int k = -1; if (!t || g.b.flag[cell_(si, p, b)] || !phrase_end(b, bars, t == 1 ? 4 : 2)) return -1;
     for (int i = 0; i < n; i++) if (e[i].at >> 4 == b) k = i; if (k < 0) return -1; *last = k;
     const int d = deg_of(e[k].n, &(int){0}), to = deg_of(e[k + 1 < n ? k + 1 : 0].n, &(int){0}), up = to > d ? 1 : to < d ? -1 : b & 2 ? -1 : 1; return note_of(iabs(to - d) == 1 ? d - up : d + up);
+}
+static int turns_at(int si, int p, int b) { int k; return p != BASS ? turn_note(si, p, b, &k) >= 0 : g.riff[BASS][RF_TURN] && !g.b.flag[cell_(si, p, b)] && phrase_end(b, g.s[si].bars, g.riff[BASS][RF_TURN] == 1 ? 4 : 2); }      /* for the page */
+/* the bass's turn: two sixteenths before the bar line, a note of the chord and then the step next to where it is going, so that the three are a line. From above, unless it goes high */
+static int run_in(ev_t *a, int n, int si)                    /* the whole part, in order: how many it has now */
+{
+    const int bars = g.s[si].bars;
+    for (int b = 0; b < bars; b++) {
+        if (!turns_at(si, BASS, b)) continue; const int at = b * 16 + 14; int last = -1, next = -1; for (int i = 0; i < n; i++) { if (a[i].at >= b * 16 && a[i].at < at) last = i; if (next < 0 && a[i].at >= b * 16 + 16) next = i; } if (next < 0) next = 0;
+        if (last < 0) continue; const int c = chord(si)[b], to = deg_of(a[next].n, &(int){0}), up = a[next].n < 43 + g.key_by || b & 2 ? 1 : -1, d1 = to + up; int d0 = d1 + up; for (int k = 0; k < 3 && !in_chord(d0, c); k++) d0 += up;
+        int m = 0; const int v_ = a[last].vel & 127; for (int i = 0; i < n; i++) { if (a[i].at >= at && a[i].at < at + 2) continue; if (a[i].at < at && a[i].at + a[i].len > at) a[i].len = (u8)(at - a[i].at); a[m++] = a[i]; } n = m; if (n + 2 > BAKED) break;
+        a[n++] = (ev_t)EV_((u8)at, 1, (u8)fold(BASS, note_of(d0)), (u8)lim(v_ * 4 / 5, 40, 127)); a[n++] = (ev_t)EV_((u8)(at + 1), 1, (u8)fold(BASS, note_of(d1)), (u8)lim(v_ * 9 / 10, 44, 127)); sort(a, n);
+    }
+    return n;
 }
 EXPORT(turn_at) int turn_at(int p, int b) { int k; return turn_note(g.cur, p, b, &k); }
