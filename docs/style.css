@@ -47,7 +47,7 @@ dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px
 footer .by { display: flex; flex-wrap: wrap; gap: 24px; } footer .by img { width: 184px; height: 184px; border: 2px solid var(--ink); padding: 4px; image-rendering: pixelated; } footer .by > div { flex: 1 1 280px; } footer p { max-width: 48ch; margin: 0 0 16px; } footer .px { font-size: 16px; line-height: 1.2; margin: 0 0 10px; color: var(--ink); }
 .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px 28px; margin: 0 0 24px; }
 .screens figure { margin: 0; max-width: 252px; } .screens img { width: 100%; height: auto; border: 2px solid var(--lo); padding: 4px; }
-.screens figcaption { font-size: 13px; margin-top: 10px; } .screens b { display: block; font: 16px/1.4 var(--px); }
+.screens figcaption { font-size: 13px; margin-top: 10px; } .screens b { display: block; font: 16px/1.4 var(--px); } .screens canvas { width: 100%; aspect-ratio: 1; }
 @media (max-width: 600px) { .wrap { padding: 0 16px; } .tbl tr, .tbl th, .tbl td { display: block; } .tbl th { border: 0; padding: 10px 0 0; } .tbl td { padding: 0 0 10px; } h1:not(.hero h1) { font-size: 40px; } section { padding: 40px 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 @media print { :root { --bg: #fff; --ink: #000; --text: #000; --dim: #444; --lo: #888; color-scheme: light; } header.top nav, .toc, .btns { display: none; } section { break-inside: avoid; padding: 16px 0; } body { font-size: 10.5pt; } }

@@ -31,6 +31,17 @@ function way(c) {
   const tick = (t) => { if (!document.hidden && t - was > 40) step(t); requestAnimationFrame(tick); }; c.redraw = () => { if (still.matches) step(performance.now()); }; addEventListener("themechange", () => step(performance.now()));
   step(performance.now()); requestAnimationFrame(tick);
 }
+/* the manual's: a page of the FM-1's, by the buttons that open it (data-press), on a part (data-part). Drawn once, and again by day or night */
+const BUTTON = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9 };
+function shown(c, mod) {
+  const e = new WebAssembly.Instance(mod).exports, tap = (b) => { e.btn(b, 1); e.btn(b, 0); e.panel(.05); };
+  e.init(22050); e.fresh(); e.set(V.PART, 0, 3); TUNE.forEach((n, i) => e.sample(+!i, n[0], n[1], n[2])); e.add(); e.boot_at(9999); e.grow(); e.grow(); e.shape(1); e.set(V.CUR, 0, 0); e.panel(3);
+  for (let p = 3, to = +c.dataset.part; p !== to; p += Math.sign(to - p)) e.enc(1, Math.sign(to - p));
+  for (const b of c.dataset.press.split(" ").filter(Boolean)) { if (b === "HOLD") { e.btn(BUTTON.HOME, 1); for (let i = 0; i < 30; i++) e.panel(.05); e.btn(BUTTON.HOME, 0); } else if (b.startsWith("SAVE+")) { e.btn(BUTTON.SAVE, 1); tap(BUTTON[b.slice(5)]); e.btn(BUTTON.SAVE, 0); } else tap(BUTTON[b]); }
+  e.panel(3);
+  const draw = () => { e.set_day(+day()); const p = e.panel(.05); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); };
+  draw(); addEventListener("themechange", draw);
+}
 function live(c, mod) {
   const e = new WebAssembly.Instance(mod).exports, kind = c.dataset.do; e.init(22050); e.fresh(); e.set(V.PART, 0, 3); TUNE.forEach((n, i) => e.sample(+!i, n[0], n[1], n[2])); e.add();
   /* the pages on the FM-1's own buttons and knobs: a bar's versions; two parts locked, and all five going through theirs; a chord chosen by hand */
@@ -55,4 +66,4 @@ function live(c, mod) {
 }
 for (const c of document.querySelectorAll('canvas[data-do="install"]')) way(c);
 const live_ = document.querySelectorAll('canvas[data-do]:not([data-do="install"])');
-if (live_.length) { const r = await fetch(new URL("strofa.wasm", base)), mod = await WebAssembly.compile(await r.arrayBuffer()); live_.forEach((c) => live(c, mod)); }
+if (live_.length) { const r = await fetch(new URL("strofa.wasm", base)), mod = await WebAssembly.compile(await r.arrayBuffer()); live_.forEach((c) => (c.dataset.do === "page" ? shown : live)(c, mod)); }
