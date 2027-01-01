@@ -3154,6 +3154,8 @@
 #pragma pop_macro("pl_op")
 #undef pl_other
 #pragma pop_macro("pl_other")
+#undef pl_put
+#pragma pop_macro("pl_put")
 #undef pl_sum
 #pragma pop_macro("pl_sum")
 #undef pl_sum_
@@ -3164,6 +3166,8 @@
 #pragma pop_macro("pl_yours")
 #undef place_knobs
 #pragma pop_macro("place_knobs")
+#undef place_note
+#pragma pop_macro("place_note")
 #undef place_pick
 #pragma pop_macro("place_pick")
 #undef place_picture

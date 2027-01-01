@@ -4638,6 +4638,9 @@
 #pragma push_macro("pl_other")
 #undef pl_other
 #define pl_other st_pl_other
+#pragma push_macro("pl_put")
+#undef pl_put
+#define pl_put st_pl_put
 #pragma push_macro("pl_sum")
 #undef pl_sum
 #define pl_sum st_pl_sum
@@ -4653,6 +4656,9 @@
 #pragma push_macro("place_knobs")
 #undef place_knobs
 #define place_knobs st_place_knobs
+#pragma push_macro("place_note")
+#undef place_note
+#define place_note st_place_note
 #pragma push_macro("place_pick")
 #undef place_pick
 #define place_pick st_place_pick

@@ -1,6 +1,7 @@
 /* PLACE, ARP's third page: where the notes are, one by one or all together, and which note each one is. Part of strofa.c's unit, inside panel.c, after bpage.c. It is the one place where a
  * note is chosen and not a bar: of your phrase, or of a single bar, whoever made it. A bar that Strofa made up, or that is locked, is as it is heard until the first turn; from then on it is
  * yours, and locked, as if you had played it. A part with no phrase of yours goes bar by bar by itself (pl_b): NOTE goes on into the next one.
+ * With SAVE held, NOTE takes the white note out, or puts one in after it (place_note). A bar may be left with none: it rests.
  * Each turn is worked out from how it was before the first one, so nothing is worn away on the way there and back. A step is GRID's: a sixteenth, an eighth or a beat. How early or late a
  * note was struck goes with it (FEEL) */
 enum { PL_MOVE = 1, PL_SHIFT, PL_PITCH };
@@ -28,12 +29,37 @@ static void place_pick(int o)
 {
     const char *no = pl_get(&pl_f); if (no) { say(no); return; } const int n = pl_many(&pl_f), to = lim(pl_i, 0, lim(n - 1, 0, NOTES)) + o; pl_op = 0;
     if (bar_now() || pl_yours() || (to >= 0 && to < n)) { pl_i = lim(to, 0, lim(n - 1, 0, NOTES)); return; }
-    const int was = pl_bar(); for (pl_b = was + o; pl_b >= 0 && pl_b < g.s[g.cur].bars; pl_b += o) { (void)pl_get(&pl_f); if (pl_f.n) { pl_i = o > 0 ? 0 : pl_f.n - 1; return; } } pl_b = was;      /* (the next bar that has any) */
+    const int was = pl_bar(); for (pl_b = was + o; pl_b >= 0 && pl_b < g.s[g.cur].bars; pl_b += o) { (void)pl_get(&pl_f); if (pl_f.n || g.b.flag[cell_(g.cur, g.part, pl_b)] & C_OWN) { pl_i = o > 0 || !pl_f.n ? 0 : pl_f.n - 1; return; } } pl_b = was;      /* (the next bar that has any, or that was emptied by hand) */
 }
 static int pl_other(const phrase_t *f, int i, int o, int net)       /* the note that is so many steps from where it was; -1: none */
 {
     int n = f->e[i].n; if (g.part == DRUMS) { int k = 0; while (k < 8 && LANE_K[k] != n) k++; k = (k == 8 && o < 0 ? 0 : k) + net; return LANE_K[(k % 8 + 8) % 8]; }
     int off; const int d = deg_of(n, &off); n = note_of(d + net + (off && o < 0 && net < 0 ? 1 : 0)); return n < 12 || n > 115 ? -1 : n;
+}
+static int pl_put(phrase_t *f)                               /* these are the notes now, of the phrase or of the bar. 0: there is no room */
+{
+    const int line = g.part != PADS && g.part != DRUMS, own = pl_cell(), all = f->bars * 16, b = pl_bar();
+    sort(f->e, f->n); if (line) tight(f); if (!own) for (int j = 0; j < f->n; j++) if (f->e[j].at + f->e[j].len > all) f->e[j].len = (u8)(all - f->e[j].at);
+    if (own) { const int c = cell_(g.cur, g.part, b), made = !(g.b.flag[c] & C_OWN); if (made || g.b.way[c] || g.b.bend[c] ? !yours_(g.cur, g.part, b, f->e, f->n, C_LOCK) : !keep_bar(c, f->e, f->n, g.b.flag[c])) { say("NO ROOM: UNLOCK SOME"); return 0; } if (made) say("THIS BAR IS YOURS NOW"); } else g.s[g.cur].p[g.part].ph = *f;
+    return 1;
+}
+static void place_note(int o)                                /* the white note goes, or there is one more, on the next step that is free */
+{
+    const char *no = pl_get(&pl_f); if (no) { say(no); return; } const int n = pl_many(&pl_f), own = pl_cell(), b = pl_bar(), all = pl_f.bars * 16, st = pl_grid() == 1 ? 2 : pl_grid() ? 4 : 1, me = n ? pl_now(&pl_f) : -1, line = g.part != PADS && g.part != DRUMS;
+    static phrase_t f ST_POOL; f = pl_f; int at = -1, nn = 0; pl_op = 0;
+    if (o < 0) {
+        if (!n) { say("NO NOTES IN THIS BAR"); return; } if (!own && f.n == 1) { say("THE LAST ONE STAYS"); return; }
+        for (int j = me; j + 1 < f.n; j++) f.e[j] = f.e[j + 1]; f.n--;
+    } else {
+        const int a0 = own || b < 0 ? 0 : b * 16, len = own || b < 0 ? all : 16; if (f.n >= (own ? BAR_N : NOTES)) { say("NO ROOM HERE"); return; }
+        ev_t e = (ev_t)EV_(0, (u8)st, 0, 90); if (me >= 0) { e = f.e[me]; e.len = (u8)st; off_to(&e, 0); }
+        else { const int c = chord(g.cur)[b < 0 ? 0 : b]; e.n = (u8)(g.part == DRUMS ? 36 : g.part == BASS ? root_note(c, 36 + g.key_by) : note_of((g.part == LEAD ? 5 : 4) * sc.n + c)); }      /* into an empty bar: the chord's root, on the one */
+        for (int k = me < 0 ? 0 : 1; k * st < len && at < 0; k++) { const int to = a0 + ((me < 0 ? 0 : e.at - a0) + k * st) % len; int full = 0; for (int j = 0; j < f.n; j++) full |= f.e[j].at == to && (line || f.e[j].n == e.n); if (!full) at = to; }
+        if (at < 0) { say("NO ROOM HERE"); return; } e.at = (u8)(at & 127); if (!line || me < 0) e.len = (u8)lim(e.len, 1, all - at); nn = e.n; f.e[f.n++] = e;
+    }
+    mark(); if (!pl_put(&f)) return;
+    if (o < 0) pl_i = lim(pl_i, 0, lim(n - 2, 0, NOTES)); else for (int j = 0, k = 0; j < f.n; j++) if (pl_in(&f, j)) { if (f.e[j].at == at && f.e[j].n == nn) pl_i = k; k++; }
+    bake();
 }
 static void place_turn(int i, int o)                         /* mark() is done. 1: MOVE, 2: SHIFT, 3: another note */
 {
@@ -48,14 +74,13 @@ static void place_turn(int i, int o)                         /* mark() is done. 
         pl_net += o; const int a0 = own || b < 0 ? 0 : b * 16, len = own || b < 0 ? all : 16; if (pl_net * st >= len || pl_net * st <= -len) pl_net = 0;
         for (int j = 0; j < f.n; j++) if (pl_in(&pl_was, j)) f.e[j].at = (u8)((a0 + ((f.e[j].at - a0 + pl_net * st) % len + len) % len) & 127);
     }
-    sort(f.e, f.n); if (line) tight(&f); if (!own) for (int j = 0; j < f.n; j++) if (f.e[j].at + f.e[j].len > all) f.e[j].len = (u8)(all - f.e[j].at);
-    if (own) { const int c = cell_(g.cur, g.part, b), made = !(g.b.flag[c] & C_OWN); if (made || g.b.way[c] || g.b.bend[c] ? !yours_(g.cur, g.part, b, f.e, f.n, C_LOCK) : !keep_bar(c, f.e, f.n, g.b.flag[c])) { say("NO ROOM: UNLOCK SOME"); return; } if (made) say("THIS BAR IS YOURS NOW"); } else g.s[g.cur].p[g.part].ph = f;
+    if (!pl_put(&f)) return;
     if (i != PL_SHIFT) { if (i == PL_MOVE && !own && b >= 0) bar_c = (to >> 4) + 1; pl_i = 0; for (int j = 0, k = 0; j < f.n; j++) if (pl_in(&f, j)) { if (f.e[j].at == to && f.e[j].n == n0) pl_i = k; k++; } }      /* (over a bar's line: the next bar is the one chosen) */
     bake(); pl_for = pl_id(); (void)pl_get(&pl_f); pl_sum = pl_sum_(&pl_f);
 }
 static void place_knobs(void)
 {
-    static const char *const G_N[3] = {"16", "8", "4"}; const char *no = pl_get(&pl_f); copy(kn_[0], "NOTE", 6); copy(kn_[1], "MOVE", 6); copy(kn_[2], "SHIFT", 6); copy(kn_[3], "GRID", 6); for (int i = 0; i < 4; i++) copy(kv_[i], "-", 6);
+    static const char *const G_N[3] = {"16", "8", "4"}; const char *no = pl_get(&pl_f); copy(kn_[0], save_ ? "- +" : "NOTE", 6); copy(kn_[1], "MOVE", 6); copy(kn_[2], "SHIFT", 6); copy(kn_[3], "GRID", 6); for (int i = 0; i < 4; i++) copy(kv_[i], "-", 6);
     const int pitch = !all_ && (save_ || pl_cell()); if (pitch) copy(kn_[3], g.part == DRUMS ? "DRUM" : "PITCH", 6); else if (!all_ && pl_yours()) copy(kv_[3], G_N[g.s[g.cur].p[g.part].grid], 6); if (no || !pl_many(&pl_f)) return;
     const int k = pl_now(&pl_f); if (pitch) { const int n = pl_f.e[k].n; if (g.part == DRUMS) { int l = 0; while (l < 8 && LANE_K[l] != n) l++; copy(kv_[3], LANE_S[l], 6); } else { copy(kv_[3], pc_name(n), 4); int q = 0; while (kv_[3][q]) q++; num(kv_[3] + q, n / 12 - 1); } } const int at = gr_at(&pl_f.e[k], pl_grid(), pl_f.bars * 16); num(kv_[0], lim(pl_i, 0, pl_many(&pl_f) - 1) + 1);
     num(kv_[1], (at >> 4) + 1 + (pl_cell() ? pl_bar() : 0)); { int n = 0; while (kv_[1][n]) n++; kv_[1][n++] = '.'; num(kv_[1] + n, (at & 15) + 1); } num(kv_[2], pl_on(PL_SHIFT) ? pl_net : 0);
