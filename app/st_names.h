@@ -1535,6 +1535,30 @@
 #pragma push_macro("TO_W")
 #undef TO_W
 #define TO_W st_TO_W
+#pragma push_macro("TP_BAD")
+#undef TP_BAD
+#define TP_BAD st_TP_BAD
+#pragma push_macro("TP_BUSY")
+#undef TP_BUSY
+#define TP_BUSY st_TP_BUSY
+#pragma push_macro("TP_BYTES")
+#undef TP_BYTES
+#define TP_BYTES st_TP_BYTES
+#pragma push_macro("TP_FULL")
+#undef TP_FULL
+#define TP_FULL st_TP_FULL
+#pragma push_macro("TP_LONG")
+#undef TP_LONG
+#define TP_LONG st_TP_LONG
+#pragma push_macro("TP_NOTES")
+#undef TP_NOTES
+#define TP_NOTES st_TP_NOTES
+#pragma push_macro("TP_OK")
+#undef TP_OK
+#define TP_OK st_TP_OK
+#pragma push_macro("TP_PART")
+#undef TP_PART
+#define TP_PART st_TP_PART
 #pragma push_macro("TRUNK")
 #undef TRUNK
 #pragma push_macro("TUNES")
@@ -4023,6 +4047,9 @@
 #pragma push_macro("sc_group")
 #undef sc_group
 #define sc_group st_sc_group
+#pragma push_macro("scale_bits")
+#undef scale_bits
+#define scale_bits st_scale_bits
 #pragma push_macro("scale_in")
 #undef scale_in
 #define scale_in st_scale_in
@@ -4350,6 +4377,9 @@
 #pragma push_macro("tn_group")
 #undef tn_group
 #define tn_group st_tn_group
+#pragma push_macro("tnote_t")
+#undef tnote_t
+#define tnote_t st_tnote_t
 #pragma push_macro("to_")
 #undef to_
 #define to_ st_to_
@@ -4368,6 +4398,60 @@
 #pragma push_macro("tone_w")
 #undef tone_w
 #define tone_w st_tone_w
+#pragma push_macro("tp_ack")
+#undef tp_ack
+#define tp_ack st_tp_ack
+#pragma push_macro("tp_b")
+#undef tp_b
+#define tp_b st_tp_b
+#pragma push_macro("tp_bad")
+#undef tp_bad
+#define tp_bad st_tp_bad
+#pragma push_macro("tp_give")
+#undef tp_give
+#define tp_give st_tp_give
+#pragma push_macro("tp_got")
+#undef tp_got
+#define tp_got st_tp_got
+#pragma push_macro("tp_h")
+#undef tp_h
+#define tp_h st_tp_h
+#pragma push_macro("tp_have")
+#undef tp_have
+#define tp_have st_tp_have
+#pragma push_macro("tp_in")
+#undef tp_in
+#define tp_in st_tp_in
+#pragma push_macro("tp_left")
+#undef tp_left
+#define tp_left st_tp_left
+#pragma push_macro("tp_none")
+#undef tp_none
+#define tp_none st_tp_none
+#pragma push_macro("tp_out")
+#undef tp_out
+#define tp_out st_tp_out
+#pragma push_macro("tp_part")
+#undef tp_part
+#define tp_part st_tp_part
+#pragma push_macro("tp_said")
+#undef tp_said
+#define tp_said st_tp_said
+#pragma push_macro("tp_sorted")
+#undef tp_sorted
+#define tp_sorted st_tp_sorted
+#pragma push_macro("travel_buf")
+#undef travel_buf
+#define travel_buf st_travel_buf
+#pragma push_macro("travel_in")
+#undef travel_in
+#define travel_in st_travel_in
+#pragma push_macro("travel_next")
+#undef travel_next
+#define travel_next st_travel_next
+#pragma push_macro("trip_t")
+#undef trip_t
+#define trip_t st_trip_t
 #pragma push_macro("tun_")
 #undef tun_
 #define tun_ st_tun_

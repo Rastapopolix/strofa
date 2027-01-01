@@ -11,7 +11,7 @@ A song or a track grown from your own phrases, for the M-VAVE FM-1. Play a tune,
 [rastapopolix.github.io/strofa](https://rastapopolix.github.io/strofa/) installs it on an FM-1 (Chrome or Edge) or plays it in the browser.
 
 `make` builds `web/index.html`, one file: open it in a browser. The sound, the screen and the ideas come from the same C as the firmware's. (It needs clang with
-wasm-ld, and python3.) `make test` and `node tests/panel.mjs` test it, `python3 tests/page.py` tries the page in a browser, and `node tests/look.mjs` prints what it
+wasm-ld, and python3.) `make test` and `node tests/panel.mjs` test it, `python3 tests/page.py` and `tests/words_page.py` try the page in a browser, and `node tests/look.mjs` prints what it
 makes of known tunes.
 
 ## The idea
@@ -44,6 +44,10 @@ it alone (`zoom_`).
 **RHYME** (`src/rhyme.c`): the lead's four phrases as the lines of a verse, a scheme a section (`g.rhyme`). It comes after `bars_of()`, on the notes as they will be heard: a line takes the last notes of the one it rhymes with, moved along
 the scale to the chord of its bar, near where it was going. Never the first line if the phrase is yours, nor a bar that is locked or played over; if only the other can give way, it does. No chance in it, so locking a line that rhymes changes
 nothing. Tag 7 in a saved song.
+
+**The travelling phrase** (`src/travel.c`, the same file in Achuma: change it in both; `src/phrase.c` is Strofa's side): a phrase in or out by SysEx, checked value by value, one step of undo. Achuma's `docs/phrase/` carries it from firmware to
+firmware. *Rhythm from words* uses the same messages: `web/words.js` splits a line into syllables and lays them on the beat, and it arrives as a phrase with YOURS at BEAT, in the page's engine or on an FM-1 (`web/travel.js`, the same file as
+Achuma's).
 
 **ANSWER** (`src/answer.c`), after Tessera's: play a phrase, pause, and a part answers. `think()` puts the call on the grid and writes each answer with the same `grow_unit()` that grows a
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
