@@ -1,7 +1,7 @@
 /* The songs, kept: eight of them, packed into one image of SAVE_N bytes. Part of strofa.c's unit. Only what was played and what was set is in it: the rest is worked out
  * again (bake). The host (app/app.c: a flash sector; the browser: its own storage) reads the image in before save_open(), and writes it out when save_due() says so.
  *   0 "STR1"   4 the CRC-32 of all of it, this field as 0   8 a count of saves   12 parts: a tag, 0, a length (u16), then that many bytes; tag 0 ends it
- *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP, the colours, day, the knobs' acceleration, the lights, the screen off      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V      4 FADERS  fd_out()
+ *   1 DEVICE  the song that was open (1 to 8, 0 none), KEEP, the colours, day, the knobs' acceleration, the lights, the screen off      2 MIDI  midi_set() has the order      3 CROW  its clock's output, IN 1, IN 2, glide, the note at 0 V, then SWEEP CC (0 off) and CROW SWEEP's output (older builds stop before these)      4 FADERS  fd_out()
  *   16 + i  song i:
  *     how many settings, the settings (song_set), the chain's length, the chain (section | how << 2), then a section: its number, kind, bars, cseed, bank, x, y, dens, and for each
  *     part mine | on << 1 (then two bits: 1 only its rhythm, 2 only its notes; older builds play all of it), stray, seed, the phrase's bars, its notes, and each note in 28 bits (at, len - 1, n, vel); 255 ends it.
@@ -126,7 +126,7 @@ static int image(int slot, song_t *q)                        /* the image again,
 {
     const u32 count = r32_(sv_im) == STR1 ? r32_(sv_im + 8) : 0u; int a; memset(sv_sc, 0, SAVE_N); w32_(sv_sc, STR1); w32_(sv_sc + 8, count + 1u); sv_n = 12;
     a = part_(1); w_(q ? slot + 1 : g.slot); w_(keep_); w_(look_); w_(day_); w_(own_accel); w_(own_lights); w_(own_dark); end_(a); a = part_(2); for (int i = 0; i < MIDI_KEPT; i++) w_(*midi_set(i)); end_(a);
-    a = part_(3); w_(cw_clk); w_(cw_in[0]); w_(cw_in[1]); w_(cw_glide); w_(cw_zero); end_(a); a = part_(4); { u8 f[FD_KEPT]; fd_out(f); for (int i = 0; i < FD_KEPT; i++) w_(f[i]); } end_(a);
+    a = part_(3); w_(cw_clk); w_(cw_in[0]); w_(cw_in[1]); w_(cw_glide); w_(cw_zero); w_(mv_cc); w_(cw_mv); end_(a); a = part_(4); { u8 f[FD_KEPT]; fd_out(f); for (int i = 0; i < FD_KEPT; i++) w_(f[i]); } end_(a);
     for (int i = 0; i < SLOTS; i++) { int n; const u8 *d = kept_(16 + i, &n); if (i == slot) { if (q) { a = part_(16 + i); song_out(q); end_(a); } } else if (d) { a = part_(16 + i); for (int k = 0; k < n; k++) w_(d[k]); end_(a); } }
     if (sv_n > SAVE_N) return 0;
     w32_(sv_sc + 4, crc_(sv_sc, SAVE_N)); memcpy(sv_im, sv_sc, SAVE_N); lines(); return 1;
@@ -151,7 +151,7 @@ EXPORT(save_open) int save_open(int has)
     sv_due = 0; sv_ask = 0.f; sv_host = has ? image_is() : SV_NONE; if (sv_host == SV_TORN) say("SAVED SONGS DAMAGED");
     if (sv_host != SV_OURS || r32_(sv_im) != STR1) { if (sv_host != SV_OTHER) memset(sv_im, 0, SAVE_N); lines(); return 0; }
     lines(); int n; const u8 *d = kept_(2, &n); if (d) midi_get(d, n);
-    d = kept_(3, &n); if (d && n >= 5) { cw_clk = (u8)lim(d[0], 0, 4); cw_in[0] = (u8)lim(d[1], 0, INS - 1); cw_in[1] = (u8)lim(d[2], 0, INS - 1); cw_glide = (u8)lim(d[3], 0, 100); cw_zero = (u8)lim(d[4], 24, 84); } d = kept_(4, &n); if (d) fd_in(d, n);
+    d = kept_(3, &n); if (d && n >= 5) { cw_clk = (u8)lim(d[0], 0, 4); cw_in[0] = (u8)lim(d[1], 0, INS - 1); cw_in[1] = (u8)lim(d[2], 0, INS - 1); cw_glide = (u8)lim(d[3], 0, 100); cw_zero = (u8)lim(d[4], 24, 84); if (n >= 7) { mv_cc = (u8)lim(d[5], 0, 119); cw_mv = (u8)lim(d[6], 0, 4); } } d = kept_(4, &n); if (d) fd_in(d, n);
     d = kept_(1, &n); if (!d || n < 2) return 0; keep_ = d[1] == 1 || d[1] == 4 || d[1] == 8 ? d[1] : 2; if (n >= 4) { set_look(d[2]); day_ = d[3] == 1; } if (n >= 7) { own_accel = d[4] != 0; own_lights = (u8)(d[5] % 7); own_dark = (u8)(d[6] % 5); }
     if (!d[0] || !filled(d[0] - 1) || song_open(d[0] - 1) < 1) return 0; undos = redos = 0; redo_at = UNDO_N; return 1;
 }
