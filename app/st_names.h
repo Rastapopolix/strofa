@@ -6,6 +6,18 @@
 #pragma push_macro("AIR")
 #undef AIR
 #define AIR st_AIR
+#pragma push_macro("ARP_ALL")
+#undef ARP_ALL
+#define ARP_ALL st_ARP_ALL
+#pragma push_macro("ARP_NO")
+#undef ARP_NO
+#define ARP_NO st_ARP_NO
+#pragma push_macro("ARP_OCT")
+#undef ARP_OCT
+#define ARP_OCT st_ARP_OCT
+#pragma push_macro("ARP_TRI")
+#undef ARP_TRI
+#define ARP_TRI st_ARP_TRI
 #pragma push_macro("BAKED")
 #undef BAKED
 #define BAKED st_BAKED
@@ -95,6 +107,9 @@
 #pragma push_macro("CHIP")
 #undef CHIP
 #define CHIP st_CHIP
+#pragma push_macro("CHIT")
+#undef CHIT
+#define CHIT st_CHIT
 #pragma push_macro("CH_TOP")
 #undef CH_TOP
 #define CH_TOP st_CH_TOP
@@ -766,6 +781,12 @@
 #pragma push_macro("KIT_909")
 #undef KIT_909
 #define KIT_909 st_KIT_909
+#pragma push_macro("KIT_NES")
+#undef KIT_NES
+#define KIT_NES st_KIT_NES
+#pragma push_macro("KIT_SID")
+#undef KIT_SID
+#define KIT_SID st_KIT_SID
 #pragma push_macro("KNOB_")
 #undef KNOB_
 #define KNOB_ st_KNOB_
@@ -927,6 +948,9 @@
 #pragma push_macro("M_SUGG")
 #undef M_SUGG
 #define M_SUGG st_M_SUGG
+#pragma push_macro("NES")
+#undef NES
+#define NES st_NES
 #pragma push_macro("NEXT_")
 #undef NEXT_
 #pragma push_macro("NIGHT_")
@@ -1323,6 +1347,9 @@
 #pragma push_macro("SETS")
 #undef SETS
 #define SETS st_SETS
+#pragma push_macro("SID")
+#undef SID
+#define SID st_SID
 #pragma push_macro("SINES")
 #undef SINES
 #define SINES st_SINES
@@ -1875,6 +1902,21 @@
 #pragma push_macro("WIRES")
 #undef WIRES
 #define WIRES st_WIRES
+#pragma push_macro("W_PULSE")
+#undef W_PULSE
+#define W_PULSE st_W_PULSE
+#pragma push_macro("W_RING")
+#undef W_RING
+#define W_RING st_W_RING
+#pragma push_macro("W_SAW")
+#undef W_SAW
+#define W_SAW st_W_SAW
+#pragma push_macro("W_SYNC")
+#undef W_SYNC
+#define W_SYNC st_W_SYNC
+#pragma push_macro("W_TRI")
+#undef W_TRI
+#define W_TRI st_W_TRI
 #pragma push_macro("Y_BLACK")
 #undef Y_BLACK
 #define Y_BLACK st_Y_BLACK
@@ -2149,6 +2191,15 @@
 #pragma push_macro("caught")
 #undef caught
 #define caught st_caught
+#pragma push_macro("cd_")
+#undef cd_
+#define cd_ st_cd_
+#pragma push_macro("cd_at")
+#undef cd_at
+#define cd_at st_cd_at
+#pragma push_macro("cdrum_t")
+#undef cdrum_t
+#define cdrum_t st_cdrum_t
 #pragma push_macro("cell_")
 #undef cell_
 #define cell_ st_cell_
@@ -2164,6 +2215,30 @@
 #pragma push_macro("chance")
 #undef chance
 #define chance st_chance
+#pragma push_macro("chip_")
+#undef chip_
+#define chip_ st_chip_
+#pragma push_macro("chip_arp")
+#undef chip_arp
+#define chip_arp st_chip_arp
+#pragma push_macro("chip_gate")
+#undef chip_gate
+#define chip_gate st_chip_gate
+#pragma push_macro("chip_hit")
+#undef chip_hit
+#define chip_hit st_chip_hit
+#pragma push_macro("chip_run")
+#undef chip_run
+#define chip_run st_chip_run
+#pragma push_macro("chip_t")
+#undef chip_t
+#define chip_t st_chip_t
+#pragma push_macro("chips_out")
+#undef chips_out
+#define chips_out st_chips_out
+#pragma push_macro("chit_t")
+#undef chit_t
+#define chit_t st_chit_t
 #pragma push_macro("chord")
 #undef chord
 #pragma push_macro("chord_at")
@@ -3822,6 +3897,9 @@
 #pragma push_macro("pulse_left")
 #undef pulse_left
 #define pulse_left st_pulse_left
+#pragma push_macro("pulse_w")
+#undef pulse_w
+#define pulse_w st_pulse_w
 #pragma push_macro("pulses_out")
 #undef pulses_out
 #define pulses_out st_pulses_out
@@ -4215,6 +4293,9 @@
 #pragma push_macro("src_fd")
 #undef src_fd
 #define src_fd st_src_fd
+#pragma push_macro("stairs")
+#undef stairs
+#define stairs st_stairs
 #pragma push_macro("start_")
 #undef start_
 #define start_ st_start_
@@ -4449,6 +4530,9 @@
 #pragma push_macro("travel_next")
 #undef travel_next
 #define travel_next st_travel_next
+#pragma push_macro("tri_")
+#undef tri_
+#define tri_ st_tri_
 #pragma push_macro("trip_t")
 #undef trip_t
 #define trip_t st_trip_t

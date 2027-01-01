@@ -67,8 +67,13 @@ in Achuma, Carpincho, Insular and Ferric.
 **crow** (`src/crow.c`, after Achuma's): a part can play crow's outputs, Just Friends or W/ in place of the FM-1's sound; crow's inputs can be the clock, the key or a reset. Nothing is sent until a setting uses
 it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and Ferric: change it in all): `src/gear.h` lists what a fader can set. Those numbers are saved, so only add to the end.
 
-**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), ten drum kits: eight of sines and noise, and two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera). TONE, SHAPE and
+**Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), then six chip sounds a part; twelve drum kits: eight of sines and noise, two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera), and the two chips'. A song
+keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
+
+**The chips** (`src/chip.c`): NES and SID, by what they do and not cycle by cycle. NES: a pulse of 12.5, 25 or 50 percent (TONE picks another), a triangle of 32 stairs, loudness in fifteen steps, noise from a 15-bit shift
+register. SID: a pulse whose width wanders, a saw, ring modulation and sync, through Strofa's own resonant filter. Some sounds go round an octave or a chord, a note each 1/60 s (SID 1/50 s): `index` in `SND` says which. Of the pads' `ARP_ALL` sounds
+only one voice sounds at a time (`chip_gate()`). Its loops are `ST_LOOP`: they go in the FM-1's low fast memory (`.dsp_text`), since the audio arena has about 2 KB to spare. Put there, they may not call anything that stays in flash.
 
 **PERFORM** (`src/perform.c`, `src/ppage.c`): the keys as buttons. Mutes, solos, the next section, loops, a fill, a break and a build that drops are a few bytes the main loop writes and `tick()` reads; none of them is in the song. While
 REC is on, `pf_heard()` writes down each bar: its section, which bar of it, who was heard. `pf_keep()` makes runs of those bars the chain's blocks: `how` is `I_LIVE`, `play` who is heard, `span` which bars. Tag 5 in a saved song. The chain holds
