@@ -12,7 +12,6 @@ static int riff_hit(int p, int kind, int t)                  /* of 16 */
 {
     int h = g.riff[p][RF_HITS]; if (kind == K_BREAK) h = (h + 1) / 2; return ((t - g.riff[p][RF_SHIFT] + 16) & 15) * h % 16 < h;
 }
-static int phrase_end(int b, int bars, int every) { return b % every == every - 1 || b == bars - 1; }
 static int riff_(ev_t *a, int n, int si, int p, int b, int w)      /* a[]: the bar, at from the section's start, in order. Answers how many it has now */
 {
     if (!riffs(p) || !n) return n; const sec_t *s = &g.s[si]; const int at0 = b * 16, c = chord(si)[b], walk = g.riff[p][RF_WALK], vl = lim(a[0].vel & 127, 40, 120);

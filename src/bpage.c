@@ -134,6 +134,6 @@ static void song_pictures(void)
     if (page_ == PG_ORD) for (int i = 0; i < CHAIN; i++) {
         const int small = g.nchain > 16, x = 1 + i % 8 * 15, y = small ? 54 + i / 8 * 13 : 57 + i / 8 * 25, H = small ? 12 : 21, me = i == lim(ord_, 0, g.nchain - 1), now = run && song_ && item == i; if (i >= g.nchain) { if (small || i < 16) dot(x + 6, y + H / 2, INK_W | FAINT); continue; }
         static const u8 HI[HOWS] = {7, 3, 3, 3, 5, 6, 3, 5, 8, 3, 0}; const char s[2] = {(char)('A' + g.chain[i]), 0}; rect(x, y, 13, H, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 11, H - 2, 0); text(x + 4, y + (small ? 2 : 3), s, now ? 0 : INK_W); if (small) continue;
-        if (g.how[i] == I_LIVE) { for (int p = 0; p < PARTS; p++) if (g.play[i] >> p & 1) rect(x + 2 + p * 2, y + 14, 1, 5, now ? 0 : p + 1); continue; } const int h = HI[g.how[i]]; rect(x + 3, y + 20 - h, 7, h, now ? 0 : INK_W | MID);      /* a performance's: a line a part heard in it */
+        if (g.how[i] == I_LIVE) { for (int p = 0; p < PARTS; p++) if (g.play[i] >> p & 1) rect(x + 2 + p * 2, y + 14, 1, 5, now ? 0 : p + 1); continue; } if (save_) { for (int q = 0; q < DGS; q++) for (int z = 0; z < 2; z++) if (kit_shown(i, z) >> q & 1) rect(x + 2 + z * 5, y + 12 + q * 2, 4, 1, now ? 0 : me || own_of(i, q) ? INK_W : INK_W | MID); continue; } const int h = HI[g.how[i]]; rect(x + 3, y + 20 - h, 7, h, now ? 0 : INK_W | MID);      /* a performance's: a line a part heard in it */
     }
 }

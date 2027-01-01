@@ -152,6 +152,7 @@ static int out_note(int p, int n, int key, int vel, float secs, int live); stati
 static voice_t *note(int part, int n, int vel, float secs, int live)      /* secs < 0: until the key comes up. live: 1 a key, 2 by MIDI */
 {
     const int key = n; if (live) heard_play(part); n = moved_(part, n, g.oct[part]);      /* key: as written or played, which is how it is let go */
+    if (part == DRUMS && !(vel = dr_level(live ? as_drum(n) : n, vel))) return 0;
     if (out_note(part, n, key, vel, secs, live)) { lit[part] = 6; return 0; }
     if (part == DRUMS) { drum(live ? as_drum(n) : n, vel); return 0; }
     if (tying && tie_here(n, secs)) { lit[part] = 6; return 0; }

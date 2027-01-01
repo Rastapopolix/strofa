@@ -27,6 +27,7 @@ test: build/strofa.wasm
 	node tests/octave.mjs
 	node tests/riff.mjs
 	node tests/key.mjs
+	node tests/drums.mjs
 	node tests/perform.mjs
 	node tests/build.mjs
 	node tests/listen.mjs

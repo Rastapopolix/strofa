@@ -93,6 +93,8 @@ ROOM are kept for each part. `dip_()` is how far the pads and the bass duck unde
 
 **Another key** (`src/transpose.c`, song tag 12): `key_to()` moves the played notes and the locked bars with the key, never more than six semitones from where they were played (`key_by`), and `base_()` in `compose.c` has everything made up move as far, so it is the same song in every key. `key_is()` (SAVE held) is the key alone.
 
+**The drums by groups** (`src/groups.c`, `src/ways.c`, song tag 13): kick, snare, hats, percussion (`dg_()`). Each has a level (`dr_level()`, in `note()`), and `kit_now()` says who is heard at a step of a song: `kit_plan()` works it out from the chain for the way chosen on NEW, a block's own settings (`dr_own`, three bits a group) go over it, and the fill is heard whoever has the block. The fill and the turn are written over the beat in `drums_more()`. A song without the tag is on ALL: as it was.
+
 **RIFF** (`src/riff.c`): `riff_()` makes each bar of a line (bass, lead, counter) again on HITS (Euclid, over 16 steps) and WALK (a Markov chain on the chord's notes and their neighbours). Its seed is the section's and the part's, not the bar's, so bars are alike, each on its chord. It comes after WAY and before
 BUSY and REACH in `bars_of()`, and passes by bars that are locked or played over. TURN is a thirty-second, and a bar has no such place: `turns_()` strikes it half way through a bar's last step, and `strike()` shortens the note before it. By part, for the whole song; tag 10 in a song, only if it is used.
 
@@ -137,7 +139,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | redo |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order; the lead's rhyme | |
-| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN; RIFF | ANSWER on, off |
+| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN; RIFF, for the drums FILLS | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
 | GLO | PERFORM; the long build; feel; the pine | day or night |
 | HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, SWEEP CC, CROW SWEEP, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |

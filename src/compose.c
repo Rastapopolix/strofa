@@ -321,7 +321,7 @@ static void own_counter(int si)
 static void own_drums(int si)
 {
     const sec_t *s = &g.s[si]; const part_t *p = &s->p[DRUMS]; seed(p->seed + 71u, (u32)si, 6);
-    int fill = p->stray > 8 && s->kind != K_BREAK, long_ = p->stray > 60 ? 8 : 4;
+    int fill = !g.dr_fill && p->stray > 8 && s->kind != K_BREAK, long_ = p->stray > 60 ? 8 : 4;
     for (int b = 0; b < s->bars; b++) for (int k = 0; k < 16; k++) {
         int at = b * 16 + k, run = fill && b == s->bars - 1 && s->bars > 1 && k >= 16 - long_, h;
         if (run) { if (k % 2 == 0 || chance(p->stray)) put(at, 1, k >= 14 ? 38 : k >= 12 ? 45 : chance(50) ? 38 : 45, 70 + (k - 8) * 6); if (k % 4 == 0) put(at, 1, 36, 96); continue; }
@@ -352,10 +352,10 @@ static void grown(int si, int part, const phrase_t *f, int mine)      /* mine: 1
             if (part == PADS && g.pr_on && p->stray) { int off; const int m = near_(chord_at(si, at) - found_[si][(e.at >> 4) % BARS]), d = deg_of(e.n, &off); if (m) { e.n = (u8)lim(note_of(d + m) + off, 0, 127); same = 0; } }      /* and your chords, to the progression's */
             if (part == BASS && (u || g.pr_on) && p->stray) { int off, c0 = found_[si][e.at >> 4], c1 = chord_at(si, at), d = deg_of(e.n, &off), m = near_(c1 - c0); if (m) { int n = note_of(d + m) + off; while (n < 28 + g.key_by) n += 12; e.n = (u8)n; same = 0; } }      /* your bass line, moved to the chord */
             if (part == PADS && u & 1 && p->stray > 30 && i % 3 == 0 && e.n < 62 + g.key_by) { e.n += 12; same = 0; }
-            if (part == DRUMS && p->stray > 8 && u == units - 1 && units > 1 && e.at >= len - 4) continue;
+            if (part == DRUMS && !g.dr_fill && p->stray > 8 && u == units - 1 && units > 1 && e.at >= len - 4) continue;
             put(at, e.len, e.n, (e.vel & 127) | (mine == 1 && same ? MINE : 0));
         }
-        if (part == DRUMS && p->stray > 8 && u == units - 1 && units > 1) for (int k = 0; k < 4; k++) if (k % 2 == 0 || p->stray > 50) put(u * len + len - 4 + k, 1, k > 1 ? 38 : 45, 80 + k * 10);
+        if (part == DRUMS && !g.dr_fill && p->stray > 8 && u == units - 1 && units > 1) for (int k = 0; k < 4; k++) if (k % 2 == 0 || p->stray > 50) put(u * len + len - 4 + k, 1, k > 1 ? 38 : 45, 80 + k * 10);
     }
 }
 static const phrase_t *tune_of(int si, phrase_t *t, int *mine)          /* the tune a section grows, or 0: it has to make one up */
@@ -367,6 +367,7 @@ static const phrase_t *tune_of(int si, phrase_t *t, int *mine)          /* the t
 }
 static int started(int si) { for (int p = BASS; p < PARTS; p++) if (g.s[si].p[p].mine && g.s[si].p[p].ph.n) return 1; return g.s[si].kind != K_OWN; }
 static u8 line_b;                                            /* how many bars the lead's phrase is, in the section being written; 0: it has none (rhyme.c) */
+#include "groups.c"
 #include "bars.c"
 static const phrase_t *tune_here(int si, int go, int *mine, int *beat)      /* what the lead grows; beat: only its rhythm was yours */
 {
@@ -397,7 +398,7 @@ static void bake_one(int si)
     if (f) { static phrase_t o; int units = s->bars / f->bars; for (int u = 0; u < units; u++) { grow_unit(f, &o, unit_kind(u, units), s->p[LEAD].stray, (u32)s->p[LEAD].seed + 5u); for (int i = 0; i < o.n; i++) { int same = 0; for (int j = 0; j < f->n; j++) if (f->e[j].at == o.e[i].at && f->e[j].n == o.e[i].n) same = 1; put(o.e[i].at + u * f->bars * 16, o.e[i].len, o.e[i].n, 90 | (mine && same ? MINE : 0)); } } if (units < 1) for (int i = 0; i < f->n; i++) if (f->e[i].at < s->bars * 16) raw[wn++] = f->e[i]; }
     find_chords(si, raw, wn);
     static const u8 ORDER[PARTS] = {LEAD, DRUMS, BASS, PADS, COUNTER}; lean(si);
-    for (int q = 0; q < PARTS; q++) { bars_of(si, ORDER[q], go); if (ORDER[q] == LEAD) rhyme_(si); }      /* (the counter reads the lead: it comes after it) */
+    for (int q = 0; q < PARTS; q++) { bars_of(si, ORDER[q], go); if (ORDER[q] == LEAD) rhyme_(si); if (ORDER[q] == DRUMS) baked_of(si)->dr = (u8)groups_in(bk(si)[DRUMS], bn(si)[DRUMS], si); }      /* (the counter reads the lead: it comes after it) */
 }
 static u32 bake_ver;
 static void bake_sec(int si, int off) { gr_of = 0; wb_of = si; bk_off = wb->off = off; wb->ver = bake_ver; bake_one(si); wb_of = -1; }      /* into wb, as the section is from this bar of the progression on */
