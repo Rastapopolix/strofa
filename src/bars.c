@@ -27,8 +27,7 @@ static int keep_bar(int c, ev_t *e, int n, int flag)      /* these are its notes
     if (n > BAR_N) n = BAR_N; for (int i = 0; i < n; i++) if (e[i].len > 64) e[i].len = 64; int id = 1, at = 0;      /* (as long as it can be saved: four bars) */
     for (; at < g.b.used; at += 1 + g.b.pool[at].vel, id++) if (g.b.pool[at].vel == n && alike(e, &g.b.pool[at + 1], n)) break;
     if (at >= g.b.used) { if (g.b.used + n + 1 > HELD) return 0; ev_t h; memset(&h, 0, sizeof h); h.vel = (u8)n; g.b.pool[at] = h; for (int i = 0; i < n; i++) g.b.pool[at + 1 + i] = e[i]; g.b.used = (u16)(g.b.used + n + 1); }
-    if (g.b.id[c] != id) { const int was = g.b.id[c]; let_go_of(c); for (int i = 0; was && i < CELLS; i++) if (g.b.id[i] == was) { g.b.id[c] = (u8)id; break; }
-        if (!g.b.id[c]) { id = 1; for (at = 0; at < g.b.used; at += 1 + g.b.pool[at].vel, id++) if (g.b.pool[at].vel == n && alike(e, &g.b.pool[at + 1], n)) break; g.b.id[c] = (u8)id; } }      /* (its old block may have gone from under it) */
+    if (g.b.id[c] != id) { const int was = g.b.id[c], used = g.b.used; let_go_of(c); if (g.b.used != used && id > was) id--; g.b.id[c] = (u8)id; }      /* (its old block may have gone from under it) */
     g.b.flag[c] = (u8)flag; return 1;
 }
 static int bars_ok(const song_t *q)                          /* one from outside: whole, or not at all */
@@ -125,7 +124,7 @@ static int taken_up(ev_t *a, int m, int si, int p, int b)    /* what you played 
 static void bars_of(int si, int p, int go)                   /* into bk, bn */
 {
     static ev_t first[BAKED], other_[BAKED]; ev_t *to = bk(si)[p]; int n0, nw = 0, w_ = -1, plain = 1; const int bars = g.s[si].bars, c0 = cell_(si, p, 0); for (int b = 0; b < bars; b++) if (g.b.way[c0 + b] | g.b.bend[c0 + b] | g.b.id[c0 + b]) plain = 0; const int took = hk_here(si) && hk_by(si) == p; if (took || riffs(p)) plain = 0;
-    written(si, p, go, 0, plain ? to : first, &n0); if (plain) { bn(si)[p] = (u8)n0; leaning(si, p, to, n0); return; }
+    written(si, p, go, 0, plain ? to : first, &n0); if (p == BASS && g.riff[BASS][RF_TURN] && plain) n0 = run_in(to, n0, si); if (plain) { bn(si)[p] = (u8)n0; leaning(si, p, to, n0); return; }
     int n = 0;
     for (int b = 0; b < bars; b++) {
         const int c = c0 + b, w = g.b.way[c], own = g.b.flag[c] & C_OWN; ev_t a[BAR_N]; int m = 0; if (n >= BAKED) break;
@@ -144,7 +143,7 @@ static void bars_of(int si, int p, int go)                   /* into bk, bn */
         if (p != DRUMS && p != PADS && m && (w || g.b.bend[c] || own || took || riffs(p) || (b && (g.b.way[c - 1] || g.b.bend[c - 1] || g.b.flag[c - 1] & C_OWN)))) for (int i = 0; i < n; i++) if (to[i].at + to[i].len > a[0].at) to[i].len = (u8)(a[0].at - to[i].at);      /* one line: a note from the bar before ends where this one starts */
         for (int i = 0; i < m && n < BAKED; i++) { if (a[i].at + a[i].len > bars * 16) a[i].len = (u8)(bars * 16 - a[i].at); to[n++] = a[i]; }
     }
-    sort(to, n); bn(si)[p] = (u8)n;
+    sort(to, n); if (p == BASS && g.riff[BASS][RF_TURN]) n = run_in(to, n, si); bn(si)[p] = (u8)n;
 }
 
 /* ---- what is done to them. The one who asks has called mark(), and bakes after ---- */

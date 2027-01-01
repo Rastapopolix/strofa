@@ -111,7 +111,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
         if (tag == 9 && l >= 1) q->tied = d[at] == 1;
         if (tag == 8 && l >= PARTS) for (int p = 0; p < PARTS; p++) q->oct[p] = (i8)lim(d[at + p] - OCTS, -9, 9);
         if (tag == 10 && l >= PARTS * RFS) for (int i = 0; i < PARTS * RFS; i++) q->riff[i / RFS][i % RFS] = d[at + i];
-        if (tag == 4) bars_in(d + at, l, &q->b);
+        if (tag == 4) { bars_in(d + at, l, &q->b); int ids = 0; for (int i = 0; i < q->b.used && q->b.used <= HELD; i += 1 + q->b.pool[i].vel) ids++; for (int i = 0; i < CELLS; i++) if (q->b.id[i] > ids) q->b.id[i] = q->b.flag[i] = 0; }      /* (until January 2027 a bar played over twice could point past the last: that bar is made up again, and the song opens) */
         if (tag == 3 && l >= PC_ALL) { for (int i = 0; i < PC_ALL - 1; i++) q->perc[i / PC_SET][i % PC_SET] = d[at + i]; q->perc_miss = d[at + PC_ALL - 1]; }
         if (tag == 2) { int j = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++, j++) if (j / 2 < l) { const int x = d[at + j / 2] >> (j & 1) * 4 & 15; off_to(&q->s[i].p[p].ph.e[k], x > 7 ? x - 16 : x); } }
         at = to;

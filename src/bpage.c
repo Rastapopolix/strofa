@@ -18,7 +18,7 @@ static void from_at(int k, int *si, int *b)                  /* the k-th on FROM
     for (int i = 0; i < SECS; i++) if (i != g.cur && g.s[i].used) { const int n = me ? g.s[i].bars : 1; if (k < n) { *si = i; *b = k; return; } k -= n; }
 }
 static int chosen_(void) { return g.cur * 64 + bar_now() * 8 + (all_ ? 7 : g.part); }
-static void place_knobs(void); static void place_turn(int i, int o);
+static void place_knobs(void); static void place_turn(int i, int o); static int pl_cell(void);
 static void bars_knobs(void)
 {
     if (page_ == PG_PLACE) { place_knobs(); return; }
@@ -38,7 +38,7 @@ static void bars_turn(int i, int d, int o)                   /* mark() is done *
         int full = 0; if ((o > 0 && l == 2) || (o < 0 && !l)) return; if (!started(si) && !g.s[si].p[DRUMS].ph.n) { say("PLAY SOMETHING FIRST"); return; }
         EACH_BAR if (!lock_(si, p, b, o > 0)) full = 1; bake(); if (full) say("NO ROOM: UNLOCK SOME"); return;
     }
-    if (page_ == PG_PLACE && i < 3) { place_turn(i, o); return; }
+    if (page_ == PG_PLACE && (i < 3 || save_ || pl_cell())) { place_turn(i, o); return; }
     if (page_ == PG_PART && i == 2) { if (all_) return; if (!a->ph.n) say("NOTHING OF YOURS YET"); else set(V_MINE, g.part, lim(a->mine + o, 0, 3)); return; }
     if (page_ == PG_PART && i == 3 && g.part == PADS && !all_) { set(V_TIED, 0, o > 0); return; }      /* (their GRID is on PLACE) */
     if (page_ != PG_BARS && i == 3) { if (all_) return; if (!a->ph.n) say("NOTHING OF YOURS YET"); else if (!timed(a)) say("YOURS: ALL OR BEAT"); else set(V_GRID, g.part, lim(a->grid + o, 0, 2)); return; }

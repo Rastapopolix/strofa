@@ -1008,6 +1008,8 @@
 #pragma pop_macro("PK_SWEEP")
 #undef PL_MOVE
 #pragma pop_macro("PL_MOVE")
+#undef PL_PITCH
+#pragma pop_macro("PL_PITCH")
 #undef PL_SHIFT
 #pragma pop_macro("PL_SHIFT")
 #undef PR_LONG
@@ -3100,6 +3102,10 @@
 #pragma pop_macro("pitch_at")
 #undef pk
 #pragma pop_macro("pk")
+#undef pl_b
+#pragma pop_macro("pl_b")
+#undef pl_bar
+#pragma pop_macro("pl_bar")
 #undef pl_cell
 #pragma pop_macro("pl_cell")
 #undef pl_f
@@ -3114,6 +3120,8 @@
 #pragma pop_macro("pl_i")
 #undef pl_i0
 #pragma pop_macro("pl_i0")
+#undef pl_id
+#pragma pop_macro("pl_id")
 #undef pl_in
 #pragma pop_macro("pl_in")
 #undef pl_many
@@ -3128,12 +3136,16 @@
 #pragma pop_macro("pl_on")
 #undef pl_op
 #pragma pop_macro("pl_op")
+#undef pl_other
+#pragma pop_macro("pl_other")
 #undef pl_sum
 #pragma pop_macro("pl_sum")
 #undef pl_sum_
 #pragma pop_macro("pl_sum_")
 #undef pl_was
 #pragma pop_macro("pl_was")
+#undef pl_yours
+#pragma pop_macro("pl_yours")
 #undef place_knobs
 #pragma pop_macro("place_knobs")
 #undef place_pick
@@ -3364,6 +3376,8 @@
 #pragma pop_macro("rp")
 #undef run
 #pragma pop_macro("run")
+#undef run_in
+#pragma pop_macro("run_in")
 #undef s16_
 #pragma pop_macro("s16_")
 #undef said
@@ -3762,6 +3776,8 @@
 #pragma pop_macro("turned")
 #undef turns_
 #pragma pop_macro("turns_")
+#undef turns_at
+#pragma pop_macro("turns_at")
 #undef two_to
 #pragma pop_macro("two_to")
 #undef tx_
