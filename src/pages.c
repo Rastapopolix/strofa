@@ -134,16 +134,16 @@ static void picture(int c)
 }
 #include "land.c"
 /* ---- the settings, HOME held: Tessera's list, of what is set once and left alone ---- */
-enum { ROW_MIDI, ROW_USB, ROW_CLICK, ROW_COUNT, ROW_LOOK, ROW_DAY, ROW_ACCEL, ROW_LIGHTS, ROW_DARK, ROW_POWER, ROW_FADERS, ROW_ABOUT, ROWS }; static int setup_; static void to_page(int p);
+enum { ROW_MIDI, ROW_USB, ROW_MVCC, ROW_MVCW, ROW_CLICK, ROW_COUNT, ROW_LOOK, ROW_DAY, ROW_ACCEL, ROW_LIGHTS, ROW_DARK, ROW_POWER, ROW_FADERS, ROW_ABOUT, ROWS }; static int setup_; static void to_page(int p);
 typedef struct { const char *name, *says; } card_t;
-static const card_t ROW[ROWS] = {{"MIDI SETUP", "THE DEVICES, WHERE EACH PART AND DRUM PLAYS, THE CLOCK, CROW, AND A MONITOR. SELECT TURNS ITS PAGES, HOME LEAVES."}, {"USB HOST", "THE USB PORT RUNS YOUR GEAR: MIDI DEVICES, A CROW, A HUB. OFF AT EVERY POWER-ON."},
+static const card_t ROW[ROWS] = {{"MIDI SETUP", "THE DEVICES, WHERE EACH PART AND DRUM PLAYS, THE CLOCK, CROW, AND A MONITOR. SELECT TURNS ITS PAGES, HOME LEAVES."}, {"USB HOST", "THE USB PORT RUNS YOUR GEAR: MIDI DEVICES, A CROW, A HUB. OFF AT EVERY POWER-ON."}, {"SWEEP CC", "WHAT SWEEP, A BUILD AND A RIDE DO, AS THIS CC ON EACH MIDI PART'S CHANNEL. 74 IS OFTEN THE CUTOFF. 64 IS THE MIDDLE."}, {"CROW SWEEP", "WHAT SWEEP, A BUILD AND A RIDE DO, AS A VOLTAGE: -5 TO 5, AND 0 AT REST. AN OUTPUT NO PART USES."},
     {"CLICK", "A METRONOME WHILE IT PLAYS. LIGHT: THE SCREEN'S EDGE AND PLAY FLASH. IT IS NEVER IN THE SONG."}, {"COUNT-IN", "WITH THE CLICK ON, A BAR OF IT BEFORE PLAY BEGINS."}, {"COLOR", "A COLOR A PART, OR ONE INK FOR ALL. ALSO SAVE + OCT+."}, {"DAY OR NIGHT", "DARK INK ON PAPER, OR LIGHT ON BLACK. ALSO SAVE + GLO."},
     {"KNOB ACCEL", "A FAST TURN GOES FURTHER, WHERE A KNOB HAS FAR TO GO."}, {"LIGHTS", "HOW BRIGHT THE KEYS AND BUTTONS ARE THAT ARE NOT LIT. +KEYS: EVERY KEY GLOWS TOO."}, {"SCREEN OFF", "AFTER THIS LONG UNTOUCHED. A TOUCH BRINGS IT BACK."}, {"BATTERY", "OF THREE BARS. USB: IT IS NOT RUNNING ON IT."},
     {"FADERS", "WHAT A 16N, OR ANYTHING THAT SENDS CCS, SETS. 24 LINKS."}, {"ABOUT", "WHICH BUILD THIS IS, HOW HARD THE FM-1 WORKS, WHO MADE IT. KNOB 1: THE MAKER'S MARK."}};
 static const char *row_value(int r)
 {
-    static const char *const C[CKS] = {"OFF", "SOUND", "LIGHT", "BOTH"}, *const L[7] = {"OFF", "LOW", "MID", "HIGH", "LOW+KEYS", "MID+KEYS", "HIGH+KEYS"}, *const D[5] = {"NEVER", "5 MIN", "15 MIN", "30 MIN", "60 MIN"}, *const P[5] = {"LOW", "1 BAR", "2 BARS", "3 BARS", "USB"};
-    switch (r) { case ROW_LOOK: return look_name(); case ROW_DAY: return day_ ? "DAY" : "NIGHT"; case ROW_USB: return usb_host ? "ON" : "OFF"; case ROW_CLICK: return C[own_click % CKS]; case ROW_COUNT: return own_count ? "1 BAR" : "OFF";
+    static const char *const C[CKS] = {"OFF", "SOUND", "LIGHT", "BOTH"}, *const L[7] = {"OFF", "LOW", "MID", "HIGH", "LOW+KEYS", "MID+KEYS", "HIGH+KEYS"}, *const D[5] = {"NEVER", "5 MIN", "15 MIN", "30 MIN", "60 MIN"}, *const P[5] = {"LOW", "1 BAR", "2 BARS", "3 BARS", "USB"}; static char b[8];
+    switch (r) { case ROW_LOOK: return look_name(); case ROW_DAY: return day_ ? "DAY" : "NIGHT"; case ROW_USB: return usb_host ? "ON" : "OFF"; case ROW_MVCC: if (!mv_cc) return "OFF"; num(b, mv_cc); return b; case ROW_MVCW: if (!cw_mv) return "OFF"; copy(b, "OUT", 4); num(b + 3, cw_mv); return b; case ROW_CLICK: return C[own_click % CKS]; case ROW_COUNT: return own_count ? "1 BAR" : "OFF";
     case ROW_ACCEL: return own_accel ? "ON" : "OFF"; case ROW_LIGHTS: return L[own_lights % 7]; case ROW_DARK: return D[own_dark % 5]; case ROW_POWER: return own_power < 0 ? "-" : P[own_power % 5]; default: return ">"; }
 }
 static void row_set(int d)                                   /* that way; 0: the next value, and round, or in */
@@ -151,6 +151,7 @@ static void row_set(int d)                                   /* that way; 0: the
     const int s = d > 0 ? 1 : d < 0 ? -1 : 0; say_t = 0.f; if (row_ < ROW_POWER && row_ > ROW_USB) dirty = 1;
 #define NEXT_(v_, n_) (s ? (v_) + s : ((v_) + 1) % (n_))
     switch (row_) { case ROW_MIDI: if (s >= 0) { menu_ = 0; to_page(setup_); } break; case ROW_CLICK: set(V_CLICK, 0, NEXT_(own_click, CKS)); break; case ROW_COUNT: own_count = (u8)(s ? s > 0 : !own_count); break; case ROW_LOOK: look_step(s ? s : 1); break; case ROW_DAY: day_ = (u8)(s ? s > 0 : !day_); break; case ROW_USB: set(V_USB, 0, s ? s > 0 : !usb_host); break;
+    case ROW_MVCC: set(V_MVCC, 0, !mv_cc ? s < 0 ? 0 : 74 : s ? mv_cc + d : (mv_cc + 1) % 120); break; case ROW_MVCW: set(V_MVCW, 0, NEXT_(cw_mv, 5)); break;      /* (from OFF straight to 74) */
     case ROW_ACCEL: own_accel = (u8)(s ? s > 0 : !own_accel); break; case ROW_LIGHTS: own_lights = (u8)lim(NEXT_(own_lights, 7), 0, 6); break; case ROW_DARK: own_dark = (u8)lim(NEXT_(own_dark, 5), 0, 4); break; case ROW_POWER: break; case ROW_FADERS: if (s >= 0) menu_ = ME_FADERS; break; default: if (s >= 0) menu_ = ME_ABOUT; break; }
 #undef NEXT_
 }
@@ -177,6 +178,7 @@ static void menu_page(void)
     }
     const int vis = 8, first = lim(row_ - vis / 2, 0, ROWS - vis); head_("SETTINGS", -1, 0, 0);
     for (int i = 0; i < vis; i++) { const int r = first + i, Y = 15 + 12 * i, on = r == row_; const char *v_ = row_value(r); if (on) rect(0, Y - 2, 116, 11, INK_W); text(2, Y, ROW[r].name, on ? 0 : INK_W); text(115 - wide(v_), Y, v_, on ? 0 : INK_W | MID); }
-    bar_(first, vis, ROWS); foot_(row_ == ROW_USB ? usb_host ? host_words() : "NOT KEPT" : row_ == ROW_MIDI ? "OCT+ OPENS IT" : row_ == ROW_POWER ? "HOLD OCT+ FOR HELP" : dirty ? "TAP SAVE TO KEEP" : "HOLD OCT+ FOR HELP");
+    bar_(first, vis, ROWS); int by_midi = 0; for (int p = 0; p < PARTS; p++) by_midi |= mi_.out[p] == O_BOTH || mi_.out[p] == O_MIDI;
+    foot_(row_ == ROW_MVCC && mv_cc && !by_midi ? "NO PART PLAYS MIDI" : row_ == ROW_MVCW && cw_mv && cw_busy(cw_mv - 1) ? "THAT ONE IS IN USE" : row_ == ROW_MVCW ? !usb_host ? "CROW NEEDS USB HOST" : crow_here ? "CROW READY" : "NO CROW FOUND" : row_ == ROW_USB ? usb_host ? host_words() : "NOT KEPT" : row_ == ROW_MIDI ? "OCT+ OPENS IT" : row_ == ROW_POWER ? "HOLD OCT+ FOR HELP" : dirty ? "TAP SAVE TO KEEP" : "HOLD OCT+ FOR HELP");
 }
 #include "help.c"

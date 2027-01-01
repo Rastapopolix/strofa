@@ -24,7 +24,7 @@ static int gc_value(int p, int i)                            /* the knob's whole
     const int k = GC_KNOB[i], lo = k == SYN ? 0 : KNOB_[k].lo, n = k == SYN ? 100 : KNOB_[k].hi - lo; return ((gc_raw(p, i) - lo) * 127 + n / 2) / n;
 }
 static void gc_take(int p) { for (int i = 0; i < GC_N; i++) gc_was[p][i] = (i8)gc_raw(p, i); }      /* as it is now: nothing to send */
-/* each block: one CC at most, and none for 2 ms after one. The USB queue holds 64 messages and drops what doesn't fit, and a note's end must never be that */
+/* each block: one CC at most, and none for 2 ms after one. The USB queue holds 64 messages and drops what doesn't fit, and a note's end must never be that. (move.c has its own pace, 300 a second at most) */
 static void gc_block(int n)
 {
     if (gc_quiet == GC_HOLD) return;

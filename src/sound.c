@@ -86,7 +86,7 @@ static int sounds(int p) { return p == DRUMS ? KITS : SOUNDS; }
 typedef struct { u8 on, part, live; int n; u32 a, b, c, ia, ib, ic; float left, amp, env, att, da, sus, dr, lo, bp, f1, f2, open, df, ix, dix, vib, r1, r2, fr; int len, pos, full, on_wire; const snd_t *s; int age; } voice_t;
 static voice_t v[VOICES]; enum { WIRES = 8, WIRE = 1472 }; static short wire[WIRES][WIRE] ST_POOL; static u8 wired[WIRES];      /* the strings, each a turn of the lowest note at 48 kHz, and the voice on each (the FM-1 has room for eight) */
 typedef struct { u8 on, n; u32 a, ia, a2, ia2; float amp, da, bend, db, base, noise, dn, lo, lo2, was, tone, cut, low, two; } drum_t;
-static float hand_, hand_to; static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop */
+static float hand_, hand_to, gear_; static volatile u8 mv_src; static float sweep_, rise_, rise_to, rise_f, rise_lo, rise_b;    /* a track's movement: semitones on the filters, and the noise that climbs into a drop. gear_: the same for what plays outside, -1 to 1; mv_src: whose CC SWEEP is, if it is the one sent (move.c) */
 static drum_t dv[DRUMV]; static int nextd; static float duck = 1.f; static u8 lit[PARTS];
 IN_LINE float lim_f(float x) { return x < 0.f ? 0.f : x > .95f ? .95f : x; }
 static float two_to(float n) { return hz(60.f + n) * (1.f / 261.62557f); }      /* n semitones, as a factor */

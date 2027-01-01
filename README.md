@@ -64,7 +64,9 @@ all of it: the one page where a note is chosen and not a bar. A bar played over 
 **CLICK** (`own_click`, `tock_` in `src/play.c`): added after everything else in `mix()`, so it is in no part. The count-in is `count_`, steps still to go and one; `now_()` is below nought in it, and MIDI's Start waits for its end (`began_out`).
 
 **MIDI SETUP** (`src/setup.c`), after Tessera MIDI's: a group of pages with no button, opened by the settings' first row. The drums' lanes are `ln_` in `src/midi.c` (tag 5 in the image); `port_ask` has the host change two devices' places;
-`ii_oct` is Just Friends' and W/'s octave for each part.
+`ii_oct` is Just Friends' and W/'s octave for each part, at the end of part 3 if any is set.
+
+`src/move.c` sends the filters' movement (SWEEP, builds, RIDE, BREAK) to the gear: SWEEP CC on each MIDI part's channel, CROW SWEEP as -5 to 5 V. Both are off at first, and kept in the image's part 3.
 
 **GEAR** (`src/gear_cc.c`, tag 6 in the image): with a gear chosen for a part that plays by MIDI, twelve of its knobs send that gear's CCs too. `gc_block()` compares them with what was last sent, in the sound's interrupt, so it
 doesn't matter what changed them; one CC a block at most and 2 ms apart, so they never crowd out a note's end. A song opened or begun (`gc_quiet`), and undoing that (`song_no`), sends nothing. Gears are saved by number: only add at the end.
@@ -124,7 +126,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
 | GLO | PERFORM; feel; the pine | day or night |
-| HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |
+| HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, SWEEP CC, CROW SWEEP, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |
 | PLAY, REC | the section; ADD | the whole song; keep the answer |
 | OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
 

@@ -11,14 +11,14 @@ enum { CQ = 512, II_MOST = 12, OUTS = 6, CR_ENV = 2, CR_TRIG = 4 };         /* I
 enum { IN_OFF, IN_CLOCK, IN_KEY, IN_RESET, INS };                        /* an input: nothing; each pulse a sixteenth; its volts the key; a pulse starts the section again */
 static const u8 CH_TOP[OUTS] = {15, 15, 15, 7, 6, 4};                    /* a way out's channels, less one: MIDI's; crow's outputs (1+2, 3+4, with an envelope, a trigger each); ANY and JF's voices; ANY and W/'s */
 static volatile u8 crow_here, host_on;                                   /* the host's */
-static u8 cw_clk, cw_in[2], cw_glide, cw_zero = 48;                      /* the settings: the output that clocks, 0 none; the inputs; pitch's glide, 0-100; the note at 0 V */
+static u8 cw_clk, cw_in[2], cw_glide, cw_zero = 48, cw_mv;                      /* the settings: the output that clocks, 0 none; the inputs; pitch's glide, 0-100; the note at 0 V; the output that moves (move.c), 0 none */
 static i8 ii_oct[PARTS];                                                 /* Just Friends and W/: how many octaves each part is moved there */
 static char cq_[CQ]; static volatile u32 cqw_, cqr_;
 static u8 use_, was_crow, as_in[2], act_[4], act_v[4]; static int act_ms[4], glide_at[2], jf_at, ws_at, scan_, ii_left; static float ii_t;
-static struct { u8 on, p; int left, key, mv, lv; } jf_[6]; static int jf_last, jf_rest;      /* JF's voices still held, in samples; key: which of your keys holds it, -1 none; mv: its pitch; lv: its level if JF is still to be told */
+static struct { u8 on, p; int left, key, mv, lv; } jf_[6]; static u8 mv_out; static int mv_mv, jf_last, jf_rest;      /* JF's voices still held, in samples; key: which of your keys holds it, -1 none; mv: its pitch; lv: its level if JF is still to be told. mv_out, mv_mv: the output that moves, as crow has it, and its thousandths of a volt */
 static char cl_[40]; static int cln_; static volatile u8 edge_, reset_, volt_; static volatile int volts_in;
 static volatile int key_want;                                            /* crow's key, + 1: for the screen's loop to set, as the parts are worked out again */
-static void crow_boot(void) { jf_rest = 0; key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
+static void crow_boot(void) { jf_rest = 0; mv_out = 0; key_want = 0; cqw_ = cqr_ = 0; use_ = was_crow = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = scan_ = cln_ = 0; ii_left = II_MOST; ii_t = 0.f; edge_ = reset_ = volt_ = 0; mon_out[0] = mon_in[0] = 0; for (int i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; for (int i = 0; i < 6; i++) jf_[i].on = 0; }
 EXPORT(crow_wants_) int crow_wants_(void) { return cqw_ != cqr_; }
 EXPORT(crow_take_) u32 crow_take_(u8 *b, u32 most)                       /* whole lines, as many as fit; a long one in pieces */
 {
@@ -85,7 +85,7 @@ static void crow_setup(u32 w)                                            /* crow
     if (w == use_ && cw_in[0] == as_in[0] && cw_in[1] == as_in[1]) return;
     if (!was_crow && !w && !cw_in[0] && !cw_in[1]) return;
     if (CQ - (cqw_ - cqr_) < 300u) return;                               /* (all of it, or later) */
-    if (!was_crow) { was_crow = 1; use_ = 0; line_out(b, cs_(b, "crow.reset()")); for (i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = 0; for (i = 0; i < 6; i++) jf_[i].on = 0; }
+    if (!was_crow) { was_crow = 1; use_ = mv_out = 0; line_out(b, cs_(b, "crow.reset()")); for (i = 0; i < 4; i++) act_[i] = 0; glide_at[0] = glide_at[1] = 0; as_in[0] = as_in[1] = 0; jf_at = ws_at = 0; for (i = 0; i < 6; i++) jf_[i].on = 0; }
     if ((w ^ use_) & 2u) { jf_rest = w & 2u ? (int)(rate * .3f) : 0; line_out(b, cs_(b, w & 2u ? "ii.pullup(true) ii.jf.mode(1)" : "ii.jf.play_voice(0,0,0) ii.jf.mode(0)")); }
     if (w & ~(u32)use_ & 4u) line_out(b, cs_(b, "ii.pullup(true) ii.wsyn.ar_mode(1)"));
     for (n = 0; n < 2; n++) if (as_in[n] != cw_in[n]) { d = cs_(b, "input["); *d++ = (char)('1' + n); line_out(b, cs_(cs_(d, "].mode("), IN_[cw_in[n] % INS])); as_in[n] = cw_in[n]; }

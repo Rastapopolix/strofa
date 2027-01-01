@@ -12,6 +12,7 @@ test: build/strofa.wasm
 	node tests/midifile.mjs
 	node tests/gear.mjs
 	node tests/gear_cc.mjs
+	node tests/move.mjs
 	node tests/scales.mjs
 	node tests/knobs.mjs
 	node tests/halves.mjs
