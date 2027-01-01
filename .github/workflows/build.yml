@@ -86,14 +86,26 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      # Merges close together can finish out of order: a run no longer main's newest deploys nothing, so it can't put
+      # an older site over a newer one (pages-check.yml then makes sure the newest one did deploy)
+      - name: Still main's newest?
+        id: newest
+        run: |
+          head=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$head" = "$GITHUB_SHA" ]; then echo "go=1" >> "$GITHUB_OUTPUT"; else echo "main is at $head now: not deploying $GITHUB_SHA"; fi
+      - if: steps.newest.outputs.go
+        uses: actions/download-artifact@v4
         with: { name: site, path: site }
-      - uses: actions/download-artifact@v4
+      - if: steps.newest.outputs.go
+        uses: actions/download-artifact@v4
         with: { name: strofa, path: pkg }
-      - run: |
+      - if: steps.newest.outputs.go
+        run: |
           f=$(find pkg -name 'strofa*.fwsc' | head -1); [ -n "$f" ]
           cp "$f" site/strofa.fwsc
           printf '{"build":"%s","commit":"%s","builtAt":"%s"}\n' "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$(date -u '+%Y-%m-%d %H:%M UTC')" > site/build.json
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.newest.outputs.go
+        uses: actions/upload-pages-artifact@v3
         with: { path: site }
-      - uses: actions/deploy-pages@v4
+      - if: steps.newest.outputs.go
+        uses: actions/deploy-pages@v4
