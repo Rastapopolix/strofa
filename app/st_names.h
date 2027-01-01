@@ -249,6 +249,42 @@
 #undef D9_VCA_NORM
 #pragma push_macro("D9_VCA_VT")
 #undef D9_VCA_VT
+#pragma push_macro("DGS")
+#undef DGS
+#define DGS st_DGS
+#pragma push_macro("DG_HATS")
+#undef DG_HATS
+#define DG_HATS st_DG_HATS
+#pragma push_macro("DG_KICK")
+#undef DG_KICK
+#define DG_KICK st_DG_KICK
+#pragma push_macro("DG_PERC")
+#undef DG_PERC
+#define DG_PERC st_DG_PERC
+#pragma push_macro("DG_SNARE")
+#undef DG_SNARE
+#define DG_SNARE st_DG_SNARE
+#pragma push_macro("DOS")
+#undef DOS
+#define DOS st_DOS
+#pragma push_macro("DO_AUTO")
+#undef DO_AUTO
+#define DO_AUTO st_DO_AUTO
+#pragma push_macro("DO_IN")
+#undef DO_IN
+#define DO_IN st_DO_IN
+#pragma push_macro("DO_N")
+#undef DO_N
+#define DO_N st_DO_N
+#pragma push_macro("DO_OFF")
+#undef DO_OFF
+#define DO_OFF st_DO_OFF
+#pragma push_macro("DO_ON")
+#undef DO_ON
+#define DO_ON st_DO_ON
+#pragma push_macro("DO_OUT")
+#undef DO_OUT
+#define DO_OUT st_DO_OUT
 #pragma push_macro("DR8_HIT")
 #undef DR8_HIT
 #pragma push_macro("DR8_KNOBS")
@@ -373,6 +409,9 @@
 #define DR_MC st_DR_MC
 #pragma push_macro("DR_METAL")
 #undef DR_METAL
+#pragma push_macro("DR_MOST")
+#undef DR_MOST
+#define DR_MOST st_DR_MOST
 #pragma push_macro("DR_MS")
 #undef DR_MS
 #pragma push_macro("DR_MT")
@@ -440,6 +479,24 @@
 #undef DR_V1
 #pragma push_macro("DR_X")
 #undef DR_X
+#pragma push_macro("DW_ALL")
+#undef DW_ALL
+#define DW_ALL st_DW_ALL
+#pragma push_macro("DW_DICE")
+#undef DW_DICE
+#define DW_DICE st_DW_DICE
+#pragma push_macro("DW_KICK")
+#undef DW_KICK
+#define DW_KICK st_DW_KICK
+#pragma push_macro("DW_MOST")
+#undef DW_MOST
+#define DW_MOST st_DW_MOST
+#pragma push_macro("DW_SWAP")
+#undef DW_SWAP
+#define DW_SWAP st_DW_SWAP
+#pragma push_macro("DW_TOPS")
+#undef DW_TOPS
+#define DW_TOPS st_DW_TOPS
 #pragma push_macro("EACH_BAR")
 #undef EACH_BAR
 #pragma push_macro("EV_")
@@ -479,6 +536,14 @@
 #pragma push_macro("FD_TRS")
 #undef FD_TRS
 #define FD_TRS st_FD_TRS
+#pragma push_macro("FIRST")
+#undef FIRST
+#pragma push_macro("FL_AUTO")
+#undef FL_AUTO
+#define FL_AUTO st_FL_AUTO
+#pragma push_macro("FL_MOST")
+#undef FL_MOST
+#define FL_MOST st_FL_MOST
 #pragma push_macro("FM_LN2")
 #undef FM_LN2
 #pragma push_macro("FM_LOG2E")
@@ -502,6 +567,9 @@
 #pragma push_macro("FT_FX")
 #undef FT_FX
 #define FT_FX st_FT_FX
+#pragma push_macro("FT_KIT")
+#undef FT_KIT
+#define FT_KIT st_FT_KIT
 #pragma push_macro("FT_LEVEL")
 #undef FT_LEVEL
 #define FT_LEVEL st_FT_LEVEL
@@ -758,6 +826,9 @@
 #pragma push_macro("H_TIED")
 #undef H_TIED
 #define H_TIED st_H_TIED
+#pragma push_macro("H_WHO")
+#undef H_WHO
+#define H_WHO st_H_WHO
 #pragma push_macro("II_MOST")
 #undef II_MOST
 #define II_MOST st_II_MOST
@@ -1234,6 +1305,9 @@
 #pragma push_macro("PG_FEEL")
 #undef PG_FEEL
 #define PG_FEEL st_PG_FEEL
+#pragma push_macro("PG_FILL")
+#undef PG_FILL
+#define PG_FILL st_PG_FILL
 #pragma push_macro("PG_FILT")
 #undef PG_FILT
 #define PG_FILT st_PG_FILT
@@ -1246,6 +1320,9 @@
 #pragma push_macro("PG_KEY")
 #undef PG_KEY
 #define PG_KEY st_PG_KEY
+#pragma push_macro("PG_KIT")
+#undef PG_KIT
+#define PG_KIT st_PG_KIT
 #pragma push_macro("PG_LAND")
 #undef PG_LAND
 #define PG_LAND st_PG_LAND
@@ -1968,6 +2045,9 @@
 #pragma push_macro("V_DIM")
 #undef V_DIM
 #define V_DIM st_V_DIM
+#pragma push_macro("V_DRUM")
+#undef V_DRUM
+#define V_DRUM st_V_DRUM
 #pragma push_macro("V_ENDS")
 #undef V_ENDS
 #define V_ENDS st_V_ENDS
@@ -2860,6 +2940,9 @@
 #pragma push_macro("deg_of")
 #undef deg_of
 #define deg_of st_deg_of
+#pragma push_macro("dg_")
+#undef dg_
+#define dg_ st_dg_
 #pragma push_macro("dial_page")
 #undef dial_page
 #define dial_page st_dial_page
@@ -2947,6 +3030,9 @@
 #pragma push_macro("dr_hat")
 #undef dr_hat
 #define dr_hat st_dr_hat
+#pragma push_macro("dr_level")
+#undef dr_level
+#define dr_level st_dr_level
 #pragma push_macro("dr_lp1")
 #undef dr_lp1
 #define dr_lp1 st_dr_lp1
@@ -3016,6 +3102,9 @@
 #pragma push_macro("drop")
 #undef drop
 #define drop st_drop
+#pragma push_macro("drop_from")
+#undef drop_from
+#define drop_from st_drop_from
 #pragma push_macro("drum")
 #undef drum
 #define drum st_drum
@@ -3046,6 +3135,9 @@
 #pragma push_macro("drum_t")
 #undef drum_t
 #define drum_t st_drum_t
+#pragma push_macro("drums_more")
+#undef drums_more
+#define drums_more st_drums_more
 #pragma push_macro("drums_out")
 #undef drums_out
 #define drums_out st_drums_out
@@ -3202,9 +3294,15 @@
 #pragma push_macro("fd_whose")
 #undef fd_whose
 #define fd_whose st_fd_whose
+#pragma push_macro("fill_")
+#undef fill_
+#define fill_ st_fill_
 #pragma push_macro("fill_hits")
 #undef fill_hits
 #define fill_hits st_fill_hits
+#pragma push_macro("fill_len")
+#undef fill_len
+#define fill_len st_fill_len
 #pragma push_macro("filled")
 #undef filled
 #define filled st_filled
@@ -3370,6 +3468,9 @@
 #pragma push_macro("group_t")
 #undef group_t
 #define group_t st_group_t
+#pragma push_macro("groups_in")
+#undef groups_in
+#define groups_in st_groups_in
 #pragma push_macro("grow")
 #undef grow
 #define grow st_grow
@@ -3394,6 +3495,9 @@
 #pragma push_macro("hark")
 #undef hark
 #define hark st_hark
+#pragma push_macro("has_pg")
+#undef has_pg
+#define has_pg st_has_pg
 #pragma push_macro("head_")
 #undef head_
 #define head_ st_head_
@@ -3685,12 +3789,30 @@
 #pragma push_macro("kf_")
 #undef kf_
 #define kf_ st_kf_
+#pragma push_macro("kit_all")
+#undef kit_all
+#define kit_all st_kit_all
+#pragma push_macro("kit_at")
+#undef kit_at
+#define kit_at st_kit_at
 #pragma push_macro("kit_hit")
 #undef kit_hit
 #define kit_hit st_kit_hit
+#pragma push_macro("kit_now")
+#undef kit_now
+#define kit_now st_kit_now
+#pragma push_macro("kit_of")
+#undef kit_of
+#define kit_of st_kit_of
+#pragma push_macro("kit_plan")
+#undef kit_plan
+#define kit_plan st_kit_plan
 #pragma push_macro("kit_plays")
 #undef kit_plays
 #define kit_plays st_kit_plays
+#pragma push_macro("kit_shown")
+#undef kit_shown
+#define kit_shown st_kit_shown
 #pragma push_macro("kits_block")
 #undef kits_block
 #define kits_block st_kits_block
@@ -3769,6 +3891,9 @@
 #pragma push_macro("later_out")
 #undef later_out
 #define later_out st_later_out
+#pragma push_macro("layered")
+#undef layered
+#define layered st_layered
 #pragma push_macro("lb_at")
 #undef lb_at
 #define lb_at st_lb_at
@@ -4258,12 +4383,18 @@
 #pragma push_macro("own_line")
 #undef own_line
 #define own_line st_own_line
+#pragma push_macro("own_of")
+#undef own_of
+#define own_of st_own_of
 #pragma push_macro("own_pads")
 #undef own_pads
 #define own_pads st_own_pads
 #pragma push_macro("own_power")
 #undef own_power
 #define own_power st_own_power
+#pragma push_macro("own_set")
+#undef own_set
+#define own_set st_own_set
 #pragma push_macro("p0_")
 #undef p0_
 #define p0_ st_p0_
@@ -4993,6 +5124,9 @@
 #pragma push_macro("snapped")
 #undef snapped
 #define snapped st_snapped
+#pragma push_macro("snare_")
+#undef snare_
+#define snare_ st_snare_
 #pragma push_macro("snd_t")
 #undef snd_t
 #define snd_t st_snd_t
@@ -5524,6 +5658,9 @@
 #pragma push_macro("wave_")
 #undef wave_
 #define wave_ st_wave_
+#pragma push_macro("way_name")
+#undef way_name
+#define way_name st_way_name
 #pragma push_macro("wb")
 #undef wb
 #define wb st_wb

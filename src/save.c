@@ -67,6 +67,8 @@ static void song_out(song_t *q)
     if (!perc_is0(q)) { w_(3); w_(PC_ALL); w_(0); for (int i = 0; i < PC_ALL - 1; i++) w_(q->perc[i / PC_SET][i % PC_SET]); w_(q->perc_miss); }
     if (q->rhyme[0] | q->rhyme[1] | q->rhyme[2] | q->rhyme[3]) { w_(7); w_(SECS); w_(0); for (int i = 0; i < SECS; i++) w_(q->rhyme[i]); }
     if (q->pr_n) { w_(11); w_(2 + 2 * q->pr_n); w_(0); w_(q->pr_on); w_(q->pr_n); for (int i = 0; i < q->pr_n; i++) { w_(q->pr_c[i]); w_(q->pr_t[i]); } }
+    { int own = 0, lev = 0; for (int i = 0; i < q->nchain; i++) own += q->dr_own[i] != 0; for (int i = 0; i < DGS; i++) lev |= q->dr_lev[i];
+        if (q->dr_way | q->dr_fill | q->dr_turn | lev | own) { const int l = 3 + DGS + 3 * own; w_(13); w_(l); w_(0); w_(q->dr_way); w_(q->dr_fill); w_(q->dr_turn); for (int i = 0; i < DGS; i++) w_(q->dr_lev[i] + 100); for (int i = 0; i < q->nchain; i++) if (q->dr_own[i]) { w_(i); w_(q->dr_own[i]); w_(q->dr_own[i] >> 8); } } }
     if (q->key_by) { w_(12); w_(1); w_(0); w_(q->key_by + 6); }
     if (q->tied) { w_(9); w_(1); w_(0); w_(1); }
     { int any_ = 0; for (int p = 0; p < PARTS; p++) any_ |= q->oct[p]; if (any_) { w_(8); w_(PARTS); w_(0); for (int p = 0; p < PARTS; p++) w_(q->oct[p] + OCTS); } }
@@ -104,6 +106,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
         if (tag == 6 && l >= 4) for (int i = 0; i < 4; i++) q->hear[i] = d[at + i];
         if (tag == 7 && l >= SECS) for (int i = 0; i < SECS; i++) q->rhyme[i] = d[at + i];
         if (tag == 11 && l >= 2) { q->pr_on = d[at] == 1; q->pr_n = (u8)lim(d[at + 1], 0, 8); for (int i = 0; i < q->pr_n && 3 + 2 * i < l; i++) { q->pr_c[i] = d[at + 2 + 2 * i]; q->pr_t[i] = d[at + 3 + 2 * i]; } }
+        if (tag == 13 && l >= 3 + DGS) { q->dr_way = d[at]; q->dr_fill = d[at + 1]; q->dr_turn = d[at + 2]; for (int i = 0; i < DGS; i++) q->dr_lev[i] = (i8)(lim(d[at + 3 + i], 0, DR_MOST) - 100); for (int i = 3 + DGS; i + 2 < l; i += 3) if (d[at + i] < CHAIN) q->dr_own[d[at + i]] = (u16)(d[at + i + 1] | d[at + i + 2] << 8); }
         if (tag == 12 && l >= 1) q->key_by = (i8)(lim(d[at], 0, 12) - 6);
         if (tag == 9 && l >= 1) q->tied = d[at] == 1;
         if (tag == 8 && l >= PARTS) for (int p = 0; p < PARTS; p++) q->oct[p] = (i8)lim(d[at + p] - OCTS, -9, 9);

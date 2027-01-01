@@ -99,6 +99,23 @@
     ]
    },
    {
+    "title": "DRUMS IN A SONG",
+    "rows": [
+     [
+      "NEW, KNOB 1",
+      "How they come in: KICK, TOPS, SWAP, DICE, or ALL at once"
+     ],
+     [
+      "ORDER, SAVE held",
+      "The four knobs: each drum in that block"
+     ],
+     [
+      "ENV, ARP",
+      "On the drums: KIT, their levels; FILLS, fill and turn"
+     ]
+    ]
+   },
+   {
     "title": "ANSWERS",
     "text": "SAVE + ARP, play a phrase, then pause: a part answers. SAVE + REC keeps the answer. LISTEN: play over the song and it goes with you."
    }
@@ -236,7 +253,8 @@
     "PLACE",
     "ANSWER",
     "LISTEN",
-    "RIFF"
+    "RIFF",
+    "FILLS"
    ]
   ],
   [
@@ -255,6 +273,7 @@
    "ENV, LFO",
    [
     "ENVELOPE",
+    "KIT",
     "LFO 1",
     "LFO 2"
    ]
