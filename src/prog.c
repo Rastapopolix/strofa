@@ -18,6 +18,6 @@ static int ptone_(int c, int k, int type)                    /* tone_(), for the
 }
 static void prog_in(int si)                                  /* after the section's own chords: these instead */
 {
-    for (int b = 0; b < BARS; b++) { found_[si][b] = chord[si][b]; ctype[si][b] = 0; }
-    if (!g.pr_on || !g.pr_n) return; const int bars = g.s[si].bars; for (int b = 0; b < BARS; b++) { const int k = pr_slot(bk_off + b % bars); chord[si][b] = (u8)pr_root(k); ctype[si][b] = (u8)pr_type(k); }
+    for (int b = 0; b < BARS; b++) { found_[si][b] = chord(si)[b]; ctype(si)[b] = 0; }
+    if (!g.pr_on || !g.pr_n) return; const int bars = g.s[si].bars; for (int b = 0; b < BARS; b++) { const int k = pr_slot(bk_off + b % bars); chord(si)[b] = (u8)pr_root(k); ctype(si)[b] = (u8)pr_type(k); }
 }

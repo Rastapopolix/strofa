@@ -46,7 +46,7 @@ static void bars_turn(int i, int d, int o)                   /* mark() is done *
     if (page_ == PG_PART && i == 1) {
         if (from_of != chosen_()) { from_ = 0; from_of = chosen_(); } if (!from_ && o < 0) { EACH_BAR if (!locked(si, p, b)) made_again(si, p, b); bake(); return; }
         const int n = from_n(), to = lim(from_ + o, 0, n); if (to == from_) { if (!n) say("NO OTHER TO TAKE"); return; } if (!from_) from_was = g.b; else { g.b = from_was; bake(); } from_ = to; if (!to) return;
-        int s2, b2, full = 0; from_at(to, &s2, &b2); for (int b = b0_(); b < b1_(); b++) { const int q = bar_now() ? b2 : b % g.s[s2].bars; if (all_ && !kept_any(si, b)) g.b.ch[si * BARS + b] = (u8)(br->c[s2][q] + 1); for (int p = p0_(); p < p1_(); p++) if (!locked(si, p, b) && !as_bar(si, p, b, s2, q, !all_)) full = 1; }
+        int s2, b2, full = 0; from_at(to, &s2, &b2); for (int b = b0_(); b < b1_(); b++) { const int q = bar_now() ? b2 : b % g.s[s2].bars; if (all_ && !kept_any(si, b)) g.b.ch[si * BARS + b] = (u8)(rb[s2]->c[q] + 1); for (int p = p0_(); p < p1_(); p++) if (!locked(si, p, b) && !as_bar(si, p, b, s2, q, !all_)) full = 1; }
         bake(); if (full) say("NO ROOM: UNLOCK SOME"); return;
     }
     EACH_BAR { const int c = cell_(si, p, b); if (locked(si, p, b)) continue; const u8 q = g.b.bend[c]; if (page_ == PG_PART) g.b.bend[c] = bent(busy_(q), reach_(q), lim(ends_(q) + o, 0, 2)); else if (i == 0) g.b.way[c] = (u8)lim(g.b.way[c] + o, 0, WAYS); else if (i == 1) g.b.bend[c] = bent(lim(busy_(q) + o, -3, 3), reach_(q), ends_(q)); else if (p != DRUMS) g.b.bend[c] = bent(busy_(q), lim(reach_(q) + o, -3, 3), ends_(q)); }
@@ -56,7 +56,7 @@ static void bars_picture(void)                               /* the section: the
 {
     const int si = g.cur, bars = g.s[si].bars, X = 10, W_ = 110 / bars, here = sec_now() == si && run ? at_ : -1;
     for (int p = 0; p < PARTS; p++) {
-        const int y = 54 + p * 11, on = g.s[si].p[p].on, me = all_ || p == g.part; const ev_t *e = bk[si][p]; const int n = bn[si][p]; int lo = 127, hi = 0; for (int i = 0; i < n; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
+        const int y = 54 + p * 11, on = g.s[si].p[p].on, me = all_ || p == g.part; const ev_t *e = bk(si)[p]; const int n = bn(si)[p]; int lo = 127, hi = 0; for (int i = 0; i < n; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
         if (me) { rect(0, y - 1, 8, 9, p + 1); text(1, y, P1_[p], 0); } else text(1, y, P1_[p], (p + 1) | (on ? 0 : FAINT));
         for (int i = 0; i < n; i++) { const int row = p == DRUMS ? e[i].n == 36 ? 5 : e[i].n == 42 || e[i].n == 46 || e[i].n == 49 ? 1 : 3 : hi > lo ? 6 - (e[i].n - lo) * 5 / (hi - lo) : 3, now = here >= 0 && on && e[i].at <= here && here < e[i].at + e[i].len, x = X + e[i].at * W_ / 16; rect(x + 1, y + row, p == DRUMS ? 1 : lim(e[i].len * W_ / 16 - 1, 1, X + bars * W_ - x - 2), p == DRUMS ? 1 : p == PADS ? 1 : 2, now ? INK_W : on && e[i].vel & MINE ? p + 1 : (p + 1) | FAINT); }
         for (int b = 0; b < bars; b++) { const int x = X + b * W_; if (locked(si, p, b)) rect(x + 1, y + 8, W_ - 2, 1, on ? p + 1 : (p + 1) | FAINT); else if (b) for (int j = 1; j < 8; j += 3) dot(x - 1, y + j, INK_W | FAINT); }
@@ -112,9 +112,9 @@ static const char *const HOW_N[HOWS] = {"WHOLE", "INTRO", "OUTRO", "BEATS", "GRO
 static void rhyme_picture(void)                              /* the lead's lines, one under another, each with its letter and its ending in white. Eight are two verses, side by side */
 {
     const int si = g.cur, n = lim(rh_n[si], 0, BARS), w = g.rhyme[si], why = rh_why(), two = n > 4; if (why == 1 || why == 2) { mid_(64, why == 1 ? "PLAY SOMETHING FIRST" : "IT NEEDS FOUR", INK_W); if (why == 2) { mid_(75, "PHRASES OF THE LEAD.", INK_W); mid_(91, "SECTION, BARS", INK_W | MID); } return; }
-    const ev_t *e = bk[si][LEAD]; const int len = g.s[si].bars * 16 / n, W_ = two ? 48 : 106; int lo = 127, hi = 0; for (int i = 0; i < bn[si][LEAD]; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
+    const ev_t *e = bk(si)[LEAD]; const int len = g.s[si].bars * 16 / n, W_ = two ? 48 : 106; int lo = 127, hi = 0; for (int i = 0; i < bn(si)[LEAD]; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
     for (int u = 0; u < n; u++) { const int x = 1 + u / 4 * 61, y = 53 + u % 4 * 14; const char s[2] = {w ? (char)('A' + RH_[w][u & 3]) : '-', 0}; if (w && !why) inv_(x + 1, y + 3, s, RH_[w][u & 3] ? LEAD + 1 : INK_W); else text(x + 1, y + 3, s, INK_W | MID); if (u % 4) dotted(y - 1, INK_W | FAINT); }
-    for (int i = 0; i < bn[si][LEAD]; i++) {
+    for (int i = 0; i < bn(si)[LEAD]; i++) {
         const int u = e[i].at / len, x = 12 + u / 4 * 61 + e[i].at % len * W_ / len, y = 53 + u % 4 * 14 + (hi > lo ? 9 - (e[i].n - lo) * 9 / (hi - lo) : 5), end = w && !why && rh_at[si][u] < 128 && e[i].at >= rh_at[si][u];
         rect(x, y, lim(e[i].len * W_ / len - 1, 1, W_ - e[i].at % len * W_ / len), 2, end ? INK_W : e[i].vel & MINE ? LEAD + 1 : (LEAD + 1) | FAINT);
     }
@@ -124,7 +124,7 @@ static void song_pictures(void)
     if (page_ == PG_RHY) rhyme_picture(); if (page_ == PG_PROG) prog_picture();
     const int si = g.cur, here = run ? at_ / 16 : -1;
     if (page_ == PG_CHRD) for (int b = 0; b < g.s[si].bars; b++) {
-        const int x = 1 + b % 4 * 30, y = 56 + b / 4 * 25, me = b == chord_bar(), now = here == b && sec_now() == si; const char *s = started(si) ? chord_name(chord[si][b]) : "-"; rect(x, y, 28, 21, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 26, 19, 0); text(x + (28 - wide(s)) / 2, y + 7, s, now ? 0 : INK_W);
+        const int x = 1 + b % 4 * 30, y = 56 + b / 4 * 25, me = b == chord_bar(), now = here == b && sec_now() == si; const char *s = started(si) ? chord_name(chord(si)[b]) : "-"; rect(x, y, 28, 21, me ? INK_W : now ? INK_W | MID : INK_W | FAINT); if (!now) rect(x + 1, y + 1, 26, 19, 0); text(x + (28 - wide(s)) / 2, y + 7, s, now ? 0 : INK_W);
         if (g.b.ch[si * BARS + b]) rect(x + 6, y + 17, 16, 1, now ? 0 : INK_W);
     }
     if (page_ == PG_SECT) for (int i = 0; i < SECS; i++) {

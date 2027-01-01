@@ -2259,12 +2259,14 @@
 #pragma push_macro("bake_one")
 #undef bake_one
 #define bake_one st_bake_one
-#pragma push_macro("bake_to")
-#undef bake_to
-#define bake_to st_bake_to
+#pragma push_macro("bake_sec")
+#undef bake_sec
+#define bake_sec st_bake_sec
 #pragma push_macro("bake_ver")
 #undef bake_ver
 #define bake_ver st_bake_ver
+#pragma push_macro("baked_of")
+#undef baked_of
 #pragma push_macro("baked_t")
 #undef baked_t
 #define baked_t st_baked_t
@@ -2365,9 +2367,6 @@
 #pragma push_macro("boxes_bad")
 #undef boxes_bad
 #define boxes_bad st_boxes_bad
-#pragma push_macro("br")
-#undef br
-#define br st_br
 #pragma push_macro("btn")
 #undef btn
 #define btn st_btn
@@ -2377,12 +2376,6 @@
 #pragma push_macro("busy_")
 #undef busy_
 #define busy_ st_busy_
-#pragma push_macro("bw")
-#undef bw
-#define bw st_bw
-#pragma push_macro("bx")
-#undef bx
-#define bx st_bx
 #pragma push_macro("by_crow")
 #undef by_crow
 #define by_crow st_by_crow
@@ -4439,6 +4432,9 @@
 #pragma push_macro("pr_now")
 #undef pr_now
 #define pr_now st_pr_now
+#pragma push_macro("pr_ready")
+#undef pr_ready
+#define pr_ready st_pr_ready
 #pragma push_macro("pr_root")
 #undef pr_root
 #define pr_root st_pr_root
@@ -4454,6 +4450,9 @@
 #pragma push_macro("pr_slot")
 #undef pr_slot
 #define pr_slot st_pr_slot
+#pragma push_macro("pr_swap")
+#undef pr_swap
+#define pr_swap st_pr_swap
 #pragma push_macro("pr_total")
 #undef pr_total
 #define pr_total st_pr_total
@@ -4550,6 +4549,9 @@
 #pragma push_macro("rate")
 #undef rate
 #define rate st_rate
+#pragma push_macro("rb")
+#undef rb
+#define rb st_rb
 #pragma push_macro("rb_")
 #undef rb_
 #define rb_ st_rb_
@@ -4856,6 +4858,9 @@
 #pragma push_macro("sine")
 #undef sine
 #define sine st_sine
+#pragma push_macro("six_")
+#undef six_
+#define six_ st_six_
 #pragma push_macro("slot_at")
 #undef slot_at
 #define slot_at st_slot_at
@@ -5282,9 +5287,6 @@
 #pragma push_macro("turned")
 #undef turned
 #define turned st_turned
-#pragma push_macro("two_")
-#undef two_
-#define two_ st_two_
 #pragma push_macro("two_to")
 #undef two_to
 #define two_to st_two_to
@@ -5390,6 +5392,12 @@
 #pragma push_macro("wave_")
 #undef wave_
 #define wave_ st_wave_
+#pragma push_macro("wb")
+#undef wb
+#define wb st_wb
+#pragma push_macro("wb_of")
+#undef wb_of
+#define wb_of st_wb_of
 #pragma push_macro("web_send")
 #undef web_send
 #define web_send st_web_send
@@ -5435,6 +5443,12 @@
 #pragma push_macro("ws_at")
 #undef ws_at
 #define ws_at st_ws_at
+#pragma push_macro("xb")
+#undef xb
+#define xb st_xb
+#pragma push_macro("xb_of")
+#undef xb_of
+#define xb_of st_xb_of
 #pragma push_macro("you_")
 #undef you_
 #define you_ st_you_

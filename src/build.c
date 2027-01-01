@@ -18,7 +18,7 @@ static int lb_step(int raw)                                  /* each sixteenth, 
     lb_at++; if (!(lb_at & 15)) for (int p = 0; p < PARTS; p++) if ((lb_outs & ~lb_back) >> p & 1 && lb_at >> 4 >= lb_when(p, lb_outs, lb_len >> 4)) { lb_back |= (u8)(1 << p); pf_out &= (u8)~(1 << p); }
     return 0;
 }
-static int struck_(int si, int p, int at, int n) { for (int i = 0; i < bn[si][p]; i++) { const ev_t *e = &bk[si][p][i]; if (e->at == at && (n < 0 || e->n == n)) return 1; } return 0; }
+static int struck_(int si, int p, int at, int n) { for (int i = 0; i < bn(si)[p]; i++) { const ev_t *e = &bk(si)[p][i]; if (e->at == at && (n < 0 || e->n == n)) return 1; } return 0; }
 static void lb_more(int it, int si, int at)                  /* what it adds to this step */
 {
     if (lb_on < 2) return; const sec_t *s = &g.s[si]; const float x = (float)lb_at / (float)lb_len;
@@ -28,8 +28,8 @@ static void lb_more(int it, int si, int at)                  /* what it adds to 
         later(DRUMS, n, (r == 1 ? 40 : 46) + (int)(x * 34.f), 0.f, 0.f);
     }
     const int busy = (int)(x * (float)lb_set[LB_BASS]); if ((busy >= 12 && at % 4 == 2) || (busy >= 40 && at % 2 == 0) || busy >= 75) {
-        if (!heard_in(it, si, BASS, at) || struck_(si, BASS, at, -1)) return; int n = -1, was = -1; for (int i = 0; i < bn[si][BASS]; i++) { const ev_t *e = &bk[si][BASS][i]; if (e->at < at && e->at > was) { was = e->at; n = e->n; } }
-        if (!bn[si][BASS]) return; if (n < 0 || was >> 4 != at >> 4) n = root_note(chord[si][at >> 4], n < 0 ? 36 : n);      /* the bar's own, or its root if it has had none yet */
+        if (!heard_in(it, si, BASS, at) || struck_(si, BASS, at, -1)) return; int n = -1, was = -1; for (int i = 0; i < bn(si)[BASS]; i++) { const ev_t *e = &bk(si)[BASS][i]; if (e->at < at && e->at > was) { was = e->at; n = e->n; } }
+        if (!bn(si)[BASS]) return; if (n < 0 || was >> 4 != at >> 4) n = root_note(chord(si)[at >> 4], n < 0 ? 36 : n);      /* the bar's own, or its root if it has had none yet */
         later(BASS, n, 66 + (int)(x * 26.f), .6f * spb / rate, 0.f);
     }
 }
