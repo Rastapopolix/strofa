@@ -1,6 +1,6 @@
 // every page, every value of every knob, every part, night and day and every colour: no word leaves the screen or touches another; every help card fits; and only Tessera's colours
 import fs from'fs';import assert from'node:assert';import{boot,V,TUNES}from'./lib.mjs';
-const PAGES=41,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE RHYME DEVICES LANES MIDIIN CROW MONITOR PLACE GEAR BUILD'.split(' ');
+const PAGES=42,NAME='HOME MAP KEY NEW SOUND ANSWER SONGS MIDI TUNING FILTER ENV LFO1 LFO2 SENDS ECHO VERB MIX FEEL LAND LAY1 LAY2 LAY3 LAYS BARS PART CHORDS SECT ORDER PERF HEAR MIXER SCALE RHYME DEVICES LANES MIDIIN CROW MONITOR PLACE GEAR BUILD PROG'.split(' ');
 const b=boot(),{e}=b;b.play(3,TUNES.riff);while(e.grow());e.shape(4);e.shape(1);e.next(1);e.set(V.CUR,0,0);let n=0;const bad=new Set,look=w=>{e.panel(.03);n++;const l=e.lint();if(l)bad.add(w+': '+l);if(e.boxes_bad())bad.add(w+': a box too tight')};
 for(const p of[0,1,2,3,4]){e.set(V.PART,0,p);for(let g=0;g<PAGES;g++){if(((g===1||(g>18&&g<23))&&p)||(g===10&&!p))continue;e.page_to(g);e.panel(3);look(NAME[g]+' '+p);const sc=e.get(V.SCALE,0);for(let k=3;k<7;k++){for(let i=0;i<24;i++)e.enc(k,-9);for(let i=0;i<48;i++){e.enc(k,i<30?1:7);look(`${NAME[g]} part ${p} knob ${k-2}`)}e.panel(3)}if(g===31)e.set(V.SCALE,0,sc)}}
 // PART's pages: each bar, all of them, each part and all five
@@ -15,6 +15,8 @@ for(let p=0;p<5;p++){e.set(V.PART,0,p);const was=e.get(V.PLAYS,p);for(let o=0;o<
 e.page_to(30);e.panel(3);e.btn(7,1);for(let i=0;i<60;i++){e.enc(6,i<30?-9:9);look('mixer, SAVE')}e.btn(7,0);
 // PERFORM: every key, and what it says
 e.page_to(28);e.panel(3);for(let k=0;k<27;k++){e.key_(k,1);look('perform key '+k);e.key_(k,0);look('perform key '+k)}e.set(V.PF,0,0);
+// PROGRESSION: every root and type in every key and a few scales, on and off, still and as it goes
+{const k=e.get(V.KEY,0),s=e.get(V.SCALE,0),l=e.get(V.LOOP,0);e.page_to(41);for(const sc of[0,1,5,12,20,31])for(let key=0;key<12;key++){e.set(V.KEY,0,key);e.set(V.SCALE,0,sc);for(let t=0;t<6;t++){for(let i=0;i<8;i++)e.set(V.PROG,i,i|t<<4|(1+i)<<8);if(t===3)e.go(1,0,0);look(`prog ${key} ${sc} ${t}`);if(t===4)e.go(0,0,0)}}e.set(V.LOOP,0,4);look('prog off');while(e.get(V.PROG,24)>1)e.set(V.PROG,1,-1);e.panel(3);look('prog one');e.set(V.LOOP,0,l>4?0:l);e.set(V.KEY,0,k);e.set(V.SCALE,0,s)}
 // BUILD: every length with every part out, and PERFORM's foot while it goes
 for(let m=0;m<32;m++){e.set(V.PF,0,0);e.page_to(28);for(let p=0;p<5;p++)if(m>>p&1)e.key_([0,2,4,6,7][p],1),e.key_([0,2,4,6,7][p],0);e.page_to(40);for(let l=0;l<5;l++){e.set(V.LB,0,l);look(`build ${m} ${4<<l}`)}e.page_to(28);e.key_(15,1);e.key_(15,0)}
 e.go(1,0,0);e.set(V.LB,0,4);e.key_(17,1);e.key_(17,0);e.panel(3);for(let i=0;i<300;i++){b.run(.5);look('a build goes')}assert.equal(e.get(V.LB,4),0);e.go(0,0,0);

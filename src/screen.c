@@ -34,7 +34,7 @@ static int live_high(int i) { int h = 2; for (int p = 0; p < PARTS; p++) h += (g
 static int said_(void);
 EXPORT(draw) const u8 *draw(void)
 {
-    static const char NAME[PARTS + 1] = "DBPLC"; think(); hark(); wiped(); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
+    static const char NAME[PARTS + 1] = "DBPLC"; think(); hark(); pr_frame(); wiped(); const int si = sec_now(), len = g.s[si].bars * 16; const sec_t *s = &g.s[si]; char b[12]; const int at = run ? at_ : -1;
     const int as = get(V_ASTATE, 0); if (!said_()) {
     b[0] = (char)('A' + si); b[1] = 0; rect(0, 0, 9, 9, INK_W); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[b[0] - 32][r] >> (4 - k) & 1) dot(2 + k, 1 + r, 0);
     int bar = at < 0 ? 0 : at / 16 + 1; b[0] = (char)('0' + bar); b[1] = '/'; b[2] = (char)('0' + s->bars); b[3] = 0; text(13, 1, bar ? b : b + 2, INK_W); if (!bar) text(13 + 6, 1, " BARS", INK_W | MID);
@@ -43,10 +43,10 @@ EXPORT(draw) const u8 *draw(void)
     if (started(si)) { char sn[6]; const char *k = pc_name(g.key); copy_(sn, SCALE_[g.scale].name, as || (run && song_ && g.how[item] >= I_BEATS) ? 4 : 6); text(SW - wide(sn) - 6 - wide(k), 1, k, INK_W); text(SW - wide(sn), 1, sn, INK_W | MID); }
     }
     rect(0, 9, SW, 1, INK_W);
-    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) { const char *c = chord_name(chord[si][i]); const int r = SW - wide(c); text(x + 1 > r ? r : x + 1, s->bars == 8 && i & 1 ? 19 : 12, c, at >= 0 && at / 16 == i ? INK_W : INK_W | MID); } for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
+    for (int i = 0; i < s->bars; i++) { int x = LX + i * LW / s->bars; if (started(si)) { const char *c = chord_name(chord(si)[i]); const int r = SW - wide(c); text(x + 1 > r ? r : x + 1, s->bars == 8 && i & 1 ? 19 : 12, c, at >= 0 && at / 16 == i ? INK_W : INK_W | MID); } for (int y = LY; y < LY + 5 * LH; y += 2) if (i) dot(x - 1, y, INK_W | FAINT); }
     for (int p = 0; p < PARTS; p++) {
         int y = LY + p * LH, lo = 127, hi = 0, on = s->p[p].on && (at < 0 || heard(p, at)), c = p + 1; char l[2] = {NAME[p], 0}; if (p == g.part) { rect(0, y + 2, 7, 9, c); for (int r = 0; r < 7; r++) for (int k = 0; k < 5; k++) if (FONT[l[0] - 32][r] >> (4 - k) & 1) dot(1 + k, y + 3 + r, 0); } else text(1, y + 3, l, on ? c : c | FAINT);
-        const ev_t *e = bk[si][p]; int en = bn[si][p]; static ev_t sh[NOTES]; int sn_ = 0;
+        const ev_t *e = bk(si)[p]; int en = bn(si)[p]; static ev_t sh[NOTES]; int sn_ = 0;
         if (run && as > 1 && p == answerer(call_p)) { for (int i = 0; i < saidn; i++) { ev_t q = said[i]; int t = ((int)(said_t0 + .5f) + q.at - (int)begun) % len; if (t < 0) t += len; q.at = (u8)t; q.vel |= MINE; sh[sn_++] = q; } e = sh; en = sn_; on = 1; }      /* its lane shows the answer */
         for (int i = 0; i < en; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
         if (!en) { for (int x = LX; x < SW; x += 4) dot(x, y + LH / 2, c | FAINT); continue; }

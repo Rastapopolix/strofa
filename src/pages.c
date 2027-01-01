@@ -61,7 +61,7 @@ static void dials(int c_)                                    /* kn_, kv_ and kf_
 }
 static void lane_(int p, int y, int h)                       /* what a part plays in this section, h dots high: yours bright, the rest faint, what sounds now white */
 {
-    const int si = sec_now(), len = g.s[si].bars * 16, at = run ? at_ : -1, on = g.s[si].p[p].on; const ev_t *e = bk[si][p]; const int n = bn[si][p]; int lo = 127, hi = 0;
+    const int si = sec_now(), len = g.s[si].bars * 16, at = run ? at_ : -1, on = g.s[si].p[p].on; const ev_t *e = bk(si)[p]; const int n = bn(si)[p]; int lo = 127, hi = 0;
     for (int i = 0; i < n; i++) { if (e[i].n < lo) lo = e[i].n; if (e[i].n > hi) hi = e[i].n; }
     for (int i = 1; i < g.s[si].bars; i++) for (int j = y; j < y + h; j += 2) dot(i * SW / g.s[si].bars, j, INK_W | FAINT);
     if (!n) { dotted(y + h / 2, (p + 1) | FAINT); return; }
@@ -76,7 +76,7 @@ static void picture(int c)
         for (int i = 0; i < 53; i += 2) { dot(i, 53, c | FAINT); dot(i, 105, c | FAINT); dot(0, 53 + i, c | FAINT); dot(52, 53 + i, c | FAINT); } for (int i = 13; i < 52; i += 13) for (int j = 13; j < 52; j += 13) dot(i, 53 + j, c | FAINT);
         { const int mx = 3 + s->x * 46 / 255, my = 102 - s->y * 46 / 255; seg_((float)mx, 54.f, (float)mx, 104.f, c | FAINT); seg_(1.f, (float)my, 51.f, (float)my, c | FAINT); rect(mx - 2, my - 2, 5, 5, INK_W); }
         for (int i = 0; i < 16; i++) for (int r = 0; r < 3; r++) dot(60 + i * 15 / 4, 62 + 18 * r, c | FAINT);
-        for (int i = 0; i < bn[sec_now()][DRUMS]; i++) { const ev_t e = bk[sec_now()][DRUMS][i]; if (e.at < 16) rect(59 + e.at * 15 / 4, 60 + 18 * (e.n == 36 ? 2 : e.n == 42 || e.n == 46 || e.n == 49 ? 0 : 1), 3, 5, run && (at_ & 15) == e.at ? INK_W : c); } break;
+        for (int i = 0; i < bn(sec_now())[DRUMS]; i++) { const ev_t e = bk(sec_now())[DRUMS][i]; if (e.at < 16) rect(59 + e.at * 15 / 4, 60 + 18 * (e.n == 36 ? 2 : e.n == 42 || e.n == 46 || e.n == 49 ? 0 : 1), 3, 5, run && (at_ & 15) == e.at ? INK_W : c); } break;
     case PG_SOUND: { char b[22]; copy(b, SND[p][g.sound[p]].name, 12); int k = 0; while (b[k]) k++; copy(b + k, ", ", 3); copy(b + k + 2, engine_name(p, g.sound[p]), 9); mid_(54, b, INK_W); lane_(p, 67, 40); break; }
     case PG_SEND: lane_(p, 54, 52); break;
     case PG_FILT: {                                          /* what gets through, low to high */
@@ -99,7 +99,7 @@ static void picture(int c)
     case PG_MIX: {                                           /* PUMP, over the section's first bar: the kicks below, and how the bass and the pads dip under each */
         static const int Q[2] = {BASS, PADS}; const int si = sec_now(); const float back = 1.f - (spb / 7.5f) / (rate * .11f + spb / 7.5f); float d = 1.f, was[2] = {0.f, 0.f}; dotted(56, INK_W | FAINT);
         for (int x = 0; x < SW; x++) {
-            for (int i = 0; i < bn[si][DRUMS]; i++) { const ev_t e = bk[si][DRUMS][i]; if (e.n == 36 && e.at < 16 && (e.at * 15 + 1) / 2 == x) { d = 1.f - .75f * (float)(e.vel & 127) * (1.f / 127.f); rect(x, 101, 3, 5, DRUMS + 1); } }
+            for (int i = 0; i < bn(si)[DRUMS]; i++) { const ev_t e = bk(si)[DRUMS][i]; if (e.n == 36 && e.at < 16 && (e.at * 15 + 1) / 2 == x) { d = 1.f - .75f * (float)(e.vel & 127) * (1.f / 127.f); rect(x, 101, 3, 5, DRUMS + 1); } }
             for (int k = 0; k < 2; k++) { const float t = 57.f + (1.f - dip_(Q[k], d)) * 40.f; if (x) seg_((float)(x - 1), was[k], (float)x, t, Q[k] + 1); was[k] = t; } d += (1.f - d) * (1.f - back);
         } break; }
     case PG_KEY: {                                           /* the twelve notes from C: tall ones are the scale's, the white one its keynote. Then the FM-1's keys: which play, which of those are keynotes */
@@ -115,15 +115,15 @@ static void picture(int c)
     case PG_ANS: { const int a = get(V_ASTATE, 0), q = answerer(calln ? call_p : p), w = calln ? call_p : p; text(1, 54, "YOU", a == 1 ? INK_W : INK_W | MID); lane_(w, 63, 16); dotted(82, INK_W | FAINT); text(1, 85, PART_N[q], a > 1 ? INK_W : INK_W | MID); lane_(q, 94, 14); if (!g.an_on) text(SW - 17, 54, "OFF", INK_W | MID); break; }
     case PG_HEAR: {                                          /* the section's chords, the ones you moved underlined; what was heard; the part that took it up */
         const int si = sec_now(), bars = g.s[si].bars, on = hk_here(si), by = on ? hk_by(si) : -1, W_ = SW / (bars > 4 ? 4 : bars);
-        for (int b = 0; b < bars; b++) { const int x = b % 4 * W_, y0 = 54 + b / 4 * 11, now = run && at_ >> 4 == b; const char *n = started(si) ? chord_name(chord[si][b]) : "-"; if (now) inv_(x + 2, y0, n, INK_W); else text(x + 2, y0, n, on && hk.ch[b] ? INK_W : INK_W | MID); if (on && (hk.ch[b] || (hk.n[b] && g.hear[0] == HK_ROUND && hk.part != DRUMS))) rect(x + 2, y0 + 8, wide(n), 1, INK_W); }
+        for (int b = 0; b < bars; b++) { const int x = b % 4 * W_, y0 = 54 + b / 4 * 11, now = run && at_ >> 4 == b; const char *n = started(si) ? chord_name(chord(si)[b]) : "-"; if (now) inv_(x + 2, y0, n, INK_W); else text(x + 2, y0, n, on && hk.ch[b] ? INK_W : INK_W | MID); if (on && (hk.ch[b] || (hk.n[b] && g.hear[0] == HK_ROUND && hk.part != DRUMS))) rect(x + 2, y0 + 8, wide(n), 1, INK_W); }
         dotted(77, INK_W | FAINT); int any = 0; if (hk.si == si) for (int b = 0; b < bars; b++) any |= hk.n[b]; if (any) { const char l[2] = {P1_[hk.part][0], 0}; text(1, 80, l, hk.part + 1); } else text(1, 80, "YOU", INK_W | MID); int lo = 127, hi = 0; for (int b = 0; b < bars; b++) for (int i = 0; i < hk.n[b]; i++) { if (hk.e[b][i].n < lo) lo = hk.e[b][i].n; if (hk.e[b][i].n > hi) hi = hk.e[b][i].n; }
         if (hk.si == si) for (int b = 0; b < bars; b++) for (int i = 0; i < hk.n[b]; i++) { const ev_t e = hk.e[b][i]; rect(LX + e.at * LW / (bars * 16), 86 - (hi > lo ? (e.n - lo) * 7 / (hi - lo) : 3), lim(e.len * LW / (bars * 16), 1, 28), 2, (hk.part + 1) | (on ? 0 : MID)); }
         if (by >= 0) { const char l[2] = {P1_[by][0], 0}; lane_(by, 92, 15); rect(0, 91, 9, 16, 0); text(1, 96, l, by + 1); } else mid_(96, !g.hear[0] ? "OFF: IT ONLY PLAYS" : !run ? "PRESS PLAY FIRST" : hk.on || hk_new ? "HEARD" : "PLAY OVER IT", INK_W | MID); break; }
     case PG_MIDI: { static const char *const O[OUTS] = {"FM-1", "BOTH", "MIDI", "CROW", "JF", "W/"}; for (int i = 0; i < PARTS; i++) { const int Y = 54 + 11 * i, was = g.part, o = mi_.out[i]; (void)was; if (i == p) { rect(0, Y - 1, 9, 9, i + 1); text(2, Y, P1_[i], 0); } else text(2, Y, P1_[i], i + 1); text(18, Y, O[o], i == p ? INK_W : INK_W | MID); if (o != O_FM1) text(54, Y, chan_name(i), i == p ? INK_W : INK_W | MID); if (o == O_BOTH || o == O_MIDI) text(84, Y, host_to4(mi_.dev[i]), i == p ? INK_W : INK_W | MID); if (o > O_CROW) text(84, Y, plucked_(i, o, ii_how) ? "PLCK" : "HOLD", i == p ? INK_W : INK_W | MID); } break; }
     case PG_FEEL: {                                          /* the first bar, the grid dotted: where each note of the part falls, as FEEL has it. Yours are bright */
         const int si_ = sec_now(); for (int k = 0; k < 16; k++) for (int j = 54; j < 106; j += k % 4 ? 6 : 2) dot(4 + k * 7, j, INK_W | FAINT); int any = 0;
-        for (int i = 0; i < bn[si_][p]; i++) { const ev_t e = bk[si_][p][i]; if (e.at >= 16) continue; const int o = off_(&e), x = 4 + e.at * 7 + near0_((float)(o * g.live[L_FEEL]) * (7.f / 1600.f)), m = e.vel & MINE; any |= o; rect(x, 58 + (i & 3) * 11, 2, 9, run && (at_ & 15) == e.at ? INK_W : m ? c : c | MID); }
-        if (!any && bn[si_][p]) { rect(20, 98, 80, 9, 0); mid_(99, "ON THE GRID", INK_W | MID); } break; }
+        for (int i = 0; i < bn(si_)[p]; i++) { const ev_t e = bk(si_)[p][i]; if (e.at >= 16) continue; const int o = off_(&e), x = 4 + e.at * 7 + near0_((float)(o * g.live[L_FEEL]) * (7.f / 1600.f)), m = e.vel & MINE; any |= o; rect(x, 58 + (i & 3) * 11, 2, 9, run && (at_ & 15) == e.at ? INK_W : m ? c : c | MID); }
+        if (!any && bn(si_)[p]) { rect(20, 98, 80, 9, 0); mid_(99, "ON THE GRID", INK_W | MID); } break; }
     case PG_PC1: case PG_PC2: case PG_PC3: case PG_PCM:      /* the three layers, a round of each: a tall bar is a hit, white the step it is at */
         for (int l = 0; l < LAYERS; l++) {
             const u8 *w = g.perc[l]; const int Y = 54 + 18 * l, me = page_ == PG_PCM || page_ - PG_PC1 == l, st = w[PC_STEPS], now = run ? (int)((steps_ + (u32)st - 1u) % (u32)st) : -1, ink = me ? c : c | FAINT; char b[2] = {(char)('1' + l), 0}; text(1, Y + 4, b, me ? INK_W : INK_W | MID);

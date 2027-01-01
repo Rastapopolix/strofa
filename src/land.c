@@ -23,7 +23,7 @@ static void land_page(float dt)
     for (int x = 0; x < SW; x++) { const int d = x > 60 ? x - 60 : 60 - x, up = d < 34 ? 3 - d / 12 : 0; for (int y = soil - up; y <= soil; y++) if (y == soil - up || !((x + y) & 1)) dot(x, y, INK_W | (y == soil - up ? MID : FAINT)); }
     for (int h = 0; h < tall; h++) { const int w = h < 3 ? 5 : h < 14 ? 4 : h < 40 ? 3 : 2; rect(TRUNK(h) - w / 2, soil - 3 - h, w, 1, INK_W | MID); if (!(h & 1) && h < 12) dot(TRUNK(h) + (h / 2 & 1), soil + 3 + h, INK_W | FAINT); }
     for (int q = 0; q < PARTS; q++) {                        /* the drums at the top, the bass lowest: C, L and P between */
-        static const u8 PLACE[PARTS] = {100, 34, 82, 66, 50}; const int p = q, n = bn[si][p], on = g.s[si].p[p].on && n; int many = 0; for (int i = 0; i < n; i++) many += !i || bk[si][p][i].at != bk[si][p][i - 1].at;
+        static const u8 PLACE[PARTS] = {100, 34, 82, 66, 50}; const int p = q, n = bn(si)[p], on = g.s[si].p[p].on && n; int many = 0; for (int i = 0; i < n; i++) many += !i || bk(si)[p][i].at != bk(si)[p][i - 1].at;
         const float wide_ = on && go_ ? 18.f + (float)lim(many * 22 / (len / 4), 0, 22) : 0.f; grown_[p] += (wide_ - grown_[p]) * k_; const int w = (int)(grown_[p] + .5f), h = tall * PLACE[p] / 100, y = soil - 3 - h; if (w < 3) continue;
         const int cx = TRUNK(h), own = g.s[si].p[p].mine && g.s[si].p[p].ph.n, c = (p + 1) | (own ? 0 : MID), stir = run && lit[p] ? 1 + (int)(sway_t * 12.f) % 3 : 0, wide1 = w * 2 / 3, x0 = SIDE[p] < 0 ? cx - w - 2 : SIDE[p] ? cx + 2 + (w - w) : cx - w / 2; (void)wide1;
         if (SIDE[p]) { const int e = SIDE[p] < 0 ? x0 + w * 2 / 3 : x0 + w / 3; seg_((float)cx, (float)(y + 8), (float)e, (float)(y + 5), INK_W | MID); }
