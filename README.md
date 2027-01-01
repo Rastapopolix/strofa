@@ -53,6 +53,8 @@ Achuma's).
 section, a little further from the call each time; the last one is an ending (in a loop, one more question). Over the beat the answer falls where the call did in the bar, and the two parts' own lines
 rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and answer as phrases.
 
+**TIED** (`src/tie.c`; the pads' KNOB 4 on PART, song tag 9): `strike()` numbers each pad chord and lists its notes; every way out then looks for a voice of the chord before that can go on (`tie_here()`, `out_note()`, `ii_tie()`). Nothing is written differently.
+
 **The long build** (`src/build.c`; PERFORM's eighth black key, GLO's BUILD page): 4 to 64 bars that run on their own. It only adds notes as they are played (`lb_more()`), so it needs no bake and changes nothing in the song; `lb_step()` counts it and makes the drop. Its four settings are the image's part 7.
 
 **Feel** (`src/feel.c`; GLO's FEEL page): a note's timing is kept in the four bits its record had to spare, in sixteenths of a sixteenth, so it costs no memory: read it with `off_()`, set it with `off_to()`, and build notes with

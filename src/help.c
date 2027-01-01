@@ -76,6 +76,8 @@ static const card_t H_PS[8] = {{"PARTS", "F G A B C: OUT AND BACK. THE BLACK KEY
 static int help_key;                                         /* the key that was touched, with OCT+ held */
 static const card_t *ps_card(void) { int w = -1, n = 0; for (int i = 0; i <= help_key; i++) { if (white(i) >= 0) w = white(i); else n++; } if (white(help_key) < 0) return &H_PS[n == 8 ? 7 : n > PARTS ? 6 : 0]; return &H_PS[w < 5 ? 0 : w < 9 ? 1 : w < 13 ? 2 : w - 10]; }
 static const card_t H_NOTE = {"NOTE", "HOLD: THE VOICE LASTS AS LONG AS THE NOTE. PLCK: IT IS STRUCK AND RINGS BY ITSELF. HOLD NEEDS JUST FRIENDS ON SUSTAIN, PLCK ON TRANSIENT."};
+static int all_;                                             /* (bpage.c) */
+static const card_t H_TIED = {"TIED", "ON: NOTES TWO CHORDS SHARE ARE HELD, AND ONLY THE REST CHANGE. IT IS FOR THE WHOLE SONG. THE PADS' GRID IS ON THE NEXT PAGE, PLACE."};
 static card_t card(int id)                                   /* by its number: 0 the page, 1 to 7 the knobs from SELECT, 8 the keys, 10 to 23 the buttons */
 {
     if (menu_ && id == 10 + B_OCTD) return H_MENU[1]; if (menu_ && id == 10 + B_OCTU) return H_MENU[2];
@@ -83,6 +85,7 @@ static card_t card(int id)                                   /* by its number: 0
     if (menu_ && id < 8) { if (menu_ >= ME_ABOUT) return !id || id == 1 || id == 3 || id == 4 ? ROW[ROW_ABOUT] : H_NONE; return !id || id == 5 ? ROW[row_] : id == 1 || id == 3 || id == 4 ? H_MENU[0] : H_NONE; }
     if (!id) return (card_t){TITLE_[page_], H_PAGE[page_]}; if (id > 3 && id < 8 && page_ >= PG_FILT && page_ <= PG_MIX && none_(g.part, (page_ - PG_FILT) * 4 + id - 4)) return H_NONE;
     if (page_ == PG_GEAR && !menu_ && id == 4 && mi_.out[g.part] > O_CROW) return H_NOTE;
+    if (page_ == PG_PART && !menu_ && id == 7 && g.part == PADS && !all_) return H_TIED;
     if (on_bars() && !menu_ && (id == 1 || id == 2)) return H_LEFT_B[id - 1];
     return id < 4 ? H_LEFT[id - 1] : id < 8 ? H_KNOB[page_][id - 4] : id == 8 && !menu_ && page_ == PG_PERF ? *ps_card() : id == 8 ? H_KEYS[menu_ ? 0 : page_ == PG_NEW ? 1 : page_ == PG_SONGS ? 2 : 0] : H_BTN[id - 10];
 }
