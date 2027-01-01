@@ -88,7 +88,7 @@ keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
 
 **RIFF** (`src/riff.c`): `riff_()` makes each bar of a line (bass, lead, counter) again on HITS (Euclid, over 16 steps) and WALK (a Markov chain on the chord's notes and their neighbours). Its seed is the section's and the part's, not the bar's, so bars are alike, each on its chord. It comes after WAY and before
-BUSY and REACH in `bars_of()`, and passes by bars that are locked or played over. TURN is a thirty-second, and a bar has no such place: `turns_()` strikes it half way through a bar's last step, and `strike()` shortens the note before it. By part, for the whole song; tag 9 in a song, only if it is used.
+BUSY and REACH in `bars_of()`, and passes by bars that are locked or played over. TURN is a thirty-second, and a bar has no such place: `turns_()` strikes it half way through a bar's last step, and `strike()` shortens the note before it. By part, for the whole song; tag 10 in a song, only if it is used.
 
 **An octave up or down** (OCT, KNOB 1 on a part's SOUND page; `g.oct`): `moved_()` shifts a note in `note()`, as it is struck, so for the FM-1's own sound and for MIDI, crow, Just Friends and W/ alike, yours, made up or played now. What is written stays:
 locked bars, the chords, the bars' pictures. A voice keeps the note as written, by which it is let go. Just Friends' and W/'s own octaves (`ii_oct`) come on top. Kept in a song's part 8, only if a part is moved.
