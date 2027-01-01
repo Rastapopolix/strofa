@@ -129,6 +129,13 @@ static void picture(int c)
             const u8 *w = g.perc[l]; const int Y = 54 + 18 * l, me = page_ == PG_PCM || page_ - PG_PC1 == l, st = w[PC_STEPS], now = run ? (int)((steps_ + (u32)st - 1u) % (u32)st) : -1, ink = me ? c : c | FAINT; char b[2] = {(char)('1' + l), 0}; text(1, Y + 4, b, me ? INK_W : INK_W | MID);
             for (int i = 0; i < st; i++) { const int h = perc_hit(w, i), x = 10 + i * 110 / st, wd = 110 / st - 2 > 9 ? 9 : 110 / st - 2; if (h) rect(x, Y + (h > 1 ? 0 : 3), wd, h > 1 ? 14 : 11, i == now ? INK_W : ink); else rect(x, Y + 12, wd, 2, i == now ? INK_W : ink | FAINT); }
         } break;
+    case PG_BUILD: {                                         /* all of it, left to right: the filters' way up; where each part that is out comes back; the drums' and the bass's more; from the dotted line, the roll */
+        const int bars = 4 << lb_set[0], on = lb_on > 1, outs = on ? lb_outs : pf_out, rx = SW - (bars > 4 ? 480 / bars : 60); const float o = (float)lb_set[LB_OPEN] * .01f;
+        for (int j = 54; j < 107; j += 2) dot(rx, j, INK_W | MID); seg_(0.f, 66.f + 7.5f * o, 119.f, 66.f - 12.f * o, INK_W);
+        for (int i = 0; i < PARTS; i++) if (outs >> i & 1) { const int x = lb_when(i, outs, bars) * SW / bars; rect(x, 54, 2, 24, i + 1); text(x + 4 > 114 ? 114 : x + 4, (i == PADS ? 72 : i == BASS || i == LEAD ? 63 : 54), P1_[i], i + 1); }
+        for (int x = 0; x < rx - 1; x += 4) { const int h = 2 + x * lb_set[LB_DRUM] / 1300; rect(x, 92 - h, 2, h, DRUMS + 1); } for (int x = rx + 1; x < SW; x += 2) rect(x, 81, 1, 11, DRUMS + 1);
+        for (int x = 0; x < SW; x += 4) { const int h = 2 + x * lb_set[LB_BASS] / 1300; rect(x, 107 - h, 2, h, BASS + 1); }
+        if (on) { const int x = lb_at * (SW - 1) / lb_len; rect(x, 53, 1, 54, INK_W); } break; }
     default: break;
     }
 }
