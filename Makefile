@@ -21,6 +21,7 @@ test: build/strofa.wasm
 	node tests/kits.mjs
 	node tests/chip.mjs
 	node tests/perform.mjs
+	node tests/build.mjs
 	node tests/listen.mjs
 	node tests/feel.mjs
 	node tests/grid.mjs

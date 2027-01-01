@@ -904,6 +904,21 @@
 #pragma push_macro("LAYERS")
 #undef LAYERS
 #define LAYERS st_LAYERS
+#pragma push_macro("LB_BASS")
+#undef LB_BASS
+#define LB_BASS st_LB_BASS
+#pragma push_macro("LB_DRUM")
+#undef LB_DRUM
+#define LB_DRUM st_LB_DRUM
+#pragma push_macro("LB_LONG")
+#undef LB_LONG
+#define LB_LONG st_LB_LONG
+#pragma push_macro("LB_LONGS")
+#undef LB_LONGS
+#define LB_LONGS st_LB_LONGS
+#pragma push_macro("LB_OPEN")
+#undef LB_OPEN
+#define LB_OPEN st_LB_OPEN
 #pragma push_macro("LEAD")
 #undef LEAD
 #define LEAD st_LEAD
@@ -1165,6 +1180,9 @@
 #pragma push_macro("PG_BARS")
 #undef PG_BARS
 #define PG_BARS st_PG_BARS
+#pragma push_macro("PG_BUILD")
+#undef PG_BUILD
+#define PG_BUILD st_PG_BUILD
 #pragma push_macro("PG_CHRD")
 #undef PG_CHRD
 #define PG_CHRD st_PG_CHRD
@@ -1902,6 +1920,9 @@
 #pragma push_macro("V_KNOB")
 #undef V_KNOB
 #define V_KNOB st_V_KNOB
+#pragma push_macro("V_LB")
+#undef V_LB
+#define V_LB st_V_LB
 #pragma push_macro("V_LEVEL")
 #undef V_LEVEL
 #define V_LEVEL st_V_LEVEL
@@ -3564,6 +3585,42 @@
 #pragma push_macro("later_out")
 #undef later_out
 #define later_out st_later_out
+#pragma push_macro("lb_at")
+#undef lb_at
+#define lb_at st_lb_at
+#pragma push_macro("lb_back")
+#undef lb_back
+#define lb_back st_lb_back
+#pragma push_macro("lb_ends")
+#undef lb_ends
+#define lb_ends st_lb_ends
+#pragma push_macro("lb_len")
+#undef lb_len
+#define lb_len st_lb_len
+#pragma push_macro("lb_more")
+#undef lb_more
+#define lb_more st_lb_more
+#pragma push_macro("lb_on")
+#undef lb_on
+#define lb_on st_lb_on
+#pragma push_macro("lb_outs")
+#undef lb_outs
+#define lb_outs st_lb_outs
+#pragma push_macro("lb_roll")
+#undef lb_roll
+#define lb_roll st_lb_roll
+#pragma push_macro("lb_rolls")
+#undef lb_rolls
+#define lb_rolls st_lb_rolls
+#pragma push_macro("lb_set")
+#undef lb_set
+#define lb_set st_lb_set
+#pragma push_macro("lb_step")
+#undef lb_step
+#define lb_step st_lb_step
+#pragma push_macro("lb_when")
+#undef lb_when
+#define lb_when st_lb_when
 #pragma push_macro("lead_busy")
 #undef lead_busy
 #define lead_busy st_lead_busy
@@ -3705,6 +3762,9 @@
 #pragma push_macro("make")
 #undef make
 #define make st_make
+#pragma push_macro("map_level")
+#undef map_level
+#define map_level st_map_level
 #pragma push_macro("mark")
 #undef mark
 #define mark st_mark
@@ -4755,6 +4815,9 @@
 #pragma push_macro("strikes")
 #undef strikes
 #define strikes st_strikes
+#pragma push_macro("struck_")
+#undef struck_
+#define struck_ st_struck_
 #pragma push_macro("sv_ask")
 #undef sv_ask
 #define sv_ask st_sv_ask

@@ -70,13 +70,14 @@ static void find_key(const phrase_t *only)               /* only: of this one ph
 
 /* ---- the drum map: Grids' (ALL), or one of ATLAS's genre banks ---- */
 static int drum_dx, drum_dy;                                 /* (bars.c) */
-static int drum_level(const sec_t *s, int step, int part)
+static int map_level(const sec_t *s, int x, int y, int step, int part)
 {
     const u8 (*n)[96] = s->bank && s->bank < GEN_AB_N ? GEN_ATLAS_BANK[s->bank - 1] : GEN_GRIDS_NODE;
-    int x = lim(s->x + drum_dx, 0, 255), y = lim(s->y + drum_dy, 0, 255), i = x >> 6, j = y >> 6, fx = x << 2 & 255, fy = y << 2 & 255, o = part * 32 + (step * 2 & 31);
+    int i = x >> 6, j = y >> 6, fx = x << 2 & 255, fy = y << 2 & 255, o = part * 32 + (step * 2 & 31);
     int a = n[i * 5 + j][o], b = n[(i + 1) * 5 + j][o], c = n[i * 5 + j + 1][o], d = n[(i + 1) * 5 + j + 1][o];
     a = (a * (255 - fx) + b * fx) >> 8; c = (c * (255 - fx) + d * fx) >> 8; return (a * (255 - fy) + c * fy) >> 8;
 }
+static int drum_level(const sec_t *s, int step, int part) { return map_level(s, lim(s->x + drum_dx, 0, 255), lim(s->y + drum_dy, 0, 255), step, part); }
 static int thin(const sec_t *s, int part)                    /* how full the drums are here, by what the section is for */
 {
     int d = s->dens; if (s->kind == K_LIFT) d += 14; if (s->kind == K_CONTRAST) d -= 6; if (s->kind == K_BREAK) d = part == 2 ? d - 12 : 0;

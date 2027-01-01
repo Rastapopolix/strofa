@@ -153,7 +153,7 @@
      ],
      [
       "Last black keys",
-      "Every part back; the knobs at 0"
+      "Every part back; the knobs at 0; the long build: tap"
      ]
     ]
    },
@@ -249,6 +249,7 @@
    "GLO",
    [
     "PERFORM",
+    "BUILD",
     "FEEL",
     "LAND"
    ]

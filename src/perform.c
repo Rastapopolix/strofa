@@ -7,6 +7,10 @@
 static volatile u8 pf_out, pf_solo, pf_brk, pf_fill, pf_build, pf_soon, pf_loop; static volatile signed char pf_next = -1;      /* pf_build: 1 held, 2 let go and waiting for the bar */
 static int pf_since, pf_base, pf_looped;                     /* how long the build has been going; where the loop is, and which one that was for */
 enum { PK_ENERGY, PK_SWEEP, PK_ROOM, PK_DIRT, P_FILL = 32, P_BUILD = 64, P_DROP = 128 };      /* the last three: g.play's, over a bit a part */
+/* the long build (build.c): 1 waits for the bar, 2 on, 3 drops at the next bar; its four settings are the FM-1's, not a song's: 4 bars << LONG, and how much of the rest */
+enum { LB_LONG, LB_DRUM, LB_BASS, LB_OPEN, LB_LONGS = 5 }; static volatile u8 lb_on; static u8 lb_set[4] = {2, 60, 60, 100}, lb_outs, lb_back; static int lb_at, lb_len = 64;
+static int lb_roll(void) { return lb_len > 64 ? 64 : lb_len / 2; }                                   /* how long its roll is, and where in it we are; below 0, not yet */
+static int lb_rolls(void) { return lb_on > 1 ? lb_at - (lb_len - lb_roll()) : -1; }
 static int item_from(int i) { return g.how[i] == I_LIVE ? g.span[i] & 7 : 0; }                      /* a block of a kept performance is some bars of its section */
 static int item_len(int i) { const int b = g.s[g.chain[i]].bars; if (g.how[i] != I_LIVE) return b; const int f = item_from(i), n = (g.span[i] >> 3 & 7) + 1; return f >= b ? 1 : lim(n, 1, b - f); }
 static int item_at(int i) { const int f = item_from(i); return f < g.s[g.chain[i]].bars ? f * 16 : 0; }
@@ -14,9 +18,9 @@ static void item_set(int i, int si, int how, int play, int span) { g.chain[i] = 
 static void item_copy(int to, int from) { g.chain[to] = g.chain[from]; g.how[to] = g.how[from]; g.play[to] = g.play[from]; g.span[to] = g.span[from]; }
 static int pf_hears(int p)
 {
-    static const i8 GOES[PARTS] = {-60, -40, -20, -30, -10}; if (pf_solo) return pf_solo >> p & 1; if (pf_out >> p & 1 || (pf_brk && p <= BASS)) return 0; if (p == DRUMS && (pf_build || pf_fill)) return 0; return pf_k[PK_ENERGY] > GOES[p];
+    static const i8 GOES[PARTS] = {-60, -40, -20, -30, -10}; if (pf_solo) return pf_solo >> p & 1; if (pf_out >> p & 1 || (pf_brk && p <= BASS)) return 0; if (p == DRUMS && (pf_build || pf_fill || lb_rolls() >= 0)) return 0; return pf_k[PK_ENERGY] > GOES[p];
 }
-static void pf_reset(void) { pf_out = pf_solo = pf_brk = pf_fill = pf_build = pf_soon = pf_loop = 0; pf_next = -1; for (int i = 0; i < 4; i++) pf_k[i] = 0; hand_to = 0.f; mv_src = 0; }
+static void pf_reset(void) { pf_out = pf_solo = pf_brk = pf_fill = pf_build = pf_soon = pf_loop = lb_on = 0; pf_next = -1; for (int i = 0; i < 4; i++) pf_k[i] = 0; hand_to = 0.f; mv_src = 0; }
 static void fill_hits(int at)                                /* a step of a fill */
 {
     const u32 h = stir_(steps_, 5u, 41u); const int k = at & 15; if (k % 4 == 0) note(DRUMS, 36, 98, 0.f, 0); if (k % 2 == 0 || (int)(h % 100u) < 45) note(DRUMS, k >= 12 ? 38 : h >> 8 & 1 ? 45 : 38, 66 + (k & 7) * 6, 0.f, 0);
