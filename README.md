@@ -59,6 +59,20 @@ rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and 
 `EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. *GRID* (`yours()`) puts a part's own notes on eighths or beats: the phrase is kept as played, and the bake reads it moved; two free bits of the part's first byte in a saved song, which older builds pass over. What LIFE changes is worked out from
 the round's number (`new_this()`), so nothing is kept and a song plays the same way every time. In a saved song the four knobs and the timing come after the 255 that ends it, where older builds stop reading.
 
+**Where a note goes** (`caught()` in `src/play.c`): a take that is early or late as a whole has that taken off first (`all_late()`), a note nearly on an empty beat goes to it, and a first note struck just before
+the bar is on the one. The timing that is kept is still from when it was struck, so FEEL (0 in a new song) brings it back. GRID stays from one take to the next. **PLACE** (`src/place.c`) moves what was played by hand, a note or
+all of it: the one page where a note is chosen and not a bar. A bar played over by itself is moved in the pool.
+
+**CLICK** (`own_click`, `tock_` in `src/play.c`): added after everything else in `mix()`, so it is in no part. The count-in is `count_`, steps still to go and one; `now_()` is below nought in it, and MIDI's Start waits for its end (`began_out`).
+
+**MIDI SETUP** (`src/setup.c`), after Tessera MIDI's: a group of pages with no button, opened by the settings' first row. The drums' lanes are `ln_` in `src/midi.c` (tag 5 in the image); `port_ask` has the host change two devices' places;
+`ii_oct` is Just Friends' and W/'s octave for each part, at the end of part 3 if any is set.
+
+`src/move.c` sends the filters' movement (SWEEP, builds, RIDE, BREAK) to the gear: SWEEP CC on each MIDI part's channel, CROW SWEEP as -5 to 5 V. Both are off at first, and kept in the image's part 3.
+
+**GEAR** (`src/gear_cc.c`, tag 6 in the image): with a gear chosen for a part that plays by MIDI, twelve of its knobs send that gear's CCs too. `gc_block()` compares them with what was last sent, in the sound's interrupt, so it
+doesn't matter what changed them; one CC a block at most and 2 ms apart, so they never crowd out a note's end. A song opened or begun (`gc_quiet`), and undoing that (`song_no`), sends nothing. Gears are saved by number: only add at the end.
+
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
 
@@ -111,17 +125,15 @@ package, puts the one from `main` on the install page and keeps the one built la
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | redo |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order; the lead's rhyme | |
-| ARP | the part's bars; more for the part; ANSWER; LISTEN | ANSWER on, off |
+| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
-| GLO | PERFORM; the long build; where the part plays; feel; the pine | day or night |
-| HOME | the song; held: the settings (`menu_`: colours, day, clock, SWEEP CC, USB host, crow, knob acceleration, lights, screen off, battery, faders, MONITOR (`src/mon.c`, the same file in Rinse, Reel and Soft Wax), ABOUT with LOAD) | |
+| GLO | PERFORM; the long build; feel; the pine | day or night |
+| HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, SWEEP CC, CROW SWEEP, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |
 | PLAY, REC | the section; ADD | the whole song; keep the answer |
 | OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
 
 The same doors as Tessera's, Soft Wax's and Reel's (`GROUP` in `src/panel.c`). A button again is its group's next page, after the last the first; SELECT turns the same pages and stops at the ends, and on ARP's first two SAVE + SELECT picks the bar. HOME has the whole screen, as the song is the instrument; every other page is in Tessera's
 grammar (`src/pages.c`): header, four dials, a picture of what they do, tabs. `src/boot.c` is the power-on, `src/mark.h` the maker's mark on ABOUT (made by `tools/mark.py` from `docs/img/mark.png` and `mark-day.png`). `src/look.c` has the colours, `src/help.c` the cards: a new page or knob needs its card, and `tests/ui.mjs` reads them all.
-
-`src/move.c` sends the filters' movement (SWEEP, builds, RIDE, BREAK) to the gear: SWEEP CC on each MIDI part's channel, CROW SWEEP as -5 to 5 V. Both are off at first, and kept at the end of the image's part 3.
 
 SELECT a section, ALGORITHM a part, PRESETS its sound; KNOB 1 to 4: STRAY, LEVEL, KEEP, TEMPO.
 
@@ -134,3 +146,6 @@ By Theo Dainis (Rastapopolix), made with Claude. The firmware stands on Tessera'
 Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). The 808 kit is Hügelton Instruments' and Kerem Kilic's, by way of Tessera; the 909 kit comes from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew Cieplak. No connection with M-VAVE.
 
 GPL-3.0-only: see `LICENSE`.
+
+The CC numbers in `src/gear_cc.c` are from [midi.guide](https://midi.guide) by Pencil Research and contributors ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), by way of Tessera's
+`web/midi_guide.json`: twelve picked for each of six devices. Syntakt's DRIVE and Monomachine's CUT are Strofa's choice among several.

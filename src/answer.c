@@ -4,7 +4,9 @@ static void later(int p, int n, int vel, float secs, float in);
 static cap_t call_[NOTES]; static int calln, call_p, call_done, ans_k; static u32 calls;
 static phrase_t cq, ao;                                      /* the call on the grid; the answer playing, or the last one */
 static ev_t said[NOTES]; static float said_t0; static volatile int saidn, said_i;
-static float now_(void) { return run ? (float)steps_ - left_ / spb : free_; }
+static int count_;                                           /* the count-in: beats' steps still to go, and one; 0 none (play.c) */
+static float step_len(void) { return ext_ || count_ ? spb : spb * (steps_ & 1 ? 1.f + (float)g.swing * .01f : 1.f - (float)g.swing * .01f); }      /* this sixteenth, as the swing has it */
+static float now_(void) { return run ? (float)steps_ - (float)(count_ ? count_ - 1 : 0) - left_ / step_len() : free_; }      /* in a count-in, before nought */
 static int answerer(int p) { return p == DRUMS || !g.an_by ? p : g.an_by; }      /* the part that was played, or a chosen one; the drums answer for themselves */
 static void hush(void) { ST_LOCK(); saidn = said_i = 0; ST_FREE(); calln = call_done = ans_k = 0; }
 static int resting(int p) { return g.an_on && calln && (p == call_p || p == answerer(call_p)); }      /* what the song has for these two waits while you talk */

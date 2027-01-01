@@ -5,7 +5,7 @@ const J=JSON.stringify,all=b=>J([0,1,2,3].map(s=>[0,1,2,3,4].map(p=>b.ev(s,p))))
 const played=(part,notes,bars=2)=>{const b=boot([100,0,0,0]),{e}=b;e.set(V.PART,0,part);e.keep(bars);e.go(1,0,0);const s=60/e.get(V.BPM,0)/4*SR;let t=0;const to=x=>{while(t<x*s){e.mix(16);t+=16}};for(const[at,n]of notes){to(at);e.down(n,90);to(at+.5);e.up(n)}to(bars*16-.7);assert(e.add());e.go(0,0,0);return b};
 const mine=(b,p)=>b.ev(0,p).filter(q=>q.mine).map(q=>[q.at,q.n]),G=(b,p,x)=>b.e.set(V.GRID,p,x);      // (of the section you are on: a new one is that)
 { // from when it was struck: 1.4 is on the sixteenth at 1, and nearer the eighth at 2; 6.4 is nearer the beat at 8. Back to 16: as it was
- const b=played(3,[[0,62],[1.4,65],[6.4,67],[8.6,69],[13.7,64]]),was=all(b),off=b.ev(0,3).map(q=>q.off);assert.deepEqual(mine(b,3).slice(0,5),[[0,62],[1,65],[6,67],[9,69],[14,64]]);assert(off.some(x=>x));
+ const b=played(3,[[0,62],[1.4,65],[6.4,67],[8.6,69],[13.7,64]]),was=all(b),off=b.ev(0,3).map(q=>q.off);assert.deepEqual(mine(b,3).slice(0,5),[[0,62],[1,65],[6,67],[8,69],[14,64]]);assert(off.some(x=>x));
  G(b,3,1);assert.deepEqual(mine(b,3).slice(0,5),[[0,62],[2,65],[6,67],[8,69],[14,64]]);const q=b.ev(0,3);assert(!q[1].off&&q[2].off,'one that moved has no lean; one that stayed keeps its own');
  G(b,3,2);const m=mine(b,3);assert(m.every(x=>x[0]%4===0),J(m));assert(m.some(x=>x[0]===8));G(b,3,0);assert.equal(all(b),was)}
 { // just between two is the earlier; past the end is the start
@@ -21,9 +21,9 @@ const mine=(b,p)=>b.ev(0,p).filter(q=>q.mine).map(q=>[q.at,q.n]),G=(b,p,x)=>b.e.
  const b=played(3,[[0,62],[3.4,65],[6.6,67],[9,69],[12.7,64],[17,62],[21.4,60],[25,62]]),{e}=b;while(e.grow());e.next(2);G(b,3,2);assert.equal(e.get(V.GRID,3),2);G(b,3,0);e.set(V.CUR,0,0);const k=e.get(V.KEY,0),s1=J(b.ev(1,3));G(b,3,2);assert.notEqual(J(b.ev(1,3)),s1);assert.equal(e.get(V.KEY,0),k)}
 { // a locked bar stays
  const b=played(3,[[0,62],[1.4,65],[6.4,67],[17.4,69],[22.4,64]]),{e}=b;e.set(V.PART,0,3);e.set(V.LOCK,0,1);const bar=k=>J(b.ev(0,3).filter(q=>q.at>>4===k)),a=bar(0),z=bar(1);G(b,3,2);assert.equal(bar(0),a);assert.notEqual(bar(1),z)}
-{ // undone, saved, opened; a new take starts on sixteenths
+{ // undone, saved, opened; it stays for the next take
  const b=played(3,[[0,62],[1.4,65],[6.4,67]]),{e}=b,was=all(b);e.mark_();G(b,3,1);const g=all(b);assert.notEqual(g,was);assert.equal(e.undo(),1);assert.equal(e.get(V.GRID,3),0);assert.equal(all(b),was);G(b,3,1);im(e).fill(255);e.save_open(1);assert.equal(e.song_save(0),1);
- const c=boot();im(c.e).set(im(e));assert.equal(c.e.save_open(1),1);assert.equal(c.e.get(V.GRID,3),1);assert.equal(all(c),g);b.play(3,TUNES.riff);assert.equal(e.get(V.GRID,3),0);G(b,3,9);assert.equal(e.get(V.GRID,3),2)}
+ const c=boot();im(c.e).set(im(e));assert.equal(c.e.save_open(1),1);assert.equal(c.e.get(V.GRID,3),1);assert.equal(all(c),g);b.play(3,TUNES.riff);assert.equal(e.get(V.GRID,3),1);G(b,3,9);assert.equal(e.get(V.GRID,3),2)}
 { // only its beat: that is on the grid too. Only its notes: GRID has no say
  const b=played(1,[[0,40],[3.4,43],[6.6,45],[13.4,40]]);b.e.set(V.MINE,1,2);G(b,1,2);assert(b.ev(0,1).filter(q=>q.at<16).every(q=>q.at%4===0));b.e.set(V.MINE,1,3);const z=all(b);G(b,1,0);assert.equal(all(b),z)}
 console.log('grid: ok');

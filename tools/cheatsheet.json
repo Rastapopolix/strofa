@@ -70,6 +70,10 @@
      [
       "Play, REC",
       "That bar is yours"
+     ],
+     [
+      "PLACE",
+      "ARP, three times: move one of your notes, or all of them, by a sixteenth"
      ]
     ]
    },
@@ -207,6 +211,7 @@
    [
     "BARS",
     "PART",
+    "PLACE",
     "ANSWER",
     "LISTEN"
    ]
@@ -224,14 +229,9 @@
    ]
   ],
   [
-   "ENV",
+   "ENV, LFO",
    [
-    "ENVELOPE"
-   ]
-  ],
-  [
-   "LFO",
-   [
+    "ENVELOPE",
     "LFO 1",
     "LFO 2"
    ]
@@ -250,9 +250,20 @@
    [
     "PERFORM",
     "BUILD",
-    "MIDI",
     "FEEL",
     "LAND"
+   ]
+  ],
+  [
+   "MIDI SETUP (HOLD HOME)",
+   [
+    "DEVICES",
+    "MIDI OUT",
+    "GEAR",
+    "LANES",
+    "MIDI IN",
+    "CROW",
+    "MONITOR"
    ]
   ],
   [

@@ -141,28 +141,25 @@ static void picture(int c)
 }
 #include "land.c"
 /* ---- the settings, HOME held: Tessera's list, of what is set once and left alone ---- */
-enum { ROW_LOOK, ROW_DAY, ROW_CLOCK, ROW_KCH, ROW_MVCC, ROW_USB, ROW_CWCLK, ROW_MVCW, ROW_IN1, ROW_IN2, ROW_ZERO, ROW_ACCEL, ROW_LIGHTS, ROW_DARK, ROW_POWER, ROW_FADERS, ROW_MON, ROW_ABOUT, ROWS };
+enum { ROW_MIDI, ROW_USB, ROW_MVCC, ROW_MVCW, ROW_CLICK, ROW_COUNT, ROW_LOOK, ROW_DAY, ROW_ACCEL, ROW_LIGHTS, ROW_DARK, ROW_POWER, ROW_FADERS, ROW_ABOUT, ROWS }; static int setup_; static void to_page(int p);
 typedef struct { const char *name, *says; } card_t;
-static const card_t ROW[ROWS] = {{"COLOR", "A COLOR A PART, OR ONE INK FOR ALL. ALSO SAVE + OCT+."}, {"DAY OR NIGHT", "DARK INK ON PAPER, OR LIGHT ON BLACK. ALSO SAVE + GLO."}, {"MIDI CLOCK OUT", "CLOCK, START AND STOP, BY USB AND TRS. NOT WHILE IT FOLLOWS ANOTHER CLOCK."},
-    {"KEYS HEARD ON", "THE MIDI CHANNEL YOUR KEYBOARD IS HEARD ON. ALL IS ANY OF THEM."}, {"SWEEP CC", "WHAT SWEEP, A BUILD AND A RIDE DO, AS THIS CC ON EACH MIDI PART'S CHANNEL. 74 IS OFTEN THE CUTOFF. 64 IS THE MIDDLE."}, {"USB HOST", "THE USB PORT RUNS YOUR GEAR: MIDI DEVICES, A CROW, A HUB. OFF AT EVERY POWER-ON."}, {"CROW CLOCK", "WHICH OF CROW'S OUTPUTS SENDS A PULSE A SIXTEENTH."}, {"CROW SWEEP", "WHAT SWEEP, A BUILD AND A RIDE DO, AS A VOLTAGE: -5 TO 5, AND 0 AT REST. AN OUTPUT NO PART USES."},
-    {"CROW IN 1", "CLOCK: A PULSE A SIXTEENTH. KEY: ITS VOLTS SET THE KEY. RESET: BACK TO THE START."}, {"CROW IN 2", "CLOCK: A PULSE A SIXTEENTH. KEY: ITS VOLTS SET THE KEY. RESET: BACK TO THE START."}, {"CROW 0 VOLTS", "THE NOTE AT 0 V ON CROW'S OUTPUTS."},
+static const card_t ROW[ROWS] = {{"MIDI SETUP", "THE DEVICES, WHERE EACH PART AND DRUM PLAYS, THE CLOCK, CROW, AND A MONITOR. SELECT TURNS ITS PAGES, HOME LEAVES."}, {"USB HOST", "THE USB PORT RUNS YOUR GEAR: MIDI DEVICES, A CROW, A HUB. OFF AT EVERY POWER-ON."}, {"SWEEP CC", "WHAT SWEEP, A BUILD AND A RIDE DO, AS THIS CC ON EACH MIDI PART'S CHANNEL. 74 IS OFTEN THE CUTOFF. 64 IS THE MIDDLE."}, {"CROW SWEEP", "WHAT SWEEP, A BUILD AND A RIDE DO, AS A VOLTAGE: -5 TO 5, AND 0 AT REST. AN OUTPUT NO PART USES."},
+    {"CLICK", "A METRONOME WHILE IT PLAYS. LIGHT: THE SCREEN'S EDGE AND PLAY FLASH. IT IS NEVER IN THE SONG."}, {"COUNT-IN", "WITH THE CLICK ON, A BAR OF IT BEFORE PLAY BEGINS."}, {"COLOR", "A COLOR A PART, OR ONE INK FOR ALL. ALSO SAVE + OCT+."}, {"DAY OR NIGHT", "DARK INK ON PAPER, OR LIGHT ON BLACK. ALSO SAVE + GLO."},
     {"KNOB ACCEL", "A FAST TURN GOES FURTHER, WHERE A KNOB HAS FAR TO GO."}, {"LIGHTS", "HOW BRIGHT THE KEYS AND BUTTONS ARE THAT ARE NOT LIT. +KEYS: EVERY KEY GLOWS TOO."}, {"SCREEN OFF", "AFTER THIS LONG UNTOUCHED. A TOUCH BRINGS IT BACK."}, {"BATTERY", "OF THREE BARS. USB: IT IS NOT RUNNING ON IT."},
-    {"FADERS", "WHAT A 16N, OR ANYTHING THAT SENDS CCS, SETS. 24 LINKS."}, {"MONITOR", "THE LAST MIDI MESSAGE EACH WAY, THE USB PORT, AND THE LAST LINE TO CROW AND FROM IT. LOOK HERE WHEN SOMETHING IS SILENT."}, {"ABOUT", "WHICH BUILD THIS IS, HOW HARD THE FM-1 WORKS, WHO MADE IT. KNOB 1: THE MAKER'S MARK."}};
+    {"FADERS", "WHAT A 16N, OR ANYTHING THAT SENDS CCS, SETS. 24 LINKS."}, {"ABOUT", "WHICH BUILD THIS IS, HOW HARD THE FM-1 WORKS, WHO MADE IT. KNOB 1: THE MAKER'S MARK."}};
 static const char *row_value(int r)
 {
-    static const char *const I[INS] = {"OFF", "CLOCK", "KEY", "RESET"}, *const L[7] = {"OFF", "LOW", "MID", "HIGH", "LOW+KEYS", "MID+KEYS", "HIGH+KEYS"}, *const D[5] = {"NEVER", "5 MIN", "15 MIN", "30 MIN", "60 MIN"}, *const P[5] = {"LOW", "1 BAR", "2 BARS", "3 BARS", "USB"}; static char b[8];
-    switch (r) { case ROW_LOOK: return look_name(); case ROW_DAY: return day_ ? "DAY" : "NIGHT"; case ROW_CLOCK: return mi_.clk ? "ON" : "OFF"; case ROW_KCH: if (!mi_.kch) return "ALL"; copy(b, "CH", 3); num(b + 2, mi_.kch); return b; case ROW_USB: return usb_host ? "ON" : "OFF"; case ROW_MVCC: if (!mv_cc) return "OFF"; num(b, mv_cc); return b; case ROW_MVCW: if (!cw_mv) return "OFF"; copy(b, "OUT", 4); num(b + 3, cw_mv); return b; case ROW_CWCLK: if (!cw_clk) return "OFF"; copy(b, "OUT", 4); num(b + 3, cw_clk); return b;
-    case ROW_IN1: case ROW_IN2: return I[cw_in[r - ROW_IN1] % INS]; case ROW_ZERO: { copy(b, pc_name(cw_zero % 12), 4); int k = 0; while (b[k]) k++; num(b + k, cw_zero / 12 - 1); return b; }
+    static const char *const C[CKS] = {"OFF", "SOUND", "LIGHT", "BOTH"}, *const L[7] = {"OFF", "LOW", "MID", "HIGH", "LOW+KEYS", "MID+KEYS", "HIGH+KEYS"}, *const D[5] = {"NEVER", "5 MIN", "15 MIN", "30 MIN", "60 MIN"}, *const P[5] = {"LOW", "1 BAR", "2 BARS", "3 BARS", "USB"}; static char b[8];
+    switch (r) { case ROW_LOOK: return look_name(); case ROW_DAY: return day_ ? "DAY" : "NIGHT"; case ROW_USB: return usb_host ? "ON" : "OFF"; case ROW_MVCC: if (!mv_cc) return "OFF"; num(b, mv_cc); return b; case ROW_MVCW: if (!cw_mv) return "OFF"; copy(b, "OUT", 4); num(b + 3, cw_mv); return b; case ROW_CLICK: return C[own_click % CKS]; case ROW_COUNT: return own_count ? "1 BAR" : "OFF";
     case ROW_ACCEL: return own_accel ? "ON" : "OFF"; case ROW_LIGHTS: return L[own_lights % 7]; case ROW_DARK: return D[own_dark % 5]; case ROW_POWER: return own_power < 0 ? "-" : P[own_power % 5]; default: return ">"; }
 }
 static void row_set(int d)                                   /* that way; 0: the next value, and round, or in */
 {
-    const int s = d > 0 ? 1 : d < 0 ? -1 : 0; say_t = 0.f; if (row_ < ROW_POWER && row_ != ROW_USB) dirty = 1;
+    const int s = d > 0 ? 1 : d < 0 ? -1 : 0; say_t = 0.f; if (row_ < ROW_POWER && row_ > ROW_USB) dirty = 1;
 #define NEXT_(v_, n_) (s ? (v_) + s : ((v_) + 1) % (n_))
-    switch (row_) { case ROW_LOOK: look_step(s ? s : 1); break; case ROW_DAY: day_ = (u8)(s ? s > 0 : !day_); break; case ROW_CLOCK: set(V_CLOCK, 0, s ? s > 0 : !mi_.clk); break; case ROW_KCH: set(V_KCH, 0, NEXT_(mi_.kch, 17)); break; case ROW_USB: set(V_USB, 0, s ? s > 0 : !usb_host); break;
+    switch (row_) { case ROW_MIDI: if (s >= 0) { menu_ = 0; to_page(setup_); } break; case ROW_CLICK: set(V_CLICK, 0, NEXT_(own_click, CKS)); break; case ROW_COUNT: own_count = (u8)(s ? s > 0 : !own_count); break; case ROW_LOOK: look_step(s ? s : 1); break; case ROW_DAY: day_ = (u8)(s ? s > 0 : !day_); break; case ROW_USB: set(V_USB, 0, s ? s > 0 : !usb_host); break;
     case ROW_MVCC: set(V_MVCC, 0, !mv_cc ? s < 0 ? 0 : 74 : s ? mv_cc + d : (mv_cc + 1) % 120); break; case ROW_MVCW: set(V_MVCW, 0, NEXT_(cw_mv, 5)); break;      /* (from OFF straight to 74) */
-    case ROW_CWCLK: set(V_CWCLK, 0, NEXT_(cw_clk, 5)); break; case ROW_IN1: case ROW_IN2: set(V_CWIN, row_ - ROW_IN1, NEXT_(cw_in[row_ - ROW_IN1], INS)); break; case ROW_ZERO: set(V_ZERO, 0, s ? cw_zero + d : cw_zero >= 84 ? 24 : cw_zero + 1); break; 
-    case ROW_ACCEL: own_accel = (u8)(s ? s > 0 : !own_accel); break; case ROW_LIGHTS: own_lights = (u8)lim(NEXT_(own_lights, 7), 0, 6); break; case ROW_DARK: own_dark = (u8)lim(NEXT_(own_dark, 5), 0, 4); break; case ROW_POWER: break; case ROW_FADERS: if (s >= 0) menu_ = ME_FADERS; break; case ROW_MON: if (s >= 0) menu_ = ME_MON; break; default: if (s >= 0) menu_ = ME_ABOUT; break; }
+    case ROW_ACCEL: own_accel = (u8)(s ? s > 0 : !own_accel); break; case ROW_LIGHTS: own_lights = (u8)lim(NEXT_(own_lights, 7), 0, 6); break; case ROW_DARK: own_dark = (u8)lim(NEXT_(own_dark, 5), 0, 4); break; case ROW_POWER: break; case ROW_FADERS: if (s >= 0) menu_ = ME_FADERS; break; default: if (s >= 0) menu_ = ME_ABOUT; break; }
 #undef NEXT_
 }
 static void bar_(int first, int vis, int n) { for (int i = 13; i < 107; i += 2) dot(118, i, INK_W | FAINT); const int h = 94 * vis / n; rect(118, 13 + (94 - h) * first / (n - vis), 2, h, INK_W | MID); }      /* where in a list */
@@ -178,12 +175,6 @@ static void menu_page(void)
         int x = text(16, 46, "LOAD ", INK_W | MID); num(b, load_); x = text(x, 46, b, INK_W); x = text(x, 46, "%", INK_W); x = text(x + 6, 46, "TOP ", INK_W | MID); num(b, load_top); x = text(x, 46, b, INK_W); text(x, 46, "%", INK_W);
         dotted(57, INK_W | FAINT); for (int i = 0; i < 4; i++) mid_(61 + 9 * i, BY[i], i ? INK_W | MID : INK_W); mid_(99, "GPL-3.0", INK_W | MID); { static const char *const T[2] = {"INFO", "MARK"}; tabs_(T, 0, 2); } return;
     }
-    if (menu_ == ME_MON) {
-        char b[24]; const char *u = usb_host ? host_words() : "HOST IS OFF"; head_("MONITOR", -1, 0, 0);
-        text(2, 14, "MIDI IN", INK_W | MID); text(2, 24, mon_says(b, mon_min), INK_W); text(2, 37, "MIDI OUT", INK_W | MID); text(2, 47, mon_says(b, mon_mout), INK_W); dotted(58, INK_W | FAINT);
-        if (wide(u) < 96) text(2, 63, "USB", INK_W | MID); text(118 - wide(u), 63, u, INK_W);
-        text(2, 74, "TO CROW", INK_W | MID); text(2, 83, *mon_out ? mon_out : "-", INK_W); text(2, 92, "FROM CROW", INK_W | MID); text(2, 101, *mon_in ? mon_in : "-", INK_W); foot_("OCT-: BACK"); return;
-    }
     if (menu_ == ME_FADERS) {
         const int top = lim(fd_at - 4, 0, FD_N - 7); char b[12]; static const char *const K[4] = {"LINK", "CC", "SETS", "FROM"}; head_("FADERS", -1, 0, 0); if (say_t <= 0.f) text(SW - wide(fd_whose()), 1, fd_whose(), INK_W | MID); for (int i = 0; i < 4; i++) text(15 + 30 * i - wide(K[i]) / 2, 13, K[i], INK_W | MID); dotted(22, INK_W | FAINT);
         for (int i = 0; i < 7; i++) {                        /* its CC, what it sets, and where it is */
@@ -195,6 +186,6 @@ static void menu_page(void)
     const int vis = 8, first = lim(row_ - vis / 2, 0, ROWS - vis); head_("SETTINGS", -1, 0, 0);
     for (int i = 0; i < vis; i++) { const int r = first + i, Y = 15 + 12 * i, on = r == row_; const char *v_ = row_value(r); if (on) rect(0, Y - 2, 116, 11, INK_W); text(2, Y, ROW[r].name, on ? 0 : INK_W); text(115 - wide(v_), Y, v_, on ? 0 : INK_W | MID); }
     bar_(first, vis, ROWS); int by_midi = 0; for (int p = 0; p < PARTS; p++) by_midi |= mi_.out[p] == O_BOTH || mi_.out[p] == O_MIDI;
-    foot_(row_ == ROW_MVCC && mv_cc && !by_midi ? "NO PART PLAYS MIDI" : row_ == ROW_MVCW && cw_mv && cw_busy(cw_mv - 1) ? "THAT ONE IS IN USE" : row_ == ROW_USB ? usb_host ? host_words() : "NOT KEPT" : row_ == ROW_POWER ? "HOLD OCT+ FOR HELP" : row_ > ROW_USB && row_ <= ROW_ZERO ? !usb_host ? "CROW NEEDS USB HOST" : crow_here ? "CROW READY" : "NO CROW FOUND" : dirty ? "TAP SAVE TO KEEP" : "HOLD OCT+ FOR HELP");
+    foot_(row_ == ROW_MVCC && mv_cc && !by_midi ? "NO PART PLAYS MIDI" : row_ == ROW_MVCW && cw_mv && cw_busy(cw_mv - 1) ? "THAT ONE IS IN USE" : row_ == ROW_MVCW ? !usb_host ? "CROW NEEDS USB HOST" : crow_here ? "CROW READY" : "NO CROW FOUND" : row_ == ROW_USB ? usb_host ? host_words() : "NOT KEPT" : row_ == ROW_MIDI ? "OCT+ OPENS IT" : row_ == ROW_POWER ? "HOLD OCT+ FOR HELP" : dirty ? "TAP SAVE TO KEEP" : "HOLD OCT+ FOR HELP");
 }
 #include "help.c"

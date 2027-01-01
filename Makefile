@@ -11,6 +11,7 @@ test: build/strofa.wasm
 	node tests/midi.mjs
 	node tests/midifile.mjs
 	node tests/gear.mjs
+	node tests/gear_cc.mjs
 	node tests/move.mjs
 	node tests/scales.mjs
 	node tests/knobs.mjs
@@ -24,6 +25,8 @@ test: build/strofa.wasm
 	node tests/listen.mjs
 	node tests/feel.mjs
 	node tests/grid.mjs
+	node tests/place.mjs
+	node tests/click.mjs
 	node tests/rhyme.mjs
 	node tests/words.mjs
 	node tests/travel.mjs
