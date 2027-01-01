@@ -55,9 +55,9 @@ static void setup_picture(void)
         const int p = g.part, k = gc_gear[p], by = mi_.out[p] == O_BOTH || mi_.out[p] == O_MIDI; const gear_cc_t *const q = &GEAR_CC[k];
         if (mi_.out[p] > O_CROW) {
             const int jf = mi_.out[p] == O_JF, pl = plucked_(p, mi_.out[p], ii_how); int other = 0; for (int i = 0; i < PARTS; i++) other |= mi_.out[i] == O_WS && ii_how[i] & 2; text(36, 25, jf ? "JUST FRIENDS" : "W/SYN", INK_W);
-            mid_(56, pl ? "STRUCK, LEFT TO RING" : "HELD WHILE IT LASTS", INK_W); dotted(70, INK_W | FAINT);
+            mid_(56, !pl ? "AS LONG AS THE NOTE" : !jf && other ? "STRUCK, AND SHORT" : "STRUCK, LEFT TO RING", INK_W); dotted(70, INK_W | FAINT);
             if (jf) { mid_(77, "SET JF'S SWITCH TO", INK_W | MID); mid_(88, pl ? "TRANSIENT" : "SUSTAIN", INK_W); }
-            else if (pl && other) { mid_(77, "ANOTHER PART HOLDS", INK_W | MID); mid_(88, "W/: SHORT NOTES HERE", INK_W | MID); }
+            else if (pl && other) { mid_(77, "ANOTHER PART HOLDS", INK_W | MID); mid_(88, "W/, SO IT CAN'T RING", INK_W | MID); }
             else { mid_(77, pl ? "W/ LETS GO BY ITSELF" : "STROFA LETS GO", INK_W | MID); }
         }
         else if (p == DRUMS) { mid_(60, "THE DRUMS' KNOBS", INK_W | MID); mid_(71, "SEND NOTHING", INK_W); }
