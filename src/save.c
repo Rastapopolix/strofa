@@ -69,6 +69,7 @@ static void song_out(song_t *q)
     if (q->pr_n) { w_(11); w_(2 + 2 * q->pr_n); w_(0); w_(q->pr_on); w_(q->pr_n); for (int i = 0; i < q->pr_n; i++) { w_(q->pr_c[i]); w_(q->pr_t[i]); } }
     if (q->tied) { w_(9); w_(1); w_(0); w_(1); }
     { int any_ = 0; for (int p = 0; p < PARTS; p++) any_ |= q->oct[p]; if (any_) { w_(8); w_(PARTS); w_(0); for (int p = 0; p < PARTS; p++) w_(q->oct[p] + OCTS); } }
+    { int any_ = 0; for (int i = 0; i < PARTS * RFS; i++) any_ |= q->riff[i / RFS][i % RFS]; if (any_) { w_(10); w_(PARTS * RFS); w_(0); for (int i = 0; i < PARTS * RFS; i++) w_(q->riff[i / RFS][i % RFS]); } }
     bars_out(q); if (!(q->hear[0] == 0 && q->hear[1] == 60 && q->hear[2] == COUNTER && q->hear[3] == 1)) { w_(6); w_(4); w_(0); for (int i = 0; i < 4; i++) w_(q->hear[i]); }
     { int k = 0; for (int i = 0; i < q->nchain; i++) k += q->how[i] == I_LIVE; if (k) { w_(5); w_(2 * k); w_(0); for (int i = 0; i < q->nchain; i++) if (q->how[i] == I_LIVE) { w_(q->play[i]); w_(q->span[i]); } } }
     int any = 0, all = 0, acc = 0, k_2 = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++) { any |= off_(&q->s[i].p[p].ph.e[k]); all++; }
@@ -104,6 +105,7 @@ static int song_in(const u8 *d, int n, song_t *q)            /* 1: a song that i
         if (tag == 11 && l >= 2) { q->pr_on = d[at] == 1; q->pr_n = (u8)lim(d[at + 1], 0, 8); for (int i = 0; i < q->pr_n && 3 + 2 * i < l; i++) { q->pr_c[i] = d[at + 2 + 2 * i]; q->pr_t[i] = d[at + 3 + 2 * i]; } }
         if (tag == 9 && l >= 1) q->tied = d[at] == 1;
         if (tag == 8 && l >= PARTS) for (int p = 0; p < PARTS; p++) q->oct[p] = (i8)lim(d[at + p] - OCTS, -9, 9);
+        if (tag == 10 && l >= PARTS * RFS) for (int i = 0; i < PARTS * RFS; i++) q->riff[i / RFS][i % RFS] = d[at + i];
         if (tag == 4) bars_in(d + at, l, &q->b);
         if (tag == 3 && l >= PC_ALL) { for (int i = 0; i < PC_ALL - 1; i++) q->perc[i / PC_SET][i % PC_SET] = d[at + i]; q->perc_miss = d[at + PC_ALL - 1]; }
         if (tag == 2) { int j = 0; for (int i = 0; i < SECS; i++) if (q->s[i].used) for (int p = 0; p < PARTS; p++) for (int k = 0; k < q->s[i].p[p].ph.n; k++, j++) if (j / 2 < l) { const int x = d[at + j / 2] >> (j & 1) * 4 & 15; off_to(&q->s[i].p[p].ph.e[k], x > 7 ? x - 16 : x); } }

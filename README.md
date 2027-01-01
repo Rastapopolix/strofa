@@ -75,7 +75,7 @@ all of it: the one page where a note is chosen and not a bar. A bar played over 
 `src/move.c` sends the filters' movement (SWEEP, builds, RIDE, BREAK) to the gear: SWEEP CC on each MIDI part's channel, CROW SWEEP as -5 to 5 V. Both are off at first, and kept in the image's part 3.
 
 **GEAR** (`src/gear_cc.c`, tag 6 in the image): with a gear chosen for a part that plays by MIDI, twelve of its knobs send that gear's CCs too. `gc_block()` compares them with what was last sent, in the sound's interrupt, so it
-doesn't matter what changed them; one CC a block at most and 2 ms apart, so they never crowd out a note's end. A song opened or begun (`gc_quiet`), and undoing that (`song_no`), sends nothing. Gears are saved by number: only add at the end.
+doesn't matter what changed them (with none chosen, the level alone, as CC 7; the drums' on each of their channels); one CC a block at most and 2 ms apart, so they never crowd out a note's end. A song opened or begun (`gc_quiet`), and undoing that (`song_no`), sends nothing. Gears are saved by number: only add at the end.
 
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
@@ -90,6 +90,9 @@ it. **Faders** (`src/faders.c`, the same file in Achuma, Carpincho, Insular and 
 **Sounds** (`src/sound.c`): thirteen engines, a sound of each for bass, pads, lead and counter (FM twice for pads and counter, so one of the thirteen is missing there), then six chip sounds a part; twelve drum kits: eight of sines and noise, two that are circuits, Tessera's 808 and 909 (`src/kits.c`; `src/kit808.h` and `src/kit909.h` are made by `tools/kits.py` from a checkout of Tessera), and the two chips'. A song
 keeps a sound's number: only add at the end of a part's list. TONE, SHAPE and
 ROOM are kept for each part. `dip_()` is how far the pads and the bass duck under the kick.
+
+**RIFF** (`src/riff.c`): `riff_()` makes each bar of a line (bass, lead, counter) again on HITS (Euclid, over 16 steps) and WALK (a Markov chain on the chord's notes and their neighbours). Its seed is the section's and the part's, not the bar's, so bars are alike, each on its chord. It comes after WAY and before
+BUSY and REACH in `bars_of()`, and passes by bars that are locked or played over. TURN is a thirty-second, and a bar has no such place: `turns_()` strikes it half way through a bar's last step, and `strike()` shortens the note before it. By part, for the whole song; tag 10 in a song, only if it is used.
 
 **An octave up or down** (OCT, KNOB 1 on a part's SOUND page; `g.oct`): `moved_()` shifts a note in `note()`, as it is struck, so for the FM-1's own sound and for MIDI, crow, Just Friends and W/ alike, yours, made up or played now. What is written stays:
 locked bars, the chords, the bars' pictures. A voice keeps the note as written, by which it is let go. Just Friends' and W/'s own octaves (`ii_oct`) come on top. Kept in a song's part 8, only if a part is moved.
@@ -132,7 +135,7 @@ package, puts the one from `main` on the install page and keeps the one built la
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | redo |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order; the lead's rhyme | |
-| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN | ANSWER on, off |
+| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN; RIFF | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
 | GLO | PERFORM; the long build; feel; the pine | day or night |
 | HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, SWEEP CC, CROW SWEEP, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |

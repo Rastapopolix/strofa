@@ -82,6 +82,23 @@
     ]
    },
    {
+    "title": "RIFF (ARP, SIX TIMES)",
+    "rows": [
+     [
+      "HITS, KNOB 1",
+      "Bass, lead, counter: 16, 8 or 4 in a bar, or uneven"
+     ],
+     [
+      "WALK, KNOB 3",
+      "Notes that stray, alike in every bar"
+     ],
+     [
+      "TURN, KNOB 4",
+      "A quick step at the end of every 2 or 4 bars"
+     ]
+    ]
+   },
+   {
     "title": "ANSWERS",
     "text": "SAVE + ARP, play a phrase, then pause: a part answers. SAVE + REC keeps the answer. LISTEN: play over the song and it goes with you."
    }
@@ -218,7 +235,8 @@
     "PART",
     "PLACE",
     "ANSWER",
-    "LISTEN"
+    "LISTEN",
+    "RIFF"
    ]
   ],
   [
