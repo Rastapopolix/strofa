@@ -9,6 +9,15 @@ static struct { u8 on, p, ch, n, dev, live, key; int left; } mo_n[OUT_N];       
 static int was_run, again_; static float pulse_left;
 static u32 ct_[CLK_N]; static int cn_, pulse_, due_; static volatile int ext_; static float hold_;      /* a clock in: its pulses' times, how many, the place in the 16th; ext_: samples until it counts as gone; hold_: swing */
 static struct { float t; u8 n, vel, p; } mi_q[IN_N]; static volatile u32 mi_w, mi_r; static volatile int mi_went;      /* what was played by MIDI, for the screen's loop to keep */
+/* The drums, a lane each: on the part's channel with General MIDI's note, or on a channel and a note of their own, for a drum machine whose tracks have one each. As Rinse's and Soft Wax's */
+enum { LN_KICK, LN_SNARE, LN_RIM, LN_CLAP, LN_TOM, LN_HAT, LN_OPEN, LN_CRASH, LN_PERC, LANES, LS_GM = 0, LS_EACH, LS_RYTM, LS_OWN, LSETS };
+static struct { u8 ch[LANES], note[LANES]; } ln_ = {{0}, {128, 128, 128, 128, 128, 128, 128, 128, 128}};      /* a channel from 1, 0 the part's; 128: the note it has in General MIDI */
+static const u8 LANE_K[LANES] = {36, 38, 37, 39, 45, 42, 46, 49, 0}; static const char *const LANE_S[LANES] = {"KICK", "SNAR", "RIM", "CLAP", "TOM", "HAT", "OPEN", "CRSH", "PERC"}, *const LSET_N[LSETS] = {"GM", "1-9", "RYTM", "OWN"};
+static const u8 LSET[LS_OWN][2][LANES] = {{{0}, {128, 128, 128, 128, 128, 128, 128, 128, 128}}, {{1, 2, 3, 4, 5, 6, 7, 8, 9}, {60, 60, 60, 60, 60, 60, 60, 60, 60}}, {{1, 2, 3, 4, 6, 9, 10, 11, 12}, {36, 36, 36, 36, 36, 36, 36, 36, 36}}};      /* (36 plays a Rytm's track as it is) */
+static int lane_of(int n) { for (int i = 0; i < LN_PERC; i++) if (LANE_K[i] == n) return i; return LN_PERC; }
+static int lane_set(void) { for (int k = 0; k < LS_OWN; k++) { int is = 1; for (int i = 0; i < LANES; i++) is &= ln_.ch[i] == LSET[k][0][i] && ln_.note[i] == LSET[k][1][i]; if (is) return k; } return LS_OWN; }
+static void lanes_as(int k) { for (int i = 0; i < LANES; i++) { ln_.ch[i] = LSET[k][0][i]; ln_.note[i] = LSET[k][1][i]; } }
+EXPORT(drum_lane) int drum_lane(int i, int what, int x) { u8 *q = what ? &ln_.note[lim(i, 0, LANES - 1)] : &ln_.ch[lim(i, 0, LANES - 1)]; if (x >= 0) *q = (u8)lim(x, 0, what ? 128 : 16); return *q; }      /* for the page and the tests: 0 its channel, 1 its note; x below 0 only asks */
 static int src_fd(int src) { return src == SRC_TRS ? FD_TRS : src; }
 /* where a part's channel can go: MIDI's sixteen; crow's pairs and triggers, the drums' four triggers (0) or one; a voice of JF's or W/'s, 0 any (the drums: a voice a drum) */
 static int chan_top(int p, int o) { return p == DRUMS && o == O_CROW ? 4 : CH_TOP[o]; }
@@ -41,7 +50,7 @@ static int out_note(int p, int n, int vel, float secs, int live)
         if (p == DRUMS) c = o == O_CROW ? CR_TRIG + (c ? c - 1 : d) : c ? c : d + 1;
         if (secs == 0.f) secs = .08f; jf_last = -1; crow_note(p, o, c, k, vel, secs < 0.f ? .3f : secs); if (jf_last >= 0 && live && p != DRUMS) jf_[jf_last].key = n; return 1;
     }
-    if (live && !thru(p)) return as_out[p] == O_MIDI; const int ch = as_ch[p], dev = as_dev[p]; int at = 0, k = p == DRUMS && live ? as_drum(n) : n;
+    if (live && !thru(p)) return as_out[p] == O_MIDI; int ch = as_ch[p], at = 0, k = p == DRUMS && live ? as_drum(n) : n; const int dev = as_dev[p]; if (p == DRUMS) { const int l = lane_of(k); if (ln_.ch[l]) ch = ln_.ch[l] - 1; if (ln_.note[l] < 128) k = ln_.note[l]; }
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].ch == ch && mo_n[i].n == k && mo_n[i].dev == dev) let_(i);                 /* the same note again: let go first */
     if (p == BASS || p == LEAD) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].p == p && !mo_n[i].live && !live) let_(i);      /* one line */
     for (int i = 0; i < OUT_N; i++) { if (!mo_n[i].on) { at = i; break; } if (!mo_n[i].live && (mo_n[at].live || mo_n[i].left < mo_n[at].left)) at = i; }
@@ -50,17 +59,19 @@ static int out_note(int p, int n, int vel, float secs, int live)
     send_(dev, 0x90 | ch, k, lim(vel, 1, 127)); return as_out[p] == O_MIDI;
 }
 static void out_up(int n) { for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].key == n) jf_let(i); for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && mo_n[i].live && mo_n[i].key == n) let_(i); }
+#include "gear_cc.c"
 static void mv_turned(int n); static void mv_block(int n); static void mv_heard(int cc, int src);
 static void midi_block(int n)                                /* at the start of each block: what has been turned, what has rung out, start and stop */
 {
-    mv_turned(n); for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p]) { let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
+    mv_turned(n); for (int p = 0; p < PARTS; p++) if (as_out[p] != mi_.out[p] || as_ch[p] != mi_.chan[p] || as_dev[p] != mi_.dev[p] || as_gear[p] != gc_gear[p]) { gc_take(p); as_gear[p] = gc_gear[p]; if (as_out[p] == mi_.out[p] && as_ch[p] == mi_.chan[p] && as_dev[p] == mi_.dev[p]) continue; let_part(p); for (int i = 0; i < 6; i++) if (jf_[i].on && jf_[i].p == p) jf_let(i); as_out[p] = mi_.out[p]; as_ch[p] = mi_.chan[p]; as_dev[p] = mi_.dev[p]; }
     for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live && (mo_n[i].left -= n) <= 0) let_(i);
-    { u32 w = cw_clk || cw_mv ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } mv_block(n); crow_edges(n);
+    { u32 w = cw_clk || cw_mv ? 1u : 0u; for (int p = 0; p < PARTS; p++) w |= as_out[p] == O_CROW ? 1u : as_out[p] == O_JF ? 2u : as_out[p] == O_WS ? 4u : 0u; crow_block(n, w); } gc_block(n); mv_block(n); crow_edges(n);
     if (ext_ && (ext_ -= n) <= 0) { ext_ = 0; due_ = 0; left_ = 0.f; }
-    if (run != was_run || (again_ && run)) { if (mi_.clk && !ext_) { if (was_run) send_(0, 0xFC, 0, 0); if (run) send_(0, 0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = run; pulse_left = 0.f; }
+    const int on_ = run && !count_; if (on_ != was_run || (again_ && on_)) { if (mi_.clk && !ext_) { if (was_run) send_(0, 0xFC, 0, 0); if (on_) send_(0, 0xFA, 0, 0); } if (!run) for (int i = 0; i < OUT_N; i++) if (mo_n[i].on && !mo_n[i].live) mo_n[i].left = lim(mo_n[i].left, 0, ended ? 1 << 28 : 1); was_run = on_; pulse_left = 0.f; }
     again_ = 0;
 }
-static void pulses_out(int m) { if (!run || !mi_.clk || ext_) return; while (pulse_left <= 0.f) { ST_SEND(0xF8, 0, 0); pulse_left += spb * (1.f / 6.f); } pulse_left -= (float)m; }      /* even, whatever the swing */
+static void began_out(void) { if (was_run) return; if (mi_.clk && !ext_) send_(0, 0xFA, 0, 0); was_run = 1; pulse_left = 0.f; }      /* the count-in is over */
+static void pulses_out(int m) { if (!run || count_ || !mi_.clk || ext_) return; while (pulse_left <= 0.f) { ST_SEND(0xF8, 0, 0); pulse_left += spb * (1.f / 6.f); } pulse_left -= (float)m; }      /* even, whatever the swing */
 /* a clock's pulse, at a time in a count of `per` a second (it may wrap). The tempo is measured over a beat, and let be while it hardly moves: the echo's time follows it */
 EXPORT(clock_in) void clock_in(u32 t, float per)
 {
@@ -72,8 +83,8 @@ EXPORT(clock_in) void clock_in(u32 t, float per)
 }
 static void start_(int whole, int from);
 static int cut16_;                                             /* where in a 16th a Stop came: Continue goes on from there, or it would be out of step from then on */
-EXPORT(start_in) void start_in(int again) { mon_midi(&mon_min, again ? 0xFB : 0xFA, 0, 0); ext_ = (int)(rate * .5f); pulse_ = again ? cut16_ : 0; cut16_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
-EXPORT(stop_in) void stop_in(void) { mon_midi(&mon_min, 0xFC, 0, 0); if (run) { cut16_ = pulse_; for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = 0; mi_went = 1; } due_ = 0; }
+EXPORT(start_in) void start_in(int again) { mon_midi(&mon_min, again ? 0xFB : 0xFA, 0, 0); ext_ = (int)(rate * .5f); pulse_ = again ? cut16_ : 0; cut16_ = 0; count_ = 0; if (again) run = 1; else { start_(song_, 0); mi_went = 1; } due_ = 0; }      /* the first pulse after it is the first beat. Plays what PLAY last played: the section, or the song */
+EXPORT(stop_in) void stop_in(void) { mon_midi(&mon_min, 0xFC, 0, 0); if (run) { cut16_ = pulse_; for (int i = 0; i < VOICES; i++) if (v[i].left > 0.f) v[i].left = 1.f; run = count_ = 0; mi_went = 1; } due_ = 0; }
 static int gm_(int n)                                        /* a drum as a drum machine sends it, as the key that plays it here */
 {
     static const u8 K[25] = {60, 60, 61, 62, 63, 62, 67, 64, 67, 64, 67, 65, 67, 67, 70, 67, 70, 70, 70, 63, 64, 70, 64, 70, 64};      /* from 35 */

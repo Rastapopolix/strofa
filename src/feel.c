@@ -9,14 +9,15 @@ static int off_(const ev_t *e) { const int x = e->ta << 3 | e->tb << 2 | e->tc <
 static void off_to(ev_t *e, int x) { x = lim(x, -8, 7) & 15; e->ta = (u8)(x >> 3 & 1); e->tb = (u8)(x >> 2 & 1); e->tc = (u8)(x >> 1 & 1); e->vel = (u8)((e->vel & 254) | (x & 1)); if (!(e->vel & 127)) e->vel |= 2; }
 static int timed(const part_t *a) { return a->ph.n && (a->mine == 1 || a->mine == 2); }      /* your own notes, or your own rhythm: M_ALL, M_BEAT */
 /* GRID: your notes on eighths, or on the beat. ph is as it was played and stays so: the bake reads it here, moved. Rounded from when each was struck, not from its sixteenth, which would often
- * be half way; just between two, it is the earlier. One that leaves its sixteenth has no lean. A new take starts on sixteenths */
+ * be half way; just between two, it is the earlier. One that leaves its sixteenth has no lean. It stays as it was set for the next take */
 static void sort(ev_t *e, int n); static void tight(phrase_t *f);
 static phrase_t gr_ ST_POOL; static u8 gr_of;      /* the one asked for last, from 1; 0 none, as each bake begins. There is memory for one: use it before asking for another */
+static int gr_at(const ev_t *e, int grid, int all) { const int step = grid == 1 ? 2 : 4; return !grid ? e->at : (e->at * 16 + off_(e) + step * 8 - 1) / (step * 16) * step % all; }
 static void on_grid(const part_t *a, int p, phrase_t *o)
 {
-    const int step = a->grid == 1 ? 2 : 4, half = step * 8, all = a->ph.bars * 16; o->n = 0; o->bars = a->ph.bars;
+    const int all = a->ph.bars * 16; o->n = 0; o->bars = a->ph.bars;
     for (int i = 0; i < a->ph.n; i++) {
-        ev_t e = a->ph.e[i]; const int at = (e.at * 16 + off_(&e) + half - 1) / (step * 16) * step % all; int dup = 0; if (at != e.at) { off_to(&e, 0); e.at = (u8)(at & 127); }
+        ev_t e = a->ph.e[i]; const int at = gr_at(&e, a->grid, all); int dup = 0; if (at != e.at) { off_to(&e, 0); e.at = (u8)(at & 127); }
         for (int k = 0; k < o->n; k++) if (o->e[k].at == at && (o->e[k].n == e.n || p == LEAD || p == COUNTER || p == BASS)) { dup = 1; if (p == BASS ? e.n < o->e[k].n : e.n > o->e[k].n) o->e[k] = e; }      /* (as caught() has it) */
         if (!dup) o->e[o->n++] = e;
     }
@@ -41,10 +42,10 @@ static void leaning(int si, int p, ev_t *e, int n)           /* the baked notes 
     const part_t *a = &g.s[si].p[p]; int from = si; if (!timed(a)) { a = &g.s[0].p[p]; from = 0; } const int own = timed(a) && (p != COUNTER || from == si), all = own ? a->ph.bars * 16 : 1; const phrase_t *f = yours(from, p);
     for (int i = 0; i < n; i++) { int x = lean_[e[i].at & 15]; if (own) for (int j = 0; j < f->n; j++) if (f->e[j].at == e[i].at % all) { x = off_(&f->e[j]); if (f->e[j].n == e[i].n) break; } off_to(&e[i], x); }
 }
-/* the offsets of what was just kept, from when each note was struck: at[] in sixteenths from the phrase's start. Played with no beat to hear, or all over the place, they say little: they are drawn in */
-static void timed_by(phrase_t *f, const float *t)
+/* the offsets of what was just kept, from when each note was struck. loose: played with no beat to hear; all over the place, they say little, and are drawn in */
+static void timed_by(phrase_t *f, const float *t, int loose)
 {
-    float q = 0.f; for (int i = 0; i < f->n; i++) q += t[i] * t[i]; if (f->n) q /= (float)f->n; const float k = q > .04f ? .04f / q : 1.f;
+    float q = 0.f; for (int i = 0; i < f->n; i++) q += t[i] * t[i]; if (f->n) q /= (float)f->n; const float k = loose && q > .04f ? .04f / q : 1.f;
     for (int i = 0; i < f->n; i++) { const float x = t[i] * k * 16.f; off_to(&f->e[i], x < 0.f ? -(int)(.5f - x) : (int)(x + .5f)); }
 }
 
