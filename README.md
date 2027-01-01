@@ -57,6 +57,15 @@ rest meanwhile. The interrupt only plays what is due. SAVE + REC keeps call and 
 `EV_()`. `bake()` gives the made-up notes three quarters of the lean yours have at that place in the bar. `strikes()` in `play.c` sends a step's early notes during the step before, and late ones wait in `lt_`. *GRID* (`yours()`) puts a part's own notes on eighths or beats: the phrase is kept as played, and the bake reads it moved; two free bits of the part's first byte in a saved song, which older builds pass over. What LIFE changes is worked out from
 the round's number (`new_this()`), so nothing is kept and a song plays the same way every time. In a saved song the four knobs and the timing come after the 255 that ends it, where older builds stop reading.
 
+**Where a note goes** (`caught()` in `src/play.c`): a take that is early or late as a whole has that taken off first (`all_late()`), a note nearly on an empty beat goes to it, and a first note struck just before
+the bar is on the one. The timing that is kept is still from when it was struck, so FEEL (0 in a new song) brings it back. GRID stays from one take to the next. **PLACE** (`src/place.c`) moves what was played by hand, a note or
+all of it: the one page where a note is chosen and not a bar. A bar played over by itself is moved in the pool.
+
+**CLICK** (`own_click`, `tock_` in `src/play.c`): added after everything else in `mix()`, so it is in no part. The count-in is `count_`, steps still to go and one; `now_()` is below nought in it, and MIDI's Start waits for its end (`began_out`).
+
+**MIDI SETUP** (`src/setup.c`), after Tessera MIDI's: a group of pages with no button, opened by the settings' first row. The drums' lanes are `ln_` in `src/midi.c` (tag 5 in the image); `port_ask` has the host change two devices' places;
+`ii_oct` is Just Friends' and W/'s octave for each part.
+
 **Songs** (`src/save.c`): eight in one flash sector (`0xF9000`), written only while stopped, with a CRC. Only what was played and set is kept, 28 bits a note; a song takes about 200 bytes. Other
 firmwares of the family use that sector too: what isn't Strofa's is replaced only after a yes. One copy, so a power cut while it writes can lose all eight: the install page backs them up.
 
@@ -109,10 +118,10 @@ package, puts the one from `main` on the install page and keeps the one built la
 | LFO | LFO 1; LFO 2 | |
 | FX | sends; echo; reverb; mix | redo |
 | SEQ | the section (length, tempo, swing); new (a section, song or track, by the white keys); the song's order; the lead's rhyme | |
-| ARP | the part's bars; more for the part; ANSWER; LISTEN | ANSWER on, off |
+| ARP | the part's bars; more for the part; PLACE; ANSWER; LISTEN | ANSWER on, off |
 | EDIT | the sound; its filter (the drums: their map and the percussion layers first) | |
-| GLO | PERFORM; where the part plays; feel; the pine | day or night |
-| HOME | the song; held: the settings (`menu_`: colours, day, clock, USB host, crow, knob acceleration, lights, screen off, battery, faders, MONITOR (`src/mon.c`, the same file in Rinse, Reel and Soft Wax), ABOUT with LOAD) | |
+| GLO | PERFORM; feel; the pine | day or night |
+| HOME | the song; held: the settings (`menu_`: MIDI SETUP, USB host, CLICK, COUNT-IN, colours, day, knob acceleration, lights, screen off, battery, faders, ABOUT with LOAD) | |
 | PLAY, REC | the section; ADD | the whole song; keep the answer |
 | OCT-, OCT+ | octave; OCT+ held: help on the page or on what is touched | undo; the colours |
 

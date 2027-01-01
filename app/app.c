@@ -188,7 +188,7 @@ static void sta_usb(void)
     }
     st_host_is(n, uh_crow != 0, (int)why);
 }
-static void app_usb_host(void) { sta_ports(); uh.want = st_host_asks(); uh.msg = 0; st_crow_is(uh_crow != 0, uh.on); sta_usb(); }
+static void app_usb_host(void) { { const int q = st_ports_ask(); if (q) uh_port_swap((uint32_t)q & 3u, (uint32_t)q >> 2 & 3u); } sta_ports(); uh.want = st_host_asks(); uh.msg = 0; st_crow_is(uh_crow != 0, uh.on); sta_usb(); }
 static void app_usb_retried(uint32_t ms) { (void)ms; }
 static void app_usb_audio_switched(void) {}
 static void app_master(uint32_t k10) { sta_master = k10; pn.master = (uint16_t)k10; }

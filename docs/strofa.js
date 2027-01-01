@@ -31,13 +31,13 @@ function way(c) {
   const tick = (t) => { if (!document.hidden && t - was > 40) step(t); requestAnimationFrame(tick); }; c.redraw = () => { if (still.matches) step(performance.now()); }; addEventListener("themechange", () => step(performance.now()));
   step(performance.now()); requestAnimationFrame(tick);
 }
-/* the manual's: a page of the FM-1's, by the buttons that open it (data-press), on a part (data-part). Drawn once, and again by day or night */
+/* the manual's: a page of the FM-1's, by the buttons that open it (data-press; SETUP: into MIDI SETUP from the settings, NEXT: SELECT, one on), on a part (data-part). Drawn once, and again by day or night */
 const BUTTON = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9 };
 function shown(c, mod) {
   const e = new WebAssembly.Instance(mod).exports, tap = (b) => { e.btn(b, 1); e.btn(b, 0); e.panel(.05); };
   e.init(22050); e.fresh(); e.set(V.PART, 0, 3); TUNE.forEach((n, i) => e.sample(+!i, n[0], n[1], n[2])); e.add(); e.boot_at(9999); e.grow(); e.grow(); e.shape(1); e.set(V.CUR, 0, 0); e.panel(3);
   for (let p = 3, to = +c.dataset.part; p !== to; p += Math.sign(to - p)) e.enc(1, Math.sign(to - p));
-  for (const b of c.dataset.press.split(" ").filter(Boolean)) { if (b === "HOLD") { e.btn(BUTTON.HOME, 1); for (let i = 0; i < 30; i++) e.panel(.05); e.btn(BUTTON.HOME, 0); } else if (b.startsWith("SAVE+")) { e.btn(BUTTON.SAVE, 1); tap(BUTTON[b.slice(5)]); e.btn(BUTTON.SAVE, 0); } else tap(BUTTON[b]); }
+  for (const b of c.dataset.press.split(" ").filter(Boolean)) { if (b === "HOLD") { e.btn(BUTTON.HOME, 1); for (let i = 0; i < 30; i++) e.panel(.05); e.btn(BUTTON.HOME, 0); } else if (b === "SETUP") { for (let i = 0; i < 12; i++) e.enc(3, -1); e.enc(4, 1); e.panel(.05); } else if (b === "NEXT") { e.enc(0, 1); e.panel(.05); } else if (b.startsWith("SAVE+")) { e.btn(BUTTON.SAVE, 1); tap(BUTTON[b.slice(5)]); e.btn(BUTTON.SAVE, 0); } else tap(BUTTON[b]); }
   e.panel(3);
   const draw = () => { e.set_day(+day()); const p = e.panel(.05); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); };
   draw(); addEventListener("themechange", draw);
@@ -53,7 +53,7 @@ function live(c, mod) {
   const OVER = [[62, 65, 69], [60, 64, 67], [65, 69, 72], [64, 67, 71]]; let nth = 0, held = 0; const listen = () => { const a = e.get(V.AT, 0), b = a >> 4, i = (a & 15) >> 2; const n = b % 3 === 1 && i < 3 ? OVER[(b + nth) % 4][i] : 0; if (n !== held) { if (held) e.up(held); if (n) e.down(n, 70); held = n; if (a < 4) nth++; } };
   if (kind === "listen") turn = () => {};
   if (page) {
-    e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 4; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { for (let i = 0; i < 3; i++) press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
+    e.boot_at(9999); e.grow(); e.grow(); e.panel(3); if (kind === "perform") press(BTN.GLO); else if (kind === "listen") { for (let i = 0; i < 5; i++) press(BTN.ARP); e.set(V.HEAR, 0, 2); } else if (kind === "chord") { for (let i = 0; i < 3; i++) press(BTN.SEL); e.enc(5, 1); e.enc(6, 2); }
     else { press(BTN.ARP); e.btn(BTN.SAVE, 1); for (let i = 0; i < 3; i++) e.enc(0, 1); e.btn(BTN.SAVE, 0); part(-2); if (kind === "lock") { e.enc(6, 1); part(1); e.enc(6, 1); part(3); } } e.panel(3);
   }
   const draw = () => { e.set_day(+day()); const p = page ? e.panel(.05) : e.draw(); paint(c, new Uint8Array(e.memory.buffer, p, 14400), new Uint8Array(e.memory.buffer, e.colours(), 96)); }, run = (s) => { for (let n = s * 22050; n > 0; n -= 1024) e.mix(1024); };

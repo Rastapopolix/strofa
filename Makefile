@@ -22,6 +22,8 @@ test: build/strofa.wasm
 	node tests/listen.mjs
 	node tests/feel.mjs
 	node tests/grid.mjs
+	node tests/place.mjs
+	node tests/click.mjs
 	node tests/rhyme.mjs
 	node tests/words.mjs
 	node tests/travel.mjs

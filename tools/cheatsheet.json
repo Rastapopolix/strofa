@@ -70,6 +70,10 @@
      [
       "Play, REC",
       "That bar is yours"
+     ],
+     [
+      "PLACE",
+      "ARP, three times: move one of your notes, or all of them, by a sixteenth"
      ]
     ]
    },
@@ -207,6 +211,7 @@
    [
     "BARS",
     "PART",
+    "PLACE",
     "ANSWER",
     "LISTEN"
    ]
@@ -249,9 +254,19 @@
    "GLO",
    [
     "PERFORM",
-    "MIDI",
     "FEEL",
     "LAND"
+   ]
+  ],
+  [
+   "MIDI SETUP (HOLD HOME)",
+   [
+    "DEVICES",
+    "MIDI OUT",
+    "LANES",
+    "MIDI IN",
+    "CROW",
+    "MONITOR"
    ]
   ],
   [

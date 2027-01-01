@@ -12,6 +12,7 @@ enum { IN_OFF, IN_CLOCK, IN_KEY, IN_RESET, INS };                        /* an i
 static const u8 CH_TOP[OUTS] = {15, 15, 15, 7, 6, 4};                    /* a way out's channels, less one: MIDI's; crow's outputs (1+2, 3+4, with an envelope, a trigger each); ANY and JF's voices; ANY and W/'s */
 static volatile u8 crow_here, host_on;                                   /* the host's */
 static u8 cw_clk, cw_in[2], cw_glide, cw_zero = 48;                      /* the settings: the output that clocks, 0 none; the inputs; pitch's glide, 0-100; the note at 0 V */
+static i8 ii_oct[PARTS];                                                 /* Just Friends and W/: how many octaves each part is moved there */
 static char cq_[CQ]; static volatile u32 cqw_, cqr_;
 static u8 use_, was_crow, as_in[2], act_[4], act_v[4]; static int act_ms[4], glide_at[2], jf_at, ws_at, scan_, ii_left; static float ii_t;
 static struct { u8 on, p; int left, key; } jf_[6]; static int jf_last;    /* JF's voices still held, in samples; key: which of your keys holds it, -1 none */
@@ -68,7 +69,7 @@ static void crow_note(int p, int o, int ch, int nt, int vel, float secs)
     ii_left--; int jf = o == 4, n = ch;
     if (jf && (n < 1 || n > 6)) { int i = 0; while (i < 6 && jf_[(jf_at + i) % 6].on) i++; n = (jf_at + (i < 6 ? i : 0)) % 6 + 1; jf_at = n % 6; }      /* ANY: the next voice not held, else the next */
     if (!jf && (n < 1 || n > 4)) { n = ws_at + 1; ws_at = (ws_at + 1) & 3; }
-    d = cs_(d, jf ? "ii.jf.play_voice(" : "ii.wsyn.play_voice("); d = cv_(d, n * 1000); *d++ = ','; d = cv_(d, volts_(nt, 48)); *d++ = ','; d = cs_(cv_(d, lv * 100), ")"); line_out(b, d);
+    d = cs_(d, jf ? "ii.jf.play_voice(" : "ii.wsyn.play_voice("); d = cv_(d, n * 1000); *d++ = ','; d = cv_(d, volts_(nt, 48 - 12 * ii_oct[p])); *d++ = ','; d = cs_(cv_(d, lv * 100), ")"); line_out(b, d);
     if (jf) { jf_[n - 1].on = 1; jf_[n - 1].p = (u8)p; jf_[n - 1].left = (int)(secs * rate); jf_[n - 1].key = -1; jf_last = n - 1; }
 }
 static const char *const IN_[INS] = {"'none')", "'change',1,0.1,'rising')", "'stream',0.05)", "'change',1,0.1,'rising')"};
