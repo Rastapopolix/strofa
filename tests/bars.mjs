@@ -10,7 +10,7 @@ let n=0,alike=0,tries=0;for(const[tn,t]of Object.entries(TUNES))for(let k=0;k<12
    e.set(V.WAY,q,0);assert.equal(J(bar(b,c,p,q)),J(first),'back to the first');e.set(V.WAY,q,k%5);e.set(V.BUSY,q,q%7-3);e.set(V.REACH,q,q*3%7-3);e.set(V.ENDS,q,q%3)}
   for(const x of b.ev(c,p)){assert(x.n<128&&x.len>0&&x.at+x.len<=128);if(p===1)assert(x.n>=22&&x.n<=72,`bass ${x.n}`);if(p>1&&t!==TUNES.saints)assert(x.n>=36&&x.n<=(p===4?108:100),`part ${p} at ${x.n}`)}}
  const was=J(all(b));for(let p=0;p<5;p++){e.set(V.PART,0,p);for(let q=0;q<8;q++){e.set(V.LOCK,q,1);assert.equal(e.get(V.LOCK,q),1,'there is room for a section')}}assert.equal(J(all(b)),was,'locked as it was heard');const kept=J(all(b)[c]);
- e.set(V.SCALE,0,3);e.set(V.KEY,0,7);e.rechord();e.set(V.LOOP,0,k%2?2:0);for(let p=0;p<5;p++){e.set(V.PART,0,p);e.other();e.set(V.STRAY,0,99);e.set(V.WAY,2,9);e.set(V.BUSY,2,3)}assert.equal(J(all(b)[c]),kept,'locked: nothing changes it');
+ e.set(V.SCALE,0,3);e.set(V.KEY,1,7);e.rechord();e.set(V.LOOP,0,k%2?2:0);for(let p=0;p<5;p++){e.set(V.PART,0,p);e.other();e.set(V.STRAY,0,99);e.set(V.WAY,2,9);e.set(V.BUSY,2,3)}assert.equal(J(all(b)[c]),kept,'locked: nothing changes it');
  // kept with the song, byte for byte
  im(e).fill(255);e.save_open(1);assert.equal(e.song_save(0),1);const d=boot(k%2?[70,0,0,0]:undefined);im(d.e).set(im(e));assert.equal(d.e.save_open(1),1);assert.deepEqual(new Uint8Array(d.e.memory.buffer,d.e.song(),d.e.song_size()).slice(),new Uint8Array(e.memory.buffer,e.song(),e.song_size()).slice());assert.equal(J(all(d)[c]),kept);n++}
 assert(alike/tries<.05,`${alike} of ${tries} versions the same as the one before`);console.log(n,'songs: versions, bends and locks;',tries,'versions,',alike,'like the one before');
