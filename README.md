@@ -158,7 +158,7 @@ For the whole firmware on a PC, put a checkout of [Tessera](https://github.com/R
 
 ## Credits
 
-By Theo Dainis (Rastapopolix), made with Claude. The firmware stands on Tessera's FM-1 platform, which comes from Melodee (keremimo) and Felucca (Leo Kuroshita,
+By Theo Dainis (Rastapopolix). Coded by Claude; designed with love and an obsessive attention to detail. The firmware stands on Tessera's FM-1 platform, which comes from Melodee (keremimo) and Felucca (Leo Kuroshita,
 Hügelton Instruments). The drum map is from Mutable Instruments' Grids (Emilie Gillet). The 808 kit is Hügelton Instruments' and Kerem Kilic's, by way of Tessera; the 909 kit comes from Charles Vestal's 9W9 (fm1-x0x), which grew out of ER-99 by Matthew Cieplak. No connection with M-VAVE.
 
 GPL-3.0-only: see `LICENSE`.
